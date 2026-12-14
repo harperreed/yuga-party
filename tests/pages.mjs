@@ -66,7 +66,8 @@ assert.equal(readdirSync(library).length,catalog.length+1);
 for (const {sha256} of catalog) {
     assert.equal(digest(readFileSync(join(library,sha256+'.zip'))),sha256);
 }
-for (const path of ['index.html','pc/index.html','pc/vendor/wdosbox.wasm','story.html','cpu.wasm']) {
+for (const path of ['index.html','pc/index.html','pc/vendor/wdosbox.wasm','story.html','cpu.wasm',
+    'pwa.js','sw.js','vogon.webmanifest','icons/vogon-192.png','icons/vogon-512.png']) {
     assert.deepEqual(readFileSync(join(site,path)),readFileSync(path));
 }
 for (const path of ['.git','disks','scripts','tests','.worktrees']) assert(!existsSync(join(site,path)));

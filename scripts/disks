@@ -141,7 +141,7 @@ export async function buildPages(target,pins) {
     }
     // Never copy a local library, an ignored ZIP or a private checkout into the public site.
     const paths=execFileSync('git',['ls-files','-z','--',':(glob)*.html',':(glob)*.css',':(glob)*.js',
-        'cpu.wasm','star.svg','art','fonts','toys','pc',':(exclude)pc/library'],{encoding:'utf8'});
+        'cpu.wasm','star.svg','vogon.webmanifest','icons','art','fonts','toys','pc',':(exclude)pc/library'],{encoding:'utf8'});
     using temp=mkdtempDisposableSync(join(dirname(target),'.yuga-pages-'));
     const site=join(temp.path,'site');
     for (const path of paths.split('\0')) {

@@ -2,8 +2,13 @@
 
 Keep the desktop and book static. Serve them over HTTP so browsers can load JavaScript modules.
 Keep the art, fonts and audio local except for the opt-in radio stream. Leave old browser saves untouched.
+Update the bundled file list in sw.js when you add or move offline assets. Bump its cache version when the bundle changes.
+Keep the live radio and the downloadable disk library outside the offline cache.
 
 ## Checks
+
+Run `node tests/pwa.mjs` with agent-browser to check the install manifest and play the desktop, story, karts and DOS offline.
+This covers pwa.js, sw.js, vogon.webmanifest and icons/. Pass a Pages output directory to test that build.
 
 Run the five browser checks against a dedicated local origin.
 The fleet test writes to the simulated disk on that origin.
