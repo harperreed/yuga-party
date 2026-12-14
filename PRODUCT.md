@@ -93,7 +93,21 @@ BIOS Stick maps the mouse or pad onto one emulated joystick. Use it for 320 × 2
 * [ELIZA](pc/disks/ELIZA/SOURCE.TXT) is a text conversation from 1988.
 * [Bywater BASIC](pc/basic/README.md) includes Yuga Orbital Disco. Type `LOAD "YUGA.BAS"`, then `RUN`. Use `SYSTEM` to quit.
 
-### Publishing extra disks
+### Public disks on Cloudflare Pages
+
+Set the Pages build command to `node scripts/disks build-pages`. Set the output directory to `dist`.
+Run the same command from the repository root in a fresh checkout to test it locally.
+The build copies tracked site files and generates the entire public cabinet from `scripts/archive.json`.
+It ignores local disks and any previous cabinet. A failed download or validation stops the build.
+
+Before adding a disk, check its distribution terms and inspect every file for personal data.
+Use the Internet Archive item identifier and the exact ZIP filename. Record the original size in bytes and SHA-256 digest.
+Set the DOS startup path in uppercase. Document the author's terms in `rights`.
+Keep each ZIP within the 25 MiB Pages limit. The build preserves the original ZIP and its documentation.
+Run `node tests/pages.mjs`. In the Pages preview, check `/pc/library/index.json` and launch each game from Shell → Disks.
+The cabinet shows these games as yellow floppies. It downloads a game from Pages on selection and checks its SHA-256 before boot.
+
+### Local and private disks
 
 Use Node 24.4 or later, Info-ZIP, curl and rsync. Run the commands from the task checkout.
 Keep source archives in the main checkout’s ignored `disks/` folder.
@@ -102,18 +116,16 @@ Only publish disks you can share with everyone who can access that site. Check t
 * `scripts/disks check` inspects the folder without publishing. Any skipped disk causes a nonzero exit.
 * `scripts/disks stage NEW_DIR FILE.zip ...` prepares a fresh library for a local test.
 * `scripts/disks publish-private FILE.zip ...` publishes to the configured Tailscale site.
-* `scripts/disks publish-public DEST FILE.zip ...` publishes to yuga.party. Anyone can download these disks.
 
 Pass explicit paths to each selected ZIP. Check the suggested programs before publishing.
 The script rebuilds archives from validated DOS files. It can omit incompatible launcher settings with .ba1, .conf and .conf.bak extensions.
-The cabinet shows published games as yellow floppies. It downloads a game when selected and verifies its SHA-256 digest before boot.
 
 For private publishing, set `path` and `origin` in `~/.config/yuga-party/private.json`.
 Use the local absolute path ending in `/pc/library` and the Tailscale HTTPS origin.
-For public publishing, supply a mounted directory or SSH rsync destination ending in `/pc/library`.
-The destination must serve the live `https://yuga.party/pc/library/` path and accept writes. A Git checkout alone does not suffice.
+The separate `scripts/disks publish-public DEST FILE.zip ...` command requires a writable rsync host serving yuga.party's `/pc/library`.
+Do not use it with Pages. A Pages deployment replaces that directory.
 
-Deploy the cabinet with an empty `pc/library/index.json` array once. Preserve that directory when updating the site.
+For rsync targets, deploy the cabinet with an empty `pc/library/index.json` array once. Preserve that directory when updating the site.
 Run one publisher at a time. Each run backs up the catalog and checks the destination with a random probe.
 The script adds selected disks, verifies each download, then updates the catalog. Existing titles cannot change contents.
 If verification fails, compare the live catalog with the printed backup before retrying.
