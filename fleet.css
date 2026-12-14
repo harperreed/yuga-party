@@ -143,6 +143,81 @@
 }
 #tapes { border: 1px solid currentColor; }
 #pc { width:100%; height:100%; border:0; }
+
+/* The jump key and the Guide share a single phosphor display. */
+#console-view[data-page=BRIDGE] { user-select:none; }
+#fleet :where(#jump,#improbability,.warp,#antenna) svg { width:1em; fill:currentColor; stroke:none; }
+#fleet #antenna { flex:0 0 2.4em; min-width:44px; padding:0; }
+#fleet #antenna svg { width:1.5em; }
+#fleet .warp.bulletin { z-index:1; animation:improbable 1.05s ease-out both; }
+#fleet .warp.bulletin svg { width:min(3em,13cqh); }
+@container (max-width:360px) {
+    #fleet [data-page=BRIDGE] .strip { gap:.22em; }
+    #fleet [data-page=BRIDGE] .strip button { padding-inline:.16em; }
+}
+#fleet #jump {
+    display:flex; align-items:center; justify-content:center; gap:.24em; margin:.16em .2em .1em;
+    font-size:clamp(36px,6.6cqh,72px); background:var(--phosphor); color:var(--off);
+    text-shadow:none; box-shadow:0 4px var(--line);
+}
+#fleet #jump svg:first-child { transform:rotate(42deg); }
+#fleet #jump svg:last-child { width:.65em; margin-left:-.13em; }
+#fleet #jump:active { transform:translateY(3px); box-shadow:0 1px var(--line); }
+#improbability { justify-content:space-between; }
+#improbability .balance, .guide, .course, .upgrades, .price { display:flex; align-items:center; }
+#improbability .balance {
+    justify-content:center; font-size:clamp(48px,min(8cqw,15cqh),122px);
+    gap:.2em; margin-block:auto;
+}
+#fleet .balance svg { width:.72em; }
+.bank,.counter { display:flex; align-items:center; gap:.2em; white-space:nowrap; }
+.counter svg { transform:rotate(42deg); }
+#fleet .course .bank svg { width:.75em; }
+.guide { justify-content:space-around; margin:0 .45em; }
+.souvenir { font-size:clamp(33px,min(5.2cqw,9cqh),84px); color:var(--tint); }
+.souvenir.unlocked { color:var(--phosphor); }
+#fleet .souvenir canvas { position:static; display:block; width:1em; height:auto; opacity:.28; }
+#fleet .souvenir.unlocked canvas { opacity:1; }
+#fleet .souvenir.next canvas { opacity:.68; }
+.souvenir.next { box-shadow:0 2px var(--phosphor); }
+.course { margin:.55em .65em; gap:.6em; }
+.distance { border:1px solid var(--line); padding:2px; flex:1; height:.78em; }
+.distance div { height:100%; background:repeating-linear-gradient(90deg,var(--phosphor) 0 8px,transparent 8px 10px); }
+.upgrades { padding:.45em; gap:.45em; }
+#fleet .upgrades button {
+    flex:1; grid-template-columns:auto auto; justify-content:center; column-gap:.28em;
+    min-height:3.3em; font-size:1.22em; border:2px solid var(--phosphor);
+    background:var(--phosphor); color:var(--off); text-shadow:none;
+}
+#fleet .upgrades button:disabled { color:var(--low); background:var(--off); border:1px solid var(--line); cursor:default; }
+#fleet .upgrades button:enabled:active { background:var(--low); }
+#fleet .upgrades button>svg { width:1.65em; grid-row:span 2; }
+#fleet #auto.running:disabled>svg { color:var(--phosphor); filter:drop-shadow(0 0 3px currentColor); }
+.price { font-size:.9em; gap:.16em; }
+#fleet .price svg { width:.75em; }
+.warp {
+    position:absolute; display:flex; align-items:center; gap:.12em; pointer-events:none;
+    left:50%; top:50%; translate:-50% -50%; padding:.1em .24em;
+    background:var(--off); font-size:2em; animation:gain .7s ease-out both;
+}
+.warp.bonus { font-size:1.6em; flex-direction:column; white-space:nowrap; animation:improbable 1.05s ease-out both; }
+#fleet .warp.bonus { z-index:1; }
+#fleet .warp.bonus svg { width:3em; }
+@keyframes gain { from { transform:translateY(70%); } to { transform:translateY(-120%); opacity:0; } }
+@keyframes improbable { 0% { transform:scale(.3); } 28% { transform:scale(1.12); } 90% { opacity:1; } 100% { opacity:0; } }
+@media (prefers-reduced-motion: reduce) {
+    .warp, .warp.bonus, #fleet .warp.bulletin { animation:none; }
+}
+@container (max-width:800px) {
+    #fleet [data-page=BRIDGE] .split { height:100%; grid-template-rows: minmax(245px,1.4fr) minmax(202px,1fr); }
+    #fleet [data-page=BRIDGE] .scope { min-height:5em; }
+    #fleet [data-page=BRIDGE] .strip { padding:.35em; }
+    #fleet #jump { font-size:clamp(36px,5.5cqh,52px); }
+    #improbability .balance { font-size:clamp(42px,7cqh,70px); }
+    .course { margin:.15em .55em; }
+    #fleet .upgrades button { min-height:2.6em; font-size:1.14em; }
+    .upgrades { padding:.3em; }
+}
 #station.devices { grid-template-rows: auto minmax(0,1fr) auto auto; }
 .devices #console-view { padding-top: .35em; }
 .flight-deck, .monitor { display: grid; grid-template-columns: 1.22fr 1fr; gap: .55em; height: 100%; }
@@ -204,4 +279,90 @@
     #masthead strong { font-size:1em; padding-inline:.12em; }
     #fleet #masthead button { padding-inline:.24em; min-height:40px; white-space:nowrap; }
     #fleet #masthead { gap:.2em; }
+}
+@container (max-width:800px) and (max-height:650px) {
+    #fleet:has([data-page=BRIDGE]) { padding-block:6px; }
+    #fleet:has([data-page=BRIDGE]) #programs { display:grid; margin:0; }
+    #fleet [data-page=BRIDGE] .split { grid-template-rows:minmax(188px,1fr) 148px; gap:4px; }
+    #fleet [data-page=BRIDGE] .scope { min-height:56px; }
+    #fleet [data-page=BRIDGE] .strip { padding:.25em; }
+    #fleet #improbability { display:grid; grid-template-columns:1fr 1.4fr; }
+    #improbability :is(h2,.course,.upgrades) { grid-column:1/-1; }
+    #improbability .balance { font-size:29px; }
+    #improbability .souvenir { font-size:min(8cqw,32px); }
+    #improbability .guide { margin:0 .15em; }
+    #improbability .upgrades { padding:.18em; }
+    #fleet .upgrades button { font-size:19px; min-height:45px; }
+    #fleet .warp.bonus { flex-direction:row; font-size:1.2em; }
+    #fleet .warp.bonus svg { width:2em; }
+}
+@container (max-width:800px) and (max-height:525px) {
+    #fleet:has([data-page=BRIDGE]) #programs button { min-height:31px; }
+    #fleet [data-page=BRIDGE] .split { grid-template-rows:minmax(167px,1fr) 148px; }
+    #fleet [data-page=BRIDGE] .split > article h2 { display:none; }
+    #fleet [data-page=BRIDGE] .strip { padding:.15em; }
+}
+
+/* The forged ID, boarding key and soda share one place under the pilot's thumb. */
+#fleet #improbability h2 { align-items:center; padding:0; gap:.35em; }
+#fleet #pass {
+    display:flex; flex:1; align-items:center; justify-content:center; gap:.38em;
+    min-height:44px; white-space:nowrap; padding:.16em .3em; border:1px solid var(--line);
+}
+#fleet #pass svg { width:1.12em; }
+#pass .stamped { background:var(--phosphor); color:var(--off); padding:.09em; }
+#pass .pending { border:1px dashed currentColor; padding:.04em; }
+#pass:hover .stamped, #pass:focus-visible .stamped { background:var(--off); color:var(--phosphor); }
+#fleet #pass[data-mode=board] { background:#ffda76; color:#1c1433; border-color:#fff2ae; text-shadow:none; }
+#fleet #pass[data-mode=drink] { color:#151331; background:#76f3da; text-shadow:none; }
+#fleet #pass[data-mode=drink] svg { width:1.7em; }
+#fleet #pass:disabled { cursor:default; }
+.readings { display:grid; justify-items:end; padding-right:.45em; white-space:nowrap; }
+@container (max-width:355px) {
+    #fleet #pass { font-size:17px; gap:.26em; padding-inline:.14em; }
+    #fleet .readings { font-size:16px; padding-right:.28em; }
+}
+@container (max-width:800px) and (max-height:650px) {
+    #fleet #improbability .course { margin-block:0; font-size:16px; }
+    #fleet #improbability .balance { font-size:26px; }
+    #fleet #improbability .upgrades { padding-block:.1em; }
+}
+
+/* The Heart of Gold has a brass case and a full-colour night display. */
+#computer.gold {
+    background:linear-gradient(124deg,#fff7dc,#e7ad4b 30%,#ffdc88 51%,#fff7d6 72%,#d39538);
+    box-shadow:inset 2px 3px 4px #fff9e0,inset -3px -5px 5px #86562f,inset 0 -9px 4px #bb853f;
+}
+.gold #bezel { background:linear-gradient(#815636,#fff4bf 12%,#eabc6a 83%,#fff5bf); }
+#computer.gold #screen::after { background:linear-gradient(120deg,#a1cfff0d,transparent 35%); box-shadow:inset 0 2px 12px #06082288; }
+.gold #badge { color:#392545; text-shadow:0 1px #ffefbb; }
+.gold #badge span { background:#a1364d; transform:none; clip-path:polygon(50% 100%,0 38%,0 15%,20% 0,38% 0,50% 20%,62% 0,80% 0,100% 15%,100% 38%); }
+.gold #status, .gold #bar { background:#221c47; color:#ffdf87; }
+.gold #terminal { background:#ffdf87; color:#161430; border-color:#fff1bb; }
+.gold #fleet {
+    --phosphor:#ffe19b; --low:#88e9ec; --off:#100e25; --tint:#29294e; --line:#77698a;
+    background:radial-gradient(ellipse at 25% 20%,#17385a 0%,#171736 50%,#110d27 94%);
+    text-shadow:none;
+}
+.gold #fleet article { background:#11112bbb; border:1px solid #657099; border-radius:.74em; }
+.gold #fleet h2 { border-radius:.68em .68em 0 0; background:#293455; color:#96f3fa; }
+.gold #fleet button { border-radius:.58em; }
+.gold #fleet .row { border-radius:.25em; }
+.gold #fleet #masthead { border-bottom:1px solid #ffcd7b66; }
+.gold #masthead strong { border-radius:1em; color:#291539; background:#ffda82; white-space:nowrap; }
+.gold #fleet #jump { background:linear-gradient(110deg,#ffed9b,#ffc86c 62%,#ffa674); box-shadow:0 4px #b65e44; }
+.gold #fleet #jump:active { box-shadow:0 1px #b65e44; }
+.gold #fleet .scope { background:radial-gradient(ellipse at 48% 52%,#353879,#151938 52%,#0b1128); }
+.gold #fleet .caption, .gold #fleet .instrument { color:var(--low); background:transparent; }
+.gold #fleet .distance { padding:0; height:.54em; border:0; border-radius:1em; overflow:hidden; background:#384061; }
+.gold #fleet .distance div { background:linear-gradient(90deg,#71f5dc,#fff0a5); }
+.gold #fleet .balance { color:#fff4d6; }
+.gold #fleet .bank svg { color:#ffca62; }
+.gold #fleet .upgrades button:enabled { background:#ffe19b; border-color:#fff2bd; }
+.gold #fleet .upgrades button:disabled { background:#1a1c3a; }
+.gold #fleet #report:not(.inverse) { color:#94efee; border-color:#67709b; }
+.gold #fleet .warp { border-radius:.5em; background:#15102fea; }
+.gold #fleet[data-color=amber] { --phosphor:#ffcb79; --low:#ffdbba; --tint:#4b284a; background:radial-gradient(ellipse at 25% 20%,#583257,#211429 76%); }
+@container (max-width:800px) {
+    #fleet [data-page=SHIPS] .split { display:flex; flex-direction:column-reverse; }
 }

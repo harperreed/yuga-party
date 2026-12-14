@@ -19,6 +19,28 @@ Tap Fleet OS or the Vogon 42 badge to boot the 1978 terminal. The backtick key w
 Home and EXIT return to the toys. Escape does the same outside DOS.
 The computer's sound controls work throughout.
 
+Tap GO or the ship on the bridge to fire the improbability drive. Drag the ship to turn it.
+Boost adds one unit of jump power. Each of six pictures doubles every unit. The whale arrives at 42 stars.
+Auto brews the square of its level in stars per second. A sleep earns up to eight hours of tea.
+Auto lights the cup and keeps the bridge engines burning between jumps. The test stand stays independent.
+After six pictures, fly a 42-jump tour. Every seven jumps light a planet and play its signal.
+The last planet plays a fanfare. The next jump starts a tour from a different planet.
+Only pilot taps and key presses move the tour. Spending stars never moves the ship backward.
+You hitched a ride and stole a constructor tug. Pass as crew by filling three stamps on the Crew ID.
+Buy Boost and Auto once each. Earn 42 stars across all jumps and tea, including stars you already spent.
+Tap the ID for a hint. When all three stamps light up, tap the heart to board the Heart of Gold.
+The white ship follows the running-shoe description in chapter four of Douglas Adams’s novel.
+In 3D Scope, tap Split to find the gold box that houses the Infinite Improbability Drive.
+The ship borrows your active registration. Keep all cargo and orders on the fleet disk.
+Tap the Gargle Blaster for a lemon soda. Each bubble doubles one manual jump. Refill for free after three.
+Open Ships and tap Go Undercover to put the disguise back on. Keep unused bubbles for the next boarding.
+
+Tap the antenna next to Course to cycle three radio stations. The Heart of Gold adds the ZAPHOD signal.
+Each station sends a picture and plays a sound.
+The first jump, new pictures earned by jumping and tour stops bring short bulletins to the status line.
+Save stars and upgrades under `vogon-drive-v1`. Use RAM if the drive cannot read or save.
+Open Ships for the register and watch log. Pick a ship to return to the bridge.
+
 Use the soft keys to pilot ships, approve projects, read mail, file poetry and move cargo.
 Open Disk with F6 to edit numbered BASIC statements. Never run them as host code.
 Keep the simulated disk in local storage under `vogon-fleet-v1`. Leave unreadable disks intact and run in memory.

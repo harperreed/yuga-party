@@ -9,13 +9,19 @@
     <title>Vogon Universe · yuga.party</title>
     <link rel="icon" href="star.svg">
     <link rel="stylesheet" href="computer.css">
-    <link rel="stylesheet" href="fleet.css?dos">
+    <link rel="stylesheet" href="fleet.css?plume">
     <!-- Load matching fleet modules even when the browser still has the transcript UI cached. -->
     <script type="importmap">
         {
             "imports": {
-                "./terminal.js": "./terminal.js?launch",
-                "./fleet.js": "./fleet.js?shell",
+                "./terminal.js": "./terminal.js?plume",
+                "./drive.js": "./drive.js?plume",
+                "./instruments.js": "./instruments.js?gold",
+                "./rockets.js": "./rockets.js?shoe",
+                "./projection.js": "./projection.js?shoe",
+                "./orbit.js": "./orbit.js?gold",
+                "./fleet.js": "./fleet.js?drive",
+                "./survey.js": "./survey.js?plume",
                 "./devices.js": "./devices.js?shell",
                 "./machine.js": "./machine.js?dos",
                 "./tapes.js": "./tapes.js?dos"
@@ -31,7 +37,7 @@
             <div id="desktop">
                 <div id="status">
                     <svg viewBox="0 0 33 24" fill="#97f390" aria-hidden="true"><path fill-rule="evenodd" d="M6 0h3v3H6zM24 0h3v3h-3zM9 3h3v3H9zM21 3h3v3h-3zM6 6h21v3h3v3h3v9h-3v-6h-3v6h-3v-3H9v3H6v-6H3v6H0v-9h3V9h3zm3 5v4h3v-4zm12 0v4h3v-4zM9 21h6v3H9zm9 0h6v3h-6z"/></svg>
-                    Vogon OS
+                    <span id="system-name">Vogon OS</span>
                     <time></time>
                     <button id="terminal" title="Boot Constructor Fleet OS (backtick)" aria-label="Boot Fleet OS"><span>&gt;_</span> Fleet OS</button>
                 </div>
@@ -103,7 +109,7 @@
         </div>
     </div>
     <div id="panel">
-        <button id="badge" title="Boot Constructor Fleet OS" aria-label="Vogon 42 fleet terminal"><span></span>VOGON <b>42</b></button>
+        <button id="badge" title="Boot Constructor Fleet OS" aria-label="Vogon 42 fleet terminal"><span></span><strong>VOGON</strong> <b>42</b></button>
         <div id="keys">
             <button id="home" aria-label="Home"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 11 12 2l10 9h-3v10h-5v-7h-4v7H5V11Z"/></svg></button>
             <button id="surprise" aria-label="Surprise me"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.4" d="M8 8h0m8 0h0m-4 4h0m-4 4h0m8 0h0"/></svg></button>

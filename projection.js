@@ -1,16 +1,21 @@
 // ABOUTME: Project the constructor fleet into a phosphor framebuffer with depth testing.
 // ABOUTME: Keep the visible face at each pixel for hidden lines and exact touch selection.
 
-function phosphor(amber) {
+import { heart } from './rockets.js';
+
+function phosphor(color) {
+    const amber = color==='amber';
     const palette = new Uint32Array(256);
     const bytes = new Uint8ClampedArray(palette.buffer);
     for (let i=0;i<256;i++) {
         const r = amber ? i*1.34 : i*.62;
-        bytes.set([r+Math.max(0,i-186)*1.4,i,amber?i*.34+Math.max(0,i-180)*1.6:i*.71+Math.max(0,i-180),255],4*i);
+        const light=Math.min(255,i*1.1);
+        bytes.set(color==='white' ? [light,light+8,light+25,255] :
+            [r+Math.max(0,i-186)*1.4,i,amber?i*.34+Math.max(0,i-180)*1.6:i*.71+Math.max(0,i-180),255],4*i);
     }
     return palette;
 }
-const green = phosphor(false), yellow = phosphor(true);
+const green = phosphor('green'), yellow = phosphor('amber'), porcelain = phosphor('white');
 
 function buffer(ctx, w, h) {
     const image = ctx.createImageData(w,h);
@@ -65,7 +70,7 @@ export function projector() {
         pixels.fill(0);
         depth.fill(-Infinity);
         ids.fill(0);
-        const palette=amber?yellow:green;
+        const palette=model===heart ? porcelain : amber?yellow:green;
         const {yaw, pitch, split, zoom, wire, selected}=camera;
         const cos=Math.cos(yaw), sin=Math.sin(yaw);
         const up=Math.cos(pitch), tilt=Math.sin(pitch);
@@ -114,10 +119,15 @@ export function projector() {
         for (let i=0;i<model.faces.length;i++) {
             const f=model.faces[i];
             const a=vertices[f[1]], b=vertices[f[2]], c=vertices[f[3]];
-            const focused=model.points[f[1]][3]===selected;
+            const part=model.points[f[1]][3];
+            const focused=part===selected;
             let level=shade(a,b,c,f[0]);
+            const gold=model.modules[part].gold;
+            if (gold) level=Math.round(134+level*.42);
+            else if (model===heart && f[0]>=.8) level=Math.round(117+level*.54);
             if (selected>=0) level=focused ? Math.min(255,level+60) : Math.round(level*.54);
-            const ink=palette[wire ? (focused?80:17) : level];
+            const finish=gold ? yellow : palette;
+            const ink=finish[wire ? (focused?80:17) : level];
             for (let j=3;j<f.length;j++) triangle(frame,i+1,ink,a,vertices[f[j-1]],vertices[f[j]]);
         }
         // Trace only visible seams. Internal triangles share a face ID.

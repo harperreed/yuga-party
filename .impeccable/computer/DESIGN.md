@@ -108,6 +108,15 @@ Set the phosphor to green by default. Let the operator switch to amber.
 Keep the program keys and status line visible while the work area scrolls.
 Use two rows of four soft keys on phones. Hide the desktop clock on very narrow screens.
 Use the same shaded model on the bridge and in the inspection scope.
+Put the GO key beneath the hull. Use one star shape for rewards, the balance and prices.
+Light affordable upgrades in inverse video. Keep the controls in reach as scores grow.
+When Auto runs, light the cup and show a short plume. Keep the plume still under reduced motion.
+Match the three Crew ID stamps to Boost, Auto and the star counter. Light a gold heart when all three fill.
+On boarding, switch the case to brass and the glass to deep blue with cyan and ivory keys.
+Keep the running-shoe hull white under both phosphors. Hide the gold box inside until the pilot splits the ship.
+Keep the controls in place. Replace the heart with a soda and show one bubble per double jump.
+After six souvenirs, show the jump count above six worlds. Move the star balance beside the progress bar.
+Underline the next planet. Light each stop through the last jump.
 Light the hull with the active phosphor. Trace visible seams in wire mode.
 Keep the selected module bright and dim its neighbours. Zoom toward the selected part.
 When the operator requests reduced motion, stop idle rotation and show the separated parts immediately.

@@ -1,7 +1,7 @@
 // ABOUTME: Paint six procedurally shaded globes for the tape reader and passport.
 // ABOUTME: Composite the active 3D ship over the planet in its actual flight.
 
-import { models, telemetry } from './rockets.js';
+import { heart, telemetry } from './rockets.js';
 import { projector } from './projection.js';
 
 const worlds=new Map();
@@ -71,7 +71,7 @@ export function planetIcon(id,amber) {
     return icon;
 }
 
-export function orbitCamera() {
+export function orbitCamera(modelFor) {
     const lens=projector();
     const craft=document.createElement('canvas');
     function draw(canvas,state,deck,now,motion) {
@@ -86,7 +86,8 @@ export function orbitCamera() {
         }
         const shipId=deck.running?deck.pilot:state.active;
         const ship=state.ships[shipId];
-        const amber=state.color==='amber';
+        const model=modelFor(shipId);
+        const amber=model===heart || state.color==='amber';
         const ctx=canvas.getContext('2d');
         ctx.clearRect(0,0,w,h);
         ctx.fillStyle=ctx.strokeStyle=amber?'#ffcd65':'#85ff99';
@@ -108,7 +109,7 @@ export function orbitCamera() {
         planet(ctx,ship.at,(.72-offset)*w,h*.48,radius,amber);
         if (travel && motion) planet(ctx,ship.task.to,(1.97-offset)*w,h*.48,radius,amber);
         const yaw=.63+.15*sin(t/2100);
-        lens.render(craft.getContext('2d'),models[shipId],
+        lens.render(craft.getContext('2d'),model,
             {yaw,pitch:.46,zoom:1,split:0,selected:-1},amber,power,t);
         ctx.drawImage(craft,.005*w,h*(.14+.035*sin(t/1100)));
         if (deck.running && deck.code[deck.position-1]==='SCAN') {

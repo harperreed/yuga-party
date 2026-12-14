@@ -25,14 +25,233 @@ async function run() {
         check(find(selector)?.offsetWidth, 'Visible ' + selector);
         find(selector).click();
     };
+    // Start the disposable test disk without any overdue flights from a prior run.
+    localStorage.removeItem('vogon-fleet-v1');
+    const driveKey = 'vogon-drive-v1';
+    localStorage.removeItem(driveKey);
     click('#terminal');
     check(find('#boot').offsetHeight, 'Cold start');
+    check(find('#boot').innerText.includes('HITCHHIKER'),'Boot tells the pilot who stole the tug');
     click('#skip');
     check(find('#console-view canvas')?.offsetWidth, 'Bridge shows a hull scan');
     check(!find('#station input')?.offsetWidth && !find('#dos'), 'The bridge has one DOS shell and no simulated prompt');
     const shell = find('#shell');
     check(shell.innerText.trim()==='SHELL' && shell.title==='Shell (F9)' && find('#report').innerText.includes('F9 SHELL'),
         'Introduce only Shell and its shortcut on the bridge');
+    const go = find('#jump');
+    check(go?.offsetHeight >= 54 && doc.activeElement === go, 'Boot straight to a big jump key');
+    const stars = () => Number(find('#stars').textContent);
+    function hasPlume() {
+        const canvas = find('canvas[data-plot=hull]');
+        const pixels = canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+        // Both exhaust gradients have bright translucent cores. Hull pixels are opaque.
+        let bright = 0;
+        for (let i=0;i<pixels.length;i+=4) {
+            if (pixels[i+1]>200 && pixels[i+3]>100 && pixels[i+3]<255) bright++;
+        }
+        return bright>canvas.width*canvas.height*.001;
+    }
+    check(!hasPlume(),'Cold engines before Auto');
+    const gold = () => find('#computer').classList.contains('gold');
+    check(!gold() && find('#pass')?.dataset.mode==='cover','The stolen ship starts undercover');
+    click('#pass');
+    check(!gold() && stars()===0 && find('.warp.bulletin'),'A locked ID points to the next stamp for free');
+    check(find('#report').textContent.includes('TAP GO'),'Crew ID points to a playable key');
+    check(stars() === 0 && find('#boost').disabled && find('#auto').disabled, 'Start with one playable key');
+    const radio=find('#antenna');
+    check(radio?.ariaLabel==='Next radio station','Bridge offers a radio button');
+    const pictures=new Set();
+    for (const call of ['MARVIN','FORD','TRILLIAN']) {
+        radio.click();
+        check(find('#report').textContent.startsWith(call+' / '),'Receive station '+call);
+        pictures.add(find('.warp.bulletin svg path').getAttribute('d'));
+    }
+    check(pictures.size===3 && stars()===0 && localStorage.getItem(driveKey)===null,
+        'Each station has its own picture without charging a jump or writing a save');
+    for (const [w,h] of [[1280,900],[390,844],[375,667],[320,568]]) {
+        frame.width=w;
+        frame.height=h;
+        const view=find('#console-view');
+        check(find('#pass').offsetHeight>=44 && find('#pass').scrollWidth<=find('#pass').clientWidth,
+            'A big picture key at '+w);
+        check(radio.offsetWidth>=44 && radio.getBoundingClientRect().right<=view.getBoundingClientRect().right &&
+            radio.offsetTop===find('[data-cmd="SCOPE"]').offsetTop, 'Keep the antenna on the bridge key row at '+w);
+        check(find('#programs').scrollWidth===find('#programs').clientWidth,'Keep fleet keys in view at '+w);
+        check(find('#auto').getBoundingClientRect().bottom <= view.getBoundingClientRect().bottom + 1 &&
+            view.scrollWidth === view.clientWidth, 'Both upgrades fit at '+w);
+    }
+    frame.height=844;
+    frame.width=390;
+    const hull=find('#console-view canvas');
+    hull.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+    check(stars()===1 && find('.warp.gain'),'Activate the ship itself to jump');
+    check(find('#report').textContent.startsWith('MARVIN / ') && !find('.warp.bulletin'),
+        'The first jump tunes in and clears the previous picture');
+    for (let i=0;i<4;i++) go.click();
+    check(stars()===5 && !find('#boost').disabled && find('#auto').disabled, 'Five jumps light up Boost');
+    click('#pass');
+    check(find('#report').textContent.includes('TAP BOOST'),'Crew ID points to the affordable upgrade');
+    click('#boost');
+    check(stars()===0 && find('#boost').disabled,'Charge the listed price once');
+    for (let i=0;i<5;i++) go.click();
+    check(stars()===10 && !find('#auto').disabled, 'Boost doubles jump earnings');
+    click('#auto');
+    await new Promise(resolve=>setTimeout(resolve,750));
+    check(hasPlume(),'Auto keeps a plume after the jump burst ends');
+    const ink = selector => doc.defaultView.getComputedStyle(find(selector)).color;
+    check(ink('#auto svg')!==ink('#auto'),'Keep the running cup lit between upgrades');
+    check(find('#pass').dataset.mode==='cover','Two upgrades still need the 42-star stamp');
+    click('#home');
+    await new Promise(resolve=>setTimeout(resolve,1100));
+    click('#terminal');
+    click('#skip');
+    check(stars()>=1, 'The tea drive earns while the bridge sleeps');
+    check(hasPlume(),'Restore Auto exhaust on boot');
+    click('[data-cmd="SHIPS"]');
+    click('[data-cmd="SHIP 2"]');
+    check(find('#jump') && find('#console-view').textContent.includes('CARBON COPY'), 'Fly another ship with the same drive');
+    for (let i=0;i<14;i++) find('#jump').click();
+    check(find('.souvenir.unlocked') && find('#jump').textContent.includes('+4'), '42 lifetime stars unlock the whale and double power');
+    check(parseFloat(doc.defaultView.getComputedStyle(find('.warp.bonus svg')).width) > 60,
+        'The unlocked picture pops out of the Guide');
+    check(find('#pass').dataset.mode==='board' && find('#report').textContent.includes('ZAPHOD'),
+        'A complete ID receives the gold boarding key');
+    const fleetDisk = localStorage.getItem('vogon-fleet-v1');
+    const score = () => JSON.parse(localStorage.getItem(driveKey));
+    const balance = score().stars;
+    click('#pass');
+    check(gold() && find('.caption').textContent==='Heart of Gold' && find('#pass').dataset.mode==='drink',
+        'Board the gold ship with a drink key');
+    check(hasPlume(),'Auto follows the gold engines');
+    check(find('#masthead').textContent.includes('HEART OF GOLD') && find('#badge').textContent.includes('GOLD') &&
+        score().stars>=balance && localStorage.getItem('vogon-fleet-v1')===fleetDisk,
+        'Boarding changes the entire console and leaves the registered vessel intact');
+    click('#antenna');
+    check(find('#report').textContent.startsWith('ZAPHOD / ') && find('.bulletin svg'),'Tune the incoming soda signal again');
+    click('#tapes');
+    check(find('.flight-deck h2').textContent.includes('Heart of Gold') &&
+        find('.orbit canvas').ariaLabel.startsWith('Heart of Gold'),'Tapes identifies the borrowed ship by its real name');
+    click('#tapes');
+    click('#pass');
+    check(score().fizz===3 && find('#jump').textContent.includes('+8') && find('#report').textContent.includes('ZAPHOD'),
+        'Gargle Blaster doubles the next three jumps');
+    click('#jump');
+    click('#home');
+    check(gold() && find('#status').textContent.includes('Gold'),'Home keeps the new computer');
+    click('#terminal');
+    click('#skip');
+    check(gold() && score().fizz===2 && find('.caption').textContent==='Heart of Gold','Reboot keeps the ship and bubbles');
+    click('#jump');
+    click('#jump');
+    check(score().fizz===0 && find('#jump').textContent.includes('+4'),'Only three jumps use the soda');
+    click('[data-cmd="SCOPE"]');
+    check(find('.caption').textContent==='Heart of Gold','Inspect the acquired ship');
+    check(!hasPlume() && find('.thrust').textContent==='THRUST 0%','Leave the docked test stand cold');
+    const scope = find('canvas[data-plot=hull]');
+    const photo = scope.getContext('2d').getImageData(0,0,scope.width,scope.height).data;
+    let white = 0;
+    for (let p=0;p<photo.length;p+=4) {
+        if (photo[p]>185 && photo[p+2]>=photo[p] && photo[p+3]===255) white++;
+    }
+    check(white>scope.width*scope.height*.03,'The Heart of Gold has a white hull in the ship viewer');
+    click('[data-cmd="PART"]');
+    check(find('.caption').textContent==='Probability keel','Select the gold ship’s own parts');
+    click('[data-cmd="BRIDGE"]');
+    click('[data-cmd="SHIPS"]');
+    click('#disguise');
+    check(!gold() && find('.caption').textContent==='Twin ferry' && find('#pass').dataset.mode==='board',
+        'Put the borrowed hull back without losing the key');
+    click('[data-cmd="SHIPS"]');
+    click('[data-cmd="SHIP 1"]');
+    const {readDrive, earn, buy, power} = await import('../drive.js');
+    check(readDrive(JSON.stringify({...score(),hull:5}),0).readOnly &&
+        readDrive(JSON.stringify({...score(),fizz:4}),0).readOnly,'Protect malformed ship and drink saves');
+    const drive=readDrive(null,0);
+    check(!buy(drive,'boost') && drive.stars===0,'Refuse unaffordable upgrades');
+    Object.assign(drive,{auto:1,at:1000});
+    earn(drive,2500);
+    earn(drive,2500);
+    earn(drive,3000);
+    earn(drive,500);
+    check(drive.stars===2 && drive.at===3000,'Keep fractional time and never replay a second');
+    earn(drive,86403000);
+    earn(drive,86403000);
+    check(drive.stars===2+8*3600 && drive.total===drive.stars,'Limit a long sleep to eight hours once');
+    check(power({...drive,total:41})===1 && power({...drive,total:42})===2, 'First jump bonus starts at exactly 42');
+    check(readDrive('{"boost":-1}',0).readOnly && !readDrive(JSON.stringify(drive),0).readOnly, 'Preserve broken saves and load valid ones');
+    localStorage.setItem(driveKey,JSON.stringify({stars:10,total:10,at:Date.now(),boost:0,auto:0}));
+    click('#jump');
+    check(stars()===11,'A jump reads stars earned in another window before saving');
+    localStorage.setItem(driveKey,JSON.stringify({stars:10,total:10,at:Date.now()-86400000,boost:0,auto:1}));
+    click('[data-cmd="BRIDGE"]');
+    check(find('.warp.bonus')?.textContent.includes('32') && find('#jump').textContent.includes('+32'),
+        'Show all five power doublings after a long sleep');
+    localStorage.setItem(driveKey,JSON.stringify({stars:10900,total:11000,at:Date.now(),boost:7,auto:0}));
+    click('[data-cmd="BRIDGE"]');
+    check(!find('#boost').disabled && find('#boost .price span').textContent==='7680',
+        'Offer the cheaper level eight Boost to an existing pilot with 10900 stars');
+    localStorage.setItem(driveKey,JSON.stringify({stars:7679,total:11000,at:Date.now(),boost:7,auto:0}));
+    click('[data-cmd="BRIDGE"]');
+    check(find('#boost').disabled && find('#boost .price span').textContent!==find('#stars').textContent,
+        'Keep 7679 stars distinct from a 7680 star price');
+    localStorage.setItem(driveKey,JSON.stringify(readDrive(null,Date.now())));
+    click('[data-cmd="BRIDGE"]');
+    for (let i=0;i<107;i++) {
+        find('#jump').click();
+        find('#boost').click();
+    }
+    const savedDrive=()=>JSON.parse(localStorage.getItem(driveKey));
+    check(savedDrive().total>1050 && savedDrive().total<5250,
+        '107 jumps with every Boost reach the third picture without racing into billions');
+    const rich={stars:2400000000,total:5400000000,at:Date.now(),boost:19,auto:0};
+    localStorage.setItem(driveKey,JSON.stringify(rich));
+    click('[data-cmd="BRIDGE"]');
+    check(find('#stars').textContent==='2.4B' && find('#hops').textContent==='0 / 42' &&
+        !find('#boost').disabled && !find('#auto').disabled,'Keep the billion-star bank and give it a new route');
+    for(let i=0;i<7;i++) find('#jump').click();
+    check(find('#hops').textContent==='7 / 42' && findAllStops()===1 &&
+        savedDrive().stars===rich.stars+7*power(rich),'Light a planet on the seventh jump');
+    check(/^(MARVIN|FORD|TRILLIAN) \/ /.test(find('#report').textContent) && find('.warp.bonus'),
+        'The radio checks in at a planet without hiding its reward');
+    radio.click();
+    check(find('.warp.bulletin') && !find('.warp.bonus') && !find('.warp.gain') && savedDrive().jumps===7,
+        'Tuning on arrival shows one picture and keeps the same stop');
+    function findAllStops() { return doc.querySelectorAll('.guide .unlocked').length; }
+    click('#boost');
+    check(savedDrive().boost===20 && savedDrive().jumps===7 && savedDrive().stars<rich.stars,'Spend stars without losing a stop');
+    click('#home');
+    click('#terminal');
+    click('#skip');
+    check(find('#hops').textContent==='7 / 42','Resume the tour when the bridge reopens');
+    for(let i=7;i<42;i++) find('#jump').click();
+    check(find('#hops').textContent==='42 / 42' && findAllStops()===6 &&
+        find('.warp.bonus').textContent.includes('42'),'Celebrate with all six planets lit');
+    const firstPlanet=find('.souvenir').title;
+    click('#jump');
+    check(find('#hops').textContent==='1 / 42' && findAllStops()===0 &&
+        find('#improbability h2').textContent.includes('2') && find('.souvenir').title!==firstPlanet,
+        'The next jump starts a new tour from another planet');
+    const touring={...rich,jumps:41,auto:5,at:Date.now()-86400000};
+    localStorage.setItem(driveKey,JSON.stringify(touring));
+    click('[data-cmd="BRIDGE"]');
+    check(find('#pass').dataset.mode==='board','Credit existing saves with all three stamps');
+    check(savedDrive().stars>rich.stars && find('#hops').textContent==='41 / 42','Tea earns stars but leaves the last jump for the pilot');
+    const full={...rich,total:999999999999999,stars:999999999999999,boost:30,auto:30,jumps:41};
+    localStorage.setItem(driveKey,JSON.stringify(full));
+    click('[data-cmd="BRIDGE"]');
+    click('#jump');
+    check(find('#boost').disabled && find('#auto').disabled && savedDrive().jumps===42 &&
+        !find('.warp.gain') && !find('#jump').textContent.includes('+'),'A full bank keeps flying without phantom payouts');
+    check(readDrive(JSON.stringify({...rich,jumps:-1}),0).readOnly,'Protect a broken tour counter');
+    localStorage.setItem(driveKey,JSON.stringify({stars:123400000000,total:123400000000,at:Date.now(),boost:22,auto:23}));
+    click('#jump');
+    frame.width=320;
+    frame.height=568;
+    check(find('#console-view').scrollWidth===find('#console-view').clientWidth &&
+        find('#auto').getBoundingClientRect().bottom<=find('#console-view').getBoundingClientRect().bottom+1,
+        'Keep long scores and prices on the glass');
+    frame.width=390;
+    frame.height=844;
     click('[data-cmd="HELP"]');
     check(!/\bDOS(Box)?\b/i.test(find('#station').innerText),'Let players discover DOS after opening Shell');
     click('[data-cmd="DISK"]');
@@ -175,6 +394,19 @@ async function run() {
     click('#terminal');
     click('#skip');
     check(find('#fleet').dataset.color === 'amber', 'Disk restores settings');
+    click('#home');
+    localStorage.setItem(driveKey,'bad disk');
+    click('#terminal');
+    click('#skip');
+    click('#jump');
+    check(stars()===1 && localStorage.getItem(driveKey)==='bad disk' && find('#console-view').innerText.includes('RAM'),
+        'Keep playing without overwriting an unreadable drive');
+    click('#jump');
+    check(stars()===2 && localStorage.getItem(driveKey)==='bad disk','Keep RAM progress on the same bad drive');
+    localStorage.setItem(driveKey,JSON.stringify({...rich,auto:1,hull:1}));
+    click('[data-cmd="BRIDGE"]');
+    check(gold() && find('#pass').dataset.mode==='drink','Mount a repaired disk in the same session');
+    check(doc.querySelectorAll('.caption').length===1,'Attach the repaired ship once');
     click('[data-cmd="EXIT"]');
     check(find('#desktop').offsetWidth, 'Exit returns to the toys');
 
@@ -252,10 +484,31 @@ async function run() {
     const state = createFleet();
     const cmd = line => execute(state, line, 1000);
     check(cmd('scope').page === 'SCOPE' && !state.ships[0].task, 'Open inspection without dispatch');
-    const { models, telemetry } = await import('../rockets.js');
+    const { models, heart, telemetry } = await import('../rockets.js');
+    const { projector } = await import('../projection.js');
+    const lens = projector();
+    const plate = document.createElement('canvas');
+    plate.width=360;
+    plate.height=200;
+    const ctx = plate.getContext('2d');
+    function goldPixels(split,yaw) {
+        lens.render(ctx,heart,{yaw,pitch:.3,split,zoom:1,selected:-1},true,0,0);
+        const rgba = ctx.getImageData(0,0,plate.width,plate.height).data;
+        let gold = 0;
+        for (let p=0;p<rgba.length;p+=4) {
+            if (rgba[p]>175 && rgba[p+1]>100 && rgba[p+2]<120) gold++;
+        }
+        return gold;
+    }
+    for (const yaw of [0,.6,Math.PI/2,Math.PI]) {
+        check(!goldPixels(0,yaw) && goldPixels(1,yaw)>20,'Split reveals the hidden gold box at '+yaw);
+    }
+    const height = x => Math.max(...heart.points.filter(p=>Math.abs(p[0]-x)<1).map(p=>p[1]));
+    check(height(-3)>height(3)+1 && Math.max(...heart.points.map(p=>Math.abs(p[2])))<2,
+        'The shoe has a raised heel, a low toe and a narrow body');
     check(models.length === state.ships.length && new Set(models.map(m => m.faces.length)).size === 4,
         'Each registered ship has a distinct mesh');
-    for (const model of models) {
+    for (const model of [...models,heart]) {
         check(model.points.every(p => p.slice(0,3).every(Number.isFinite)) && model.engines.length,
             model.name + ' has finite geometry and engine mounts');
         for (const [x,,,,part] of model.engines) {

@@ -9,6 +9,15 @@ Run the five browser checks against a dedicated local origin.
 The fleet test writes to the simulated disk on that origin.
 Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.
 Open /tests/fleet.html for fleet.js, terminal.js, scope.js, fleet.css and the desktop controls.
+This resets the test fleet and drive disks. Use a disposable origin.
+It checks drive.js for upgrades, idle earnings, milestone rewards and recovery.
+It replays 107 jumps with Boost and loads billion-star saves. It also checks the tour planets from orbit.js.
+It checks the radio in drive.js and terminal.js for distinct pictures, free tuning and automatic bulletins.
+It checks Crew ID hints, boarding, double jumps and repaired saves in drive.js and terminal.js.
+It follows the Heart of Gold through survey.js, orbit.js, instruments.js and the desktop.
+It checks the white hull in rockets.js and renders the hidden drive from four angles with projection.js.
+It checks Auto exhaust in survey.js and projection.js, the cup in fleet.css and the docked test stand.
+Tap the bridge ship for stars. Drag it to turn without jumping.
 That page also checks the meshes in rockets.js and the live viewer in projection.js and survey.js.
 It checks devices.js, the instrument editors, BASIC, the disk viewer and edits in another terminal.
 It runs cpu.wasm through machine.js and checks tapes.js, orbit.js and instruments.js.
