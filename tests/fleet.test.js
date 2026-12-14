@@ -41,10 +41,22 @@ async function run() {
     check(go?.offsetHeight >= 54 && doc.activeElement === go, 'Boot straight to a big jump key');
     const stars = () => Number(find('#stars').textContent);
     check(stars() === 0 && find('#boost').disabled && find('#auto').disabled, 'Start with one playable key');
+    const radio=find('#antenna');
+    check(radio?.ariaLabel==='Next radio station','Bridge offers a radio button');
+    const pictures=new Set();
+    for (const call of ['MARVIN','FORD','TRILLIAN']) {
+        radio.click();
+        check(find('#report').textContent.startsWith(call+' / '),'Receive station '+call);
+        pictures.add(find('.warp.bulletin svg path').getAttribute('d'));
+    }
+    check(pictures.size===3 && stars()===0 && localStorage.getItem(driveKey)===null,
+        'Each station has its own picture without charging a jump or writing a save');
     for (const [w,h] of [[1280,900],[390,844],[375,667],[320,568]]) {
         frame.width=w;
         frame.height=h;
         const view=find('#console-view');
+        check(radio.offsetWidth>=44 && radio.getBoundingClientRect().right<=view.getBoundingClientRect().right &&
+            radio.offsetTop===find('[data-cmd="SCOPE"]').offsetTop, 'Keep the antenna on the bridge key row at '+w);
         check(find('#programs').scrollWidth===find('#programs').clientWidth,'Keep fleet keys in view at '+w);
         check(find('#auto').getBoundingClientRect().bottom <= view.getBoundingClientRect().bottom + 1 &&
             view.scrollWidth === view.clientWidth, 'Both upgrades fit at '+w);
@@ -54,6 +66,8 @@ async function run() {
     const hull=find('#console-view canvas');
     hull.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
     check(stars()===1 && find('.warp.gain'),'Activate the ship itself to jump');
+    check(find('#report').textContent.startsWith('MARVIN / ') && !find('.warp.bulletin'),
+        'The first jump tunes in and clears the previous picture');
     for (let i=0;i<4;i++) go.click();
     check(stars()===5 && !find('#boost').disabled && find('#auto').disabled, 'Five jumps light up Boost');
     click('#boost');
@@ -121,6 +135,11 @@ async function run() {
     for(let i=0;i<7;i++) find('#jump').click();
     check(find('#hops').textContent==='7 / 42' && findAllStops()===1 &&
         savedDrive().stars===rich.stars+7*power(rich),'Light a planet on the seventh jump');
+    check(/^(MARVIN|FORD|TRILLIAN) \/ /.test(find('#report').textContent) && find('.warp.bonus'),
+        'The radio checks in at a planet without hiding its reward');
+    radio.click();
+    check(find('.warp.bulletin') && !find('.warp.bonus') && !find('.warp.gain') && savedDrive().jumps===7,
+        'Tuning on arrival shows one picture and keeps the same stop');
     function findAllStops() { return doc.querySelectorAll('.guide .unlocked').length; }
     click('#boost');
     check(savedDrive().boost===20 && savedDrive().jumps===7 && savedDrive().stars<rich.stars,'Spend stars without losing a stop');

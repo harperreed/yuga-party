@@ -146,7 +146,15 @@
 
 /* The jump key and the Guide share a single phosphor display. */
 #console-view[data-page=BRIDGE] { user-select:none; }
-#fleet :where(#jump,#improbability,.warp) svg { width:1em; fill:currentColor; stroke:none; }
+#fleet :where(#jump,#improbability,.warp,#antenna) svg { width:1em; fill:currentColor; stroke:none; }
+#fleet #antenna { flex:0 0 2.4em; min-width:44px; padding:0; }
+#fleet #antenna svg { width:1.5em; }
+#fleet .warp.bulletin { z-index:1; animation:improbable 1.05s ease-out both; }
+#fleet .warp.bulletin svg { width:min(3em,13cqh); }
+@container (max-width:360px) {
+    #fleet [data-page=BRIDGE] .strip { gap:.22em; }
+    #fleet [data-page=BRIDGE] .strip button { padding-inline:.16em; }
+}
 #fleet #jump {
     display:flex; align-items:center; justify-content:center; gap:.24em; margin:.16em .2em .1em;
     font-size:clamp(36px,6.6cqh,72px); background:var(--phosphor); color:var(--off);
@@ -197,7 +205,7 @@
 @keyframes gain { from { transform:translateY(70%); } to { transform:translateY(-120%); opacity:0; } }
 @keyframes improbable { 0% { transform:scale(.3); } 28% { transform:scale(1.12); } 90% { opacity:1; } 100% { opacity:0; } }
 @media (prefers-reduced-motion: reduce) {
-    .warp, .warp.bonus { animation:none; }
+    .warp, .warp.bonus, #fleet .warp.bulletin { animation:none; }
 }
 @container (max-width:800px) {
     #fleet [data-page=BRIDGE] .split { height:100%; grid-template-rows: minmax(245px,1.4fr) minmax(202px,1fr); }

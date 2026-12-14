@@ -66,7 +66,16 @@ const guide = [
     ['Teapot','M2 6h4v2h2V6h10v2h3v6h-4v2H8v-2H6v-3H4V9H2z M18 10v2h1v-2z M9 3h2V1h3v2h3v2H9z'],
     ['Planet','M5 7h1V5h2V3h7v2h2v2h1L5 12zM7 14l11-5v3h-1v2h-2v2H9v-1H7zM1 14L21 5v2L1 16z']
 ];
+const broadcasts = [
+    ['MARVIN / SOCK STORM','drum',
+        'M2 5h2V3h4V1h6v2h4v2h2v4H2z M3 10h3v4H4v2H1v-3h2z M10 12h3v4h-2v2H8v-3h2z M17 10h3v4h-2v2h-3v-3h2z'],
+    ['FORD / SKY TRAIN','whistle',
+        'M1 6h11V3h4v3h2v2h2v2h2v3H1z M3 8v3h3V8z M8 8v3h3V8z M14 8v2h4V8z M3 14h4v2H3z M14 14h4v2h-4z M1 2h3v2H1z M6 3h4v2H6z'],
+    ['TRILLIAN / TWIN SUNS','bell',
+        'M4 4h5v2h2v5H9v2H4v-2H2V6h2z M5 0h2v3H5z M5 14h2v3H5z M0 7h1v3H0z M11 2h2v2h-2z M15 8h4v2h2v3h-2v2h-4v-2h-2v-3h2z M16 5h2v2h-2z M16 16h2v2h-2z M20 6h2v2h-2z']
+];
 const icons = {
+    antenna:'M10 6h2v3h-2z M10 10h2v3h2v3h2v2H6v-2h2v-3h2z M6 4h2v2H6v4h2v2H6v-2H4V6h2z M14 4h2v2h2v4h-2v2h-2v-2h2V6h-2z M3 1h2v2H3v2H2v6h1v2h2v2H3v-2H1v-2H0V5h1V3h2z M17 1h2v2h2v2h1v6h-1v2h-2v2h-2v-2h2v-2h1V5h-1V3h-2z',
     star:'M10 0h2v3h2v3h7v2h-2v2h-2v2h-2v2h2v4h-3v-2h-2v-1h-2v1H8v2H5v-4h2v-2H5v-2H3V8H1V6h7V3h2z',
     jump:'M10 0h2v2h2v2h1v5h2v2h2v5h-2v-2h-3v-1H8v1H5v2H3v-5h2V9h2V4h1V2h2z M9 5v3h4V5z M9 14h4v2h-1v2h-2v-2H9z',
     boost:'M11 0h7l-5 7h5L7 18l2-8H4z',
@@ -79,11 +88,27 @@ const star = icon(icons.star);
 const compact = new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
 const number = n => n < 100000 ? String(n) : compact.format(n);
 
-export function improbabilityDrive(sound,fire) {
+export function improbabilityDrive(sound,fire,report) {
     let state, snapshot, lastPaint, lastSave, chart;
     const jump = document.createElement('button');
     jump.id = 'jump';
     jump.innerHTML = icon(icons.jump)+' GO <span></span>'+star;
+    const antenna = document.createElement('button');
+    antenna.id = 'antenna';
+    antenna.ariaLabel = antenna.title = 'Next radio station';
+    antenna.innerHTML = icon(icons.antenna);
+    let channel = 0;
+    function tune(manual=false) {
+        const [message,tone,path] = broadcasts[channel];
+        channel = (channel+1)%broadcasts.length;
+        report(message);
+        // Automatic calls share the planet or souvenir's picture and sound.
+        if (manual) {
+            flash(icon(path),'bulletin');
+            sound(tone);
+        }
+    }
+    antenna.onclick = () => tune(true);
     const panel = document.createElement('article');
     panel.id = 'improbability';
     panel.innerHTML = '<h2>Improbability drive<span></span></h2>'+
@@ -159,7 +184,9 @@ export function improbabilityDrive(sound,fire) {
         burst.className = 'warp '+style;
         burst.innerHTML = html;
         const scope = jump.parentElement.querySelector('.scope');
-        scope.querySelector('.'+style)?.remove();
+        // Tuning takes the whole display. Repeated jumps leave the last reward visible.
+        const replace = style==='bulletin' ? '.warp' : '.bulletin, .warp.'+style;
+        scope.querySelectorAll(replace).forEach(prior => prior.remove());
         scope.append(burst);
         setTimeout(()=>burst.remove(),1100);
     }
@@ -185,6 +212,7 @@ export function improbabilityDrive(sound,fire) {
         earn(state,now);
         if (action === 'jump') {
             const gain = Math.min(power(state),limit-state.stars);
+            if (!state.total) tune();
             if (rank(state)===goals.length) state.jumps++;
             collect(state,gain);
             fire();
@@ -207,11 +235,13 @@ export function improbabilityDrive(sound,fire) {
         if (level > before) {
             const [name,path] = guide[level-1];
             flash(icon(path)+name+' ×'+(2 ** (level-before)),'bonus');
+            if (action==='jump') tune();
             sound('launch');
         } else if (action==='jump' && state.jumps && state.jumps%leg===0) {
             const stop = destination(state.jumps,state.jumps/leg-1);
             const finish = state.jumps%trip===0;
             flash(icon(guide[stop][1])+(finish ? '42!' : sectors[stop].name),'bonus');
+            tune();
             sound(finish ? 'launch' : 'radio'+stop);
         }
         paint();
@@ -219,5 +249,5 @@ export function improbabilityDrive(sound,fire) {
     }
     jump.onclick = () => update('jump');
     for (const id of ['boost','auto']) find('#'+id).onclick = () => update(id);
-    return {jump,panel,tick:()=>update(),open:()=>{ lastPaint=undefined; update(); }};
+    return {jump,antenna,panel,tick:()=>update(),open:()=>{ lastPaint=undefined; update(); }};
 }

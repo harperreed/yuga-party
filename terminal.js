@@ -98,7 +98,7 @@ function render(page, s, paper, devices, filename, drive) {
         }
         case 'BRIDGE':
             return pair(pane(active,operation ? status : site.name,scope('hull'),drive.jump,
-                strip(key('SCOPE','3D SCOPE'),key('SHIPS'),key('CHART','COURSE'))),drive.panel);
+                strip(key('SCOPE','3D SCOPE'),key('SHIPS'),key('CHART','COURSE'),drive.antenna)),drive.panel);
         case 'SHIPS':
             return pair(
                 pane('HULL SURVEY', 'VCF-0' + (s.active+1), scope('hull'),
@@ -183,7 +183,7 @@ export function terminal(sound, exit) {
     };
     const nav = get('programs');
     const viewer = survey(sound);
-    const drive = improbabilityDrive(sound, () => viewer.control(state.active,'JUMP'));
+    const drive = improbabilityDrive(sound, () => viewer.control(state.active,'JUMP'), report);
     const devices = createDevices();
     const orbit = orbitCamera();
     const instrumentPages = ['TAPE','MON','PASS'];

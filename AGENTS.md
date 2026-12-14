@@ -12,6 +12,7 @@ Open /tests/fleet.html for fleet.js, terminal.js, scope.js, fleet.css and the de
 This resets the test fleet and drive disks. Use a disposable origin.
 It checks drive.js for upgrades, idle earnings, milestone rewards and recovery.
 It replays 107 jumps with Boost and loads billion-star saves. It also checks the tour planets from orbit.js.
+It checks the radio in drive.js and terminal.js for distinct pictures, free tuning and automatic bulletins.
 Tap the bridge ship for stars. Drag it to turn without jumping.
 That page also checks the meshes in rockets.js and the live viewer in projection.js and survey.js.
 It checks devices.js, the instrument editors, BASIC, the disk viewer and edits in another terminal.
