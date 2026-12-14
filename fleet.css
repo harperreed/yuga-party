@@ -136,3 +136,24 @@
     #fleet .survey .strip { grid-template-columns: repeat(8,1fr); padding: .15em; }
     #fleet .survey .strip button { min-height: 30px; }
 }
+#fleet #shell { background: var(--phosphor); color: var(--off); text-shadow: none; white-space: nowrap; }
+#fleet #shell:hover { background: var(--low); }
+#station.shell { grid-template-rows: auto minmax(0,max-content) auto minmax(1.5em,1fr) auto; }
+.shell #console-view { cursor: text; }
+#fleet .shell .paper { border: 0; line-height: 1.15; padding: .6em 0 0; }
+.shell #report { grid-row: 4; align-self: end; color: var(--low); font-size: .9em; margin: 0; border-bottom: 0; }
+.shell #report.inverse { color: var(--off); }
+.shell #prompt { grid-row: 3; padding: 0; font-size: 1em; }
+.shell #command { caret-shape: block; }
+.shell #command:focus { box-shadow: none; }
+#shell-keys { display: flex; border-top: 1px solid var(--line); padding-top: .3em; gap: .3em; }
+#shell-keys button { flex: 1; padding: .2em .1em; background: var(--tint); }
+#shell-keys button:hover { color: var(--off); background: var(--phosphor); }
+@container (max-width: 800px) {
+    #masthead > span { display: none; }
+    #shell-keys button { min-height: 39px; }
+}
+@container (max-width: 370px) {
+    #vclock { display: none; }
+    #shell { margin-left: auto; }
+}

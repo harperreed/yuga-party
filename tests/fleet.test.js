@@ -84,6 +84,10 @@ async function run() {
     check(find('#command').value.toUpperCase() === 'TYPE CUP.TXT', 'Recall a command');
     press('ArrowDown');
     check(find('#command').value === 'draft', 'Preserve the unfinished command');
+    command('disk');
+    click('[data-cmd="TYPE CUP.TXT"]');
+    check(paper().includes('TEA\nBISCUIT'), 'The disk viewer reads shell files');
+    command('shell');
     command('ship 2');
     check(paper().includes('CARBON COPY ONLINE') && disk().active === 1, 'Operate the fleet without leaving the shell');
     command('unknown');
@@ -137,6 +141,12 @@ async function run() {
     check(enter('echo OOPS > WATCH.LOG').error, 'Protect built-in files');
     check(enter('echo TEST > ../BAD').error, 'Reject names outside the fictional disk');
     check(enter('dir | find BAS').text === 'DEMO.BAS', 'Pipe a directory into FIND');
+    check(enter('dir|find BAS').text === 'DEMO.BAS', 'Pipes accept adjacent commands');
+    enter('echo B > A.TXT');
+    enter('echo A >> A.TXT');
+    check(enter('type A.TXT | sort').text==='A\nB', 'Sort a RAM file');
+    enter('del A.TXT');
+    check(enter('type A.TXT').error, 'Delete a RAM file');
     check(enter('go 2 | nope').error && !session.ships[0].task, 'Reject an invalid pipeline before dispatch');
     check(enter('go 3').page === 'SHELL' && session.ships[0].task?.to === 2, 'Launch from the shell');
     check(enter('jobs').text.includes('Tea Nebula'), 'List active journeys');

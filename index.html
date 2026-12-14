@@ -74,6 +74,7 @@
                         <strong>VCF/OS</strong>
                         <span>VOGON CONSTRUCTOR FLEET</span>
                         <time id="vclock"></time>
+                        <button id="shell" title="Toggle shell (F9)" aria-keyshortcuts="F9">&gt;_ SHELL</button>
                         <button data-cmd="EXIT">[ EXIT ]</button>
                     </div>
                     <nav id="programs" aria-label="Fleet programs"></nav>
@@ -85,6 +86,14 @@
                             autocapitalize="characters" spellcheck="false" placeholder="HELP">
                         <button>RETURN</button>
                     </form>
+                    <div id="shell-keys" hidden>
+                        <button data-cmd="HELP">HELP</button>
+                        <button data-cmd="FLEET">FLEET</button>
+                        <button data-cmd="DIR">DIR</button>
+                        <button id="complete">TAB</button>
+                        <button id="earlier" aria-label="Previous command">UP</button>
+                        <button id="later" aria-label="Next command">DN</button>
+                    </div>
                 </div>
             </section>
         </div>

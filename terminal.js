@@ -1,9 +1,10 @@
 // ABOUTME: Boot a green-screen operating system inside the toy computer.
 // ABOUTME: Soft keys and typed commands share a dispatcher and one private local disk.
 
-import { fleet, sectors, screens, files, readDisk, execute, advance } from './fleet.js';
+import { fleet, sectors, screens, readDisk, execute, advance } from './fleet.js';
 import { drawScope } from './scope.js';
 import { survey } from './survey.js';
+import { createShell } from './shell.js';
 
 const get = id => document.getElementById(id);
 const disk = 'vogon-fleet-v1';
@@ -57,7 +58,7 @@ function roster(s) {
     });
     return list;
 }
-function render(page, s, paper) {
+function render(page, s, paper, shell) {
     const ship = s.ships[s.active];
     const active = fleet[s.active];
     const site = sectors[ship.at];
@@ -127,7 +128,7 @@ function render(page, s, paper) {
                 strip(key('COMPOSE','COMPOSE'),key('SEND','SEND TO COUNCIL')));
         case 'DISK': {
             const directory = pane('DRIVE A:', 'DIRECTORY');
-            for (const name of Object.keys(files(s))) directory.append(key('TYPE ' + name,name,'row'));
+            for (const name of shell.names(s)) directory.append(key('TYPE ' + name,name,'row'));
             return pair(directory,pane('VOGON BASIC','1.0',
                 node('p','Type a line number and a statement. A bare number removes that line.\n\n10 PRINT "TEA"\n20 PRINT 6*7\n30 END\n\nAlso accepts GOTO, + and -.'),
                 strip(key('LIST'),key('RUN'))));
@@ -138,8 +139,10 @@ function render(page, s, paper) {
                 node('p','SHIP 2   Select a ship\nGO 3     Fly to sector 3\nSTAMP    Approve local job\nBUILD    Start construction\nREAD 1   Open latest telex\nCOMPOSE  Write verse\nSEND     Post it to Council'),
                 strip(key('CHART'),key('WORKS'),key('TELEX'))),
                 pane('SYSTEM','REV 4.2',
-                    node('p','DIR / TYPE WATCH.LOG\nBASIC / LIST / RUN\nCLS clears paper.\nUp and down recall commands.\nF1-F8 open programs.\nTry TOWEL or 42.'),
+                    node('p','DIR / TYPE WATCH.LOG\nBASIC / LIST / RUN\nCLS clears paper.\nUp and down recall commands.\nF1-F8 open programs.\nF9 opens the shell.\nTry TOWEL or 42.'),
                     strip(key('COLOR ' + (s.color === 'green' ? 'AMBER' : 'GREEN'),'PHOSPHOR'),key('REBOOT'), key('EXIT'))));
+        case 'SHELL':
+            return node('pre',paper,'paper');
         default:
             return node('pre', paper || 'VCF COMMAND PROCESSOR 4.2\nHELP FOR INDEX.','paper');
     }
@@ -152,6 +155,23 @@ export function terminal(sound, exit) {
     const nav = get('programs');
     const history = [];
     const viewer = survey(sound);
+    const shell = createShell();
+    let draft = '';
+    let transcript = [
+        'VCF/OS   COMMAND SHELL    4.2',
+        '03 MAY 1978      STATION 042',
+        '',
+        'FLEET   List ships',
+        'JOBS    Check flights',
+        'MAP     List destinations',
+        'DIR     Read disk A:',
+        'HELP    Command index',
+        '',
+        'RAM FILES CLEAR ON RELOAD.'
+    ].join('\n');
+    function print(text) {
+        transcript = (transcript + (transcript ? '\n' : '') + text).slice(-16000);
+    }
     let state, page, timer, bootTimer, cursor = 0, paper = '';
     screens.forEach((name,i) => {
         const button = key(name,name);
@@ -194,16 +214,23 @@ export function terminal(sound, exit) {
         }
     }
     function report(message, error = false) {
-        get('report').textContent = (state.readOnly ? 'RAM ONLY / ' : '') + message;
+        const prefix=page==='SHELL' && message==='READY' ? fleet[state.active]+' / ' : '';
+        get('report').textContent = (state.readOnly ? 'RAM ONLY / ' : '') + prefix + message;
         get('report').classList.toggle('inverse',error);
     }
     function refresh() {
         root.dataset.color = state.color;
+        const active = page === 'SHELL';
+        get('station').classList.toggle('shell',active);
+        get('shell').textContent = active ? '< BRIDGE' : '>_ SHELL';
+        get('shell-keys').hidden = !active;
+        nav.hidden = active;
+        field.placeholder = active ? '' : 'HELP';
         for (const button of nav.children) button.ariaPressed = String(button.dataset.cmd === page);
         const focused = view.contains(document.activeElement) && document.activeElement;
-        view.replaceChildren(render(page,state,paper));
+        view.replaceChildren(render(page,state,active ? transcript : paper,shell));
         viewer.attach(view.querySelector('[data-plot=hull]'),state,reduced,page==='SCOPE');
-        view.scrollTop = page === 'SHELL' ? view.scrollHeight : 0;
+        view.scrollTop = active || page==='PAPER' ? view.scrollHeight : 0;
         if (focused) {
             const replacement = focused.matches('canvas') ? view.querySelector('canvas') :
                 [...view.querySelectorAll('button')].find(b => b.dataset.cmd === focused.dataset.cmd);
@@ -214,7 +241,9 @@ export function terminal(sound, exit) {
         const now = Date.now();
         const receipts = advance(state, now);
         if (receipts.length) {
-            report(save() ? receipts.join(' / ') : 'DISK CHANGED / RESCANNING');
+            const notice=save() ? receipts.join(' / ') : 'DISK CHANGED / RESCANNING';
+            if (page==='SHELL') print('*** '+notice);
+            report(notice);
             refresh();
             sound('beep');
         }
@@ -226,35 +255,72 @@ export function terminal(sound, exit) {
         if (bar) bar.style.width = (task ? 100*(now-task.start)/(task.end-task.start) : 100) + '%';
     }
 
-    function run(line) {
+    function run(line, shortcut=false) {
         if (mount()) refresh();
         tick();
         const before = JSON.stringify(state);
-        const result = execute(state,line,Date.now());
+        const op = line.toUpperCase();
+        const interactive = page==='SHELL' && !shortcut;
+        const result = interactive || /^(SHELL|DIR|TYPE)(\s|$)/.test(op) ? shell.execute(state,line,Date.now(),history) :
+            execute(state,line,Date.now());
         if (before !== JSON.stringify(state) && !save()) {
             report('DISK CHANGED / RETRY COMMAND', true);
             return refresh();
         }
         if (result.page === 'EXIT') return exit();
         if (result.page === 'REBOOT') return boot();
-        if (result.page) page = result.page;
-        if (result.control) viewer.control(state.active,result.control);
-        if (result.text !== undefined) {
+        if (interactive && result.clear) transcript='';
+        else if (interactive && op!=='SHELL') print('A:> '+line+(result.text ? '\n'+result.text : ''));
+        if (result.page) page = result.page==='SHELL' && !interactive && op!=='SHELL' ? 'PAPER' : result.page;
+        if (result.control && page==='SCOPE') viewer.control(state.active,result.control);
+        if (!interactive && result.text !== undefined) {
             paper = (paper + '\nA:> ' + line + '\n' + result.text + '\n').slice(-6000);
-        } else if (result.page === 'SHELL') paper = '';
+        } else if (page==='PAPER' && result.page) paper = '';
         report(result.message,result.error);
         refresh();
-        if (line.toUpperCase() === 'DROP') view.querySelector('canvas').dataset.drop = Date.now();
+        if (page==='SHELL') field.focus({preventScroll:true});
+        if (page==='CRANE' && op==='DROP') view.querySelector('canvas').dataset.drop = Date.now();
         tick();
         if (result.control==='GO' || result.control==='TEST') sound('ignition');
         else sound(result.error || line.toUpperCase() === 'DROP' ? 'drum' : 'drive');
     }
 
+    function toggleShell() {
+        run(page==='SHELL' ? 'BRIDGE' : 'SHELL',true);
+    }
+    get('shell').onclick = toggleShell;
+    function recall(step) {
+        if (cursor===history.length) draft=field.value;
+        cursor=Math.max(0,Math.min(history.length,cursor+step));
+        field.value=history[cursor] ?? draft;
+        field.focus({preventScroll:true});
+    }
+    let completed;
+    field.oninput=()=>{completed=undefined;};
+    function complete() {
+        const matches=shell.complete(state,field.value);
+        if (matches.length===1) {
+            field.value=field.value.replace(/[^\s|]*$/,matches[0]);
+            report('READY');
+        } else if (matches.length) {
+            print(matches.join('  '));
+            refresh();
+        } else report('NO MATCH',true);
+        completed=field.value;
+        field.focus({preventScroll:true});
+    }
+    get('complete').onclick=complete;
+    get('earlier').onclick=()=>recall(-1);
+    get('later').onclick=()=>recall(1);
+    view.onclick=()=>{
+        if (page==='SHELL' && window.getSelection().isCollapsed) field.focus({preventScroll:true});
+    };
     get('prompt').onsubmit = event => {
         event.preventDefault();
         const line = field.value.trim();
         if (!line) return;
         field.value = '';
+        draft = '';
         if (history.at(-1) !== line) history.push(line);
         if (history.length > 40) history.shift();
         cursor = history.length;
@@ -265,6 +331,21 @@ export function terminal(sound, exit) {
         if (button) run(button.dataset.cmd);
     };
     function keyboard(event) {
+        if (event.isComposing) return;
+        if (page==='SHELL' && event.target===field && event.ctrlKey && !event.metaKey && !event.altKey) {
+            if (event.key==='l') {
+                event.preventDefault();
+                run('CLS');
+            } else if (event.key==='c' && field.selectionStart===field.selectionEnd && window.getSelection().isCollapsed) {
+                event.preventDefault();
+                print('A:> '+field.value+'^C');
+                field.value=draft='';
+                cursor=history.length;
+                refresh();
+                report('BREAK');
+            }
+            return;
+        }
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (!get('boot').hidden) {
             if (event.key === 'Enter' || event.key === ' ') {
@@ -273,14 +354,20 @@ export function terminal(sound, exit) {
             }
             return;
         }
-        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        if (event.key==='F9') {
+            event.preventDefault();
+            if (!event.repeat) toggleShell();
+        } else if (page==='SHELL' && event.key==='Tab' && !event.shiftKey && event.target===field &&
+            field.value.trim() && field.value!==completed) {
+            event.preventDefault();
+            complete();
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             if (event.target !== field) return;
             event.preventDefault();
-            cursor = Math.max(0,Math.min(history.length, cursor + (event.key === 'ArrowUp' ? -1 : 1)));
-            field.value = history[cursor] || '';
+            recall(event.key === 'ArrowUp' ? -1 : 1);
         } else if (/^F[1-8]$/.test(event.key)) {
             event.preventDefault();
-            run(screens[Number(event.key.slice(1))-1]);
+            run(screens[Number(event.key.slice(1))-1],true);
         } else if (event.target !== field && event.key.length === 1 && event.key !== ' ') {
             field.focus();
         }

@@ -26,8 +26,17 @@ Store completion times so a ship can finish work while the terminal sleeps.
 Open 3D Scope from the bridge. Drag to rotate a ship. Tap a module or use PART to inspect it.
 The arrow keys rotate a focused model. Enter steps through the parts.
 Use WIRE for hidden lines, SPLIT to separate modules, ZOOM to magnify and FIT to reset the camera.
-TEST runs a three-second engine trial at the dock. GO opens the flight camera until the operator switches views.
+TEST runs a three-second engine trial at the dock. Outside the shell, GO opens the flight camera.
 The chart and camera use the same departure and arrival times. Keep camera settings off the saved disk.
+
+## Shell
+
+Press F9, tap Shell or type SHELL. F9 returns to the bridge. EXIT returns to the desktop.
+Keep orders in the transcript. GO and BUILD work in the background. SCOPE opens the 3D viewer.
+Use Tab for completion and arrow keys for history. Ctrl-C cancels input. Ctrl-L clears the screen.
+Pipe text through FIND or SORT. Use > to write a RAM file and >> to append.
+The Disk viewer shares those files. Keep the 16 RAM files, command history and scrollback in this tab until reload.
+Only accept simulated commands. Keep the host filesystem and shell inaccessible.
 
 ## Platform
 
