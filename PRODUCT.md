@@ -104,10 +104,13 @@ Check the build log for skipped titles. Each build tries every listed disk again
 If all downloads fail, the six built-in disks still work.
 Invalid metadata, unexpected redirects, size or checksum mismatches and invalid DOS programs stop the build.
 
-Before adding a disk, check its distribution terms and inspect every file for personal data.
+Only list selected files available from the Internet Archive without a login. Inspect them for personal data before publication.
+Availability determines inclusion in this catalog. It does not establish a license to redistribute a file.
 Use the Internet Archive item identifier and the exact ZIP filename. Record the original size in bytes and SHA-256 digest.
-Set the DOS startup path in uppercase. Document the author's terms in `rights`.
+Set the DOS startup path in uppercase. If the author provides distribution terms, document them in the optional `rights` field.
 Keep each ZIP within the 25 MiB Pages limit. The build preserves the original ZIP and its documentation.
+When mounting a ZIP, the cabinet omits host launcher files with names that DOS cannot represent.
+This exception covers only .ba1, .conf and .conf.bak files. The cabinet still checks their contents against the ZIP checksums.
 Run `node tests/pages.mjs`. In the Pages preview, check `/pc/library/index.json` and launch each game from Shell → Disks.
 The cabinet shows these games as yellow floppies. It downloads a game from Pages on selection and checks its SHA-256 before boot.
 

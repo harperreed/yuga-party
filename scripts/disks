@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash,randomUUID} from 'node:crypto';
 import {copyFileSync,existsSync,lstatSync,mkdirSync,mkdtempDisposableSync,mkdtempSync,readFileSync,readdirSync,renameSync,utimesSync,writeFileSync} from 'node:fs';
 import {homedir,tmpdir} from 'node:os';
-import {basename,dirname,join,resolve} from 'node:path';
+import {basename,dirname,join} from 'node:path';
 import {readMedia,configuration,programs,validProgram} from '../pc/drives.js';
 
 const help = `Run from the yuga-party checkout with Node 24.4+, Info-ZIP, curl and rsync.
@@ -47,19 +47,7 @@ async function prepare(path) {
     if (info.size>128*1024*1024) throw Error('Exceeds 128 MiB');
     let bytes = readFileSync(path);
     const load = () => readMedia([new File([bytes],basename(path))]);
-    let disk, filtered = false;
-    try {
-        disk = await load();
-    } catch (error) {
-        // Some packages include host launcher settings that cannot be DOS filenames.
-        if (!/^USE DOS 8\.3 NAMES .*\.(ba1|conf|conf\.bak)$/i.test(error.message)) throw error;
-        using temp = mkdtempDisposableSync(join(tmpdir(),'yuga-zip-'));
-        const copy = join(temp.path,'game.zip');
-        execFileSync('zip',['-q',resolve(path),'--copy','*','--out',copy,'-x','*.ba1','*.conf','*.conf.bak']);
-        bytes = readFileSync(copy);
-        disk = await load();
-        filtered = true;
-    }
+    const disk = await load();
     const choices = programs(disk.files);
     if (choices.includes('FULLTILT.EXE')) throw Error('Full Tilt requires Windows');
     if (!choices.length) throw Error('No DOS startup program');
@@ -68,7 +56,7 @@ async function prepare(path) {
     configuration({...await load(),program:disk.program});
     const title = basename(path).replace(/\.zip$/i,'').replaceAll('_',' ').trim().slice(0,80);
     if (!title || /[\x00-\x1f]/.test(title)) throw Error('Use a readable ZIP name');
-    return {item:{title,program:disk.program,sha256:hash(bytes)},bytes,filtered};
+    return {item:{title,program:disk.program,sha256:hash(bytes)},bytes,filtered:disk.omittedSettings};
 }
 
 function stage(dir,disks) {
@@ -82,7 +70,8 @@ function stage(dir,disks) {
 }
 
 export function archiveURL({identifier,file,title,program,size,sha256,rights}) {
-    if (![identifier,file,title,program,sha256,rights].every(s=>typeof s==='string' && s.trim()) ||
+    if (![identifier,file,title,program,sha256].every(s=>typeof s==='string' && s.trim()) ||
+        (rights!==undefined && (typeof rights!=='string' || !rights.trim())) ||
         !/^[\w][\w.-]*$/.test(identifier) || !/^[\w][\w .-]*\.zip$/i.test(file) ||
         !validProgram(program) || !Number.isSafeInteger(size) || size<1 || size>25*1024*1024 || !/^[a-f0-9]{64}$/.test(sha256)) {
         throw Error('Invalid Archive disk entry: '+title);
