@@ -1,0 +1,69 @@
+// ABOUTME: Keep a complete offline copy of Vogon Universe's bundled files.
+// ABOUTME: Leave live radio and the downloadable disk library on the network.
+
+const scope = self.registration.scope;
+const basePath = new URL(scope).pathname;
+const prefix = 'vogon-offline:' + scope + ':';
+const cacheName = prefix + '1';
+const pages = new Map(Object.entries({
+    '': 'index.html', index: 'index.html', 'index.html': 'index.html',
+    story: 'story.html', 'story.html': 'story.html',
+    pc: 'pc/index.html', 'pc/': 'pc/index.html', 'pc/index': 'pc/index.html', 'pc/index.html': 'pc/index.html'
+}));
+const bundled = new Set([
+    ...pages.values(),
+    'vogon.webmanifest', 'icons/vogon-192.png', 'icons/vogon-512.png', 'star.svg', 'pwa.js',
+    'computer.css', 'computer.js', 'fleet.css', 'book.css', 'book.js', 'cpu.wasm',
+    'circuit.js', 'devices.js', 'drive.js', 'fleet.js', 'instruments.js', 'kart.js', 'machine.js',
+    'music.js', 'orbit.js', 'projection.js', 'race.js', 'rockets.js', 'scope.js', 'survey.js',
+    'tapes.js', 'terminal.js', 'toys.js',
+    'fonts/chewy.ttf', 'fonts/nunito.ttf', 'fonts/vt323.ttf',
+    'art/chicago.webp', 'art/cover.webp', 'art/greeley.webp', 'art/kofu.webp', 'art/party.webp', 'art/sleep.webp',
+    'toys/band.webp', 'toys/blocks.webp', 'toys/sky.webp', 'toys/story.webp', 'toys/title.webp', 'toys/whale.webp',
+    'toys/cabin0.webp', 'toys/cabin1.webp', 'toys/cabin2.webp',
+    'toys/engine0.webp', 'toys/engine1.webp', 'toys/engine2.webp',
+    'toys/nose0.webp', 'toys/nose1.webp', 'toys/nose2.webp',
+    'toys/singer0.webp', 'toys/singer1.webp', 'toys/singer2.webp', 'toys/singer3.webp',
+    'toys/singer4.webp', 'toys/singer5.webp',
+    ...['kart', 'pilot0', 'pilot1', 'pilot2', 'pilot3', 'turn'].map(name => 'toys/karts/' + name + '.webp'),
+    'pc/pc.css', 'pc/pc.js', 'pc/cabinet.js', 'pc/drives.js', 'pc/peripherals.js',
+    'pc/vendor/emulators.js', 'pc/vendor/wdosbox.js', 'pc/vendor/wdosbox.wasm',
+    'pc/rocket.com', 'pc/stick.com', 'pc/basic/bwbasic.exe', 'pc/basic/dos4gw.exe', 'pc/basic/yuga.bas',
+    'pc/disks/AMAZON/AMAZON.EXE', 'pc/disks/AMAZON/AMAZON.CFG', 'pc/disks/AMAZON/AMAZON.GFX',
+    'pc/disks/AMAZON/AMAZON.HSR', 'pc/disks/DOSDEF/DOSDEF.COM', 'pc/disks/ELIZA/ELIZA.EXE',
+    'pc/disks/ELIZA/RESPONSE.DAT',
+    'pc/vendor/NOTICE.txt', 'pc/vendor/LICENSE.txt', 'pc/basic/README.md', 'pc/basic/COPYING',
+    'pc/disks/AMAZON/SOURCE.TXT', 'pc/disks/DOSDEF/SOURCE.TXT', 'pc/disks/DOSDEF/UNLICENSE',
+    'pc/disks/ELIZA/ELIZA.DOC', 'pc/disks/ELIZA/SOURCE.TXT'
+]);
+
+self.addEventListener('install', event => {
+    const requests = [...bundled].map(path => new Request(new URL(path, scope), {cache: 'reload'}));
+    event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(requests)));
+});
+
+self.addEventListener('activate', event => {
+    event.waitUntil((async () => {
+        const names = await caches.keys();
+        await Promise.all(names.filter(name => name.startsWith(prefix) && name !== cacheName)
+            .map(name => caches.delete(name)));
+        await self.clients.claim();
+    })());
+});
+
+self.addEventListener('fetch', event => {
+    const {request} = event;
+    if (request.method !== 'GET' || request.headers.has('Range') || !request.url.startsWith(scope)) return;
+    const path = new URL(request.url).pathname.slice(basePath.length);
+    const navigation = request.mode === 'navigate';
+    const file = navigation ? pages.get(path) ?? path : path;
+    if (!bundled.has(file)) return;
+    event.respondWith(fetch(request).catch(async () => {
+        const cache = await caches.open(cacheName);
+        const cached = await cache.match(new URL(file, scope));
+        if (!cached) return Response.error();
+        if (navigation && path === 'pc') return Response.redirect(new URL('pc/', scope));
+        // Pages redirects .html URLs. A cached redirect target must act as a document offline.
+        return navigation && cached.redirected ? new Response(cached.body, {headers: cached.headers}) : cached;
+    }));
+});

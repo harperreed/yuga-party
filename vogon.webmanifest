@@ -1,0 +1,14 @@
+{
+    "id": "./",
+    "name": "Vogon Universe",
+    "short_name": "Vogon",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#e5ddca",
+    "theme_color": "#e5ddca",
+    "icons": [
+        {"src": "icons/vogon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "icons/vogon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    ]
+}
