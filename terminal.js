@@ -3,6 +3,7 @@
 
 import { fleet, sectors, screens, files, readDisk, execute, advance } from './fleet.js';
 import { drawScope } from './scope.js';
+import { survey } from './survey.js';
 
 const get = id => document.getElementById(id);
 const disk = 'vogon-fleet-v1';
@@ -74,11 +75,24 @@ function render(page, s, paper) {
                     node('p','Stack 4 crates to ship.\n' +
                         s.bays.map((n,i) => (s.crane === i ? '> ' : '  ') + 'BAY ' + (i+1) + '   ' + '[X]'.repeat(n) + '[ ]'.repeat(4-n)).join('\n')),
                     strip(key('TELEX','RECEIPTS'))));
+        case 'SCOPE': {
+            const prev = (s.active+fleet.length-1)%fleet.length+1;
+            const next = (s.active+1)%fleet.length+1;
+            const title = strip(key('SCOPE '+prev,'<'),node('span',active),key('SCOPE '+next,'>'));
+            title.firstChild.setAttribute('aria-label','Previous ship');
+            title.lastChild.setAttribute('aria-label','Next ship');
+            title.className='selector';
+            title.append(node('span','', 'thrust'));
+            const screen = node('article','','survey');
+            screen.append(title,scope('hull'),strip(key('WIRE'),key('SPLIT'),key('PART'),key('ZOOM'),
+                key('FIT'),key('TEST'),key('CHART'),key('BRIDGE')));
+            return screen;
+        }
         case 'BRIDGE':
             return pair(
                 pane('HULL SURVEY', 'VCF-0' + (s.active+1), scope('hull'),
-                    node('p',active + '  //  ' + status), meter,
-                    strip(key('CHART','PLOT COURSE'),key('WORKS','WORK ORDER'))),
+                    node('p',active + '  //  ' + status),
+                    strip(key('SCOPE','3D SCOPE','inverse'),key('CHART','COURSE'),key('WORKS','WORKS'))),
                 roster(s),
                 pane('WATCH LOG', 'A:', node('p',s.log.slice(0,3).join('\n')),
                     strip(key('TELEX', unread + ' NEW TELEX'), key('HELP','MANUAL'))));
@@ -120,6 +134,7 @@ function render(page, s, paper) {
         }
         case 'HELP':
             return pair(pane('FIELD MANUAL','1978',
+                node('p','SCOPE 3   Inspect ship 3\nWIRE / SPLIT / PART / ZOOM / FIT\nTEST      Fire engines at dock'),
                 node('p','SHIP 2   Select a ship\nGO 3     Fly to sector 3\nSTAMP    Approve local job\nBUILD    Start construction\nREAD 1   Open latest telex\nCOMPOSE  Write verse\nSEND     Post it to Council'),
                 strip(key('CHART'),key('WORKS'),key('TELEX'))),
                 pane('SYSTEM','REV 4.2',
@@ -136,6 +151,7 @@ export function terminal(sound, exit) {
     const field = get('command');
     const nav = get('programs');
     const history = [];
+    const viewer = survey(sound);
     let state, page, timer, bootTimer, cursor = 0, paper = '';
     screens.forEach((name,i) => {
         const button = key(name,name);
@@ -184,10 +200,15 @@ export function terminal(sound, exit) {
     function refresh() {
         root.dataset.color = state.color;
         for (const button of nav.children) button.ariaPressed = String(button.dataset.cmd === page);
-        const selected = view.contains(document.activeElement) && document.activeElement.dataset.cmd;
+        const focused = view.contains(document.activeElement) && document.activeElement;
         view.replaceChildren(render(page,state,paper));
+        viewer.attach(view.querySelector('[data-plot=hull]'),state,reduced,page==='SCOPE');
         view.scrollTop = page === 'SHELL' ? view.scrollHeight : 0;
-        if (selected) [...view.querySelectorAll('button')].find(b => b.dataset.cmd === selected)?.focus({preventScroll:true});
+        if (focused) {
+            const replacement = focused.matches('canvas') ? view.querySelector('canvas') :
+                [...view.querySelectorAll('button')].find(b => b.dataset.cmd === focused.dataset.cmd);
+            replacement?.focus({preventScroll:true});
+        }
     }
     function tick() {
         const now = Date.now();
@@ -199,7 +220,7 @@ export function terminal(sound, exit) {
         }
         get('vclock').textContent = new Date(now).toTimeString().slice(0,8);
         const display = view.querySelector('canvas');
-        if (display) drawScope(display, state, now, !reduced.matches);
+        if (display && display.dataset.plot !== 'hull') drawScope(display, state, now, !reduced.matches);
         const bar = view.querySelector('.meter div');
         const task = state.ships[state.active].task;
         if (bar) bar.style.width = (task ? 100*(now-task.start)/(task.end-task.start) : 100) + '%';
@@ -217,6 +238,7 @@ export function terminal(sound, exit) {
         if (result.page === 'EXIT') return exit();
         if (result.page === 'REBOOT') return boot();
         if (result.page) page = result.page;
+        if (result.control) viewer.control(state.active,result.control);
         if (result.text !== undefined) {
             paper = (paper + '\nA:> ' + line + '\n' + result.text + '\n').slice(-6000);
         } else if (result.page === 'SHELL') paper = '';
@@ -224,7 +246,8 @@ export function terminal(sound, exit) {
         refresh();
         if (line.toUpperCase() === 'DROP') view.querySelector('canvas').dataset.drop = Date.now();
         tick();
-        sound(result.error || line.toUpperCase() === 'DROP' ? 'drum' : 'drive');
+        if (result.control==='GO' || result.control==='TEST') sound('ignition');
+        else sound(result.error || line.toUpperCase() === 'DROP' ? 'drum' : 'drive');
     }
 
     get('prompt').onsubmit = event => {
@@ -277,6 +300,7 @@ export function terminal(sound, exit) {
     }
     get('skip').onclick = start;
     function stop() {
+        viewer.close();
         clearInterval(timer);
         clearTimeout(bootTimer);
         document.removeEventListener('keydown',keyboard);

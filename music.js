@@ -31,7 +31,12 @@ export function play(audio, sound, gain = 1) {
         if (sound === 'accordion') note(type, 494, 494, 0, length, .09);
         return;
     }
-    if (sound === 'bell') {
+    if (sound === 'ignition') {
+        note('square', 440, 880, 0, .14, .042);
+        note('triangle', 76, 240, .09, 1.62, .17);
+        note('sawtooth', 55, 124, .09, 1.23, .06);
+        note('triangle', 110, 49, .32, 1.46, .11);
+    } else if (sound === 'bell') {
         for (const delay of [0, .24]) {
             note('sine', 988, 988, delay, .68, .18);
             note('sine', 1983, 1983, delay, .32, .045);

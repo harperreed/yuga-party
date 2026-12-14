@@ -115,3 +115,24 @@
     #boot { overflow-y: auto; padding: 4px; }
     #skip { position: sticky; bottom: 0; background: var(--off); margin-left: auto; }
 }
+#fleet [data-plot=hull] { cursor: grab; touch-action: none; }
+#fleet [data-plot=hull]:active { cursor: grabbing; }
+#fleet .survey { height: 100%; }
+#fleet .survey .strip { display: grid; grid-template-columns: repeat(8,1fr); }
+#fleet .selector { display: flex; align-items: center; background: var(--tint); gap: .55em; }
+#fleet .selector button { min-width: 2.2em; background: var(--phosphor); color: var(--off); }
+.thrust { margin-left: auto; padding: .22em .55em; background: linear-gradient(to right,var(--line) var(--power),transparent var(--power)) bottom/100% 3px no-repeat; }
+.caption, .instrument { position: absolute; pointer-events: none; font-size: .88em; background: var(--off); padding: .12em .35em; }
+.caption { top: .4em; left: .35em; }
+.instrument { bottom: .4em; right: .35em; }
+@container (max-width: 800px) {
+    #fleet .survey .strip { grid-template-columns: repeat(4,1fr); }
+    #fleet .selector { gap: .24em; }
+    #fleet .selector button { min-height: 40px; min-width: 36px; }
+    .thrust { font-size: .9em; padding-inline: .2em; }
+}
+@container (max-height: 480px) and (min-width: 635px) {
+    #fleet .survey .scope { min-height: 4em; }
+    #fleet .survey .strip { grid-template-columns: repeat(8,1fr); padding: .15em; }
+    #fleet .survey .strip button { min-height: 30px; }
+}

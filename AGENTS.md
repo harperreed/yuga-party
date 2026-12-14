@@ -9,6 +9,7 @@ Run all three checks in a browser against a dedicated local origin.
 The fleet test writes to the simulated disk on that origin.
 Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.
 Open /tests/fleet.html for fleet.js, terminal.js, scope.js, fleet.css and the desktop controls.
+That page also checks the meshes in rockets.js and the live viewer in projection.js and survey.js.
 Open /tests/party.html for story.html, book.css, book.js and music.js.
 The audio tests render music.js into real samples.
 Check the art, navigation and sound controls at 1280 and 390 pixels.

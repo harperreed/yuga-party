@@ -23,6 +23,12 @@ The command line also accepts numbered BASIC statements. Never run them as host 
 Keep the simulated disk in local storage under `vogon-fleet-v1`. Leave unreadable disks intact and run in memory.
 Store completion times so a ship can finish work while the terminal sleeps.
 
+Open 3D Scope from the bridge. Drag to rotate a ship. Tap a module or use PART to inspect it.
+The arrow keys rotate a focused model. Enter steps through the parts.
+Use WIRE for hidden lines, SPLIT to separate modules, ZOOM to magnify and FIT to reset the camera.
+TEST runs a three-second engine trial at the dock. GO opens the flight camera until the operator switches views.
+The chart and camera use the same departure and arrival times. Keep camera settings off the saved disk.
+
 ## Platform
 
 Web. Use the existing static HTML, CSS and JavaScript stack.
@@ -37,6 +43,7 @@ End under the Milky Way with “おやすみ、Universe。 またあしたね。
 ## Assets
 
 The desktop uses original ImageGen toy sheets, lettering and a space backdrop.
+The fleet uses original procedural meshes and a local software renderer. No external model assets are required.
 Rocket parts align across all three pilots. Keep the edges transparent.
 The six original WebP paintings come from ImageGen. Each scene uses the cover as its character reference.
 Keep private family descriptions out of file metadata. Use original cartoon astronauts for the white blood cells.

@@ -25,12 +25,27 @@ async function run() {
     check(scan()?.tabIndex === 0, 'Keyboard operators can turn the model');
     const shot = () => scan().toDataURL();
     const original = shot();
+    scan().focus();
+    scan().dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft', bubbles:true}));
+    check(shot() !== original && find('.instrument').textContent.includes('AZ'), 'Arrow keys rotate the mesh');
+    const label = find('.caption').textContent;
+    scan().dispatchEvent(new KeyboardEvent('keydown',{key:'Enter', bubbles:true}));
+    const selected = find('.caption').textContent;
+    check(selected !== label, 'Inspect the selected module');
+    click('[data-cmd="PART"]');
+    check(find('.caption').textContent !== selected, 'Step through small parts without aiming');
+    const solid = shot();
     click('[data-cmd="WIRE"]');
-    check(find('[data-cmd="WIRE"]').ariaPressed === 'true' && shot() !== original, 'Wire mode changes the scan');
+    check(find('[data-cmd="WIRE"]').ariaPressed === 'true' && shot() !== solid, 'Wire mode changes the scan');
+    click('[data-cmd="ZOOM"]');
+    check(find('[data-cmd="ZOOM"]').ariaPressed === 'true', 'Magnify the selected part');
     click('[data-cmd="SPLIT"]');
     check(find('[data-cmd="SPLIT"]').ariaPressed === 'true', 'Separate the ship into modules');
     click('[data-cmd="FIT"]');
     check(find('[data-cmd="SPLIT"]').ariaPressed === 'false', 'Fit reassembles the ship');
+    frame.width = 320;
+    check(find('.survey').scrollWidth === find('.survey').clientWidth, 'Scope controls fit small phones');
+    frame.width = 390;
     click('[data-cmd="TEST"]');
     check(find('#console-view').textContent.includes('TEST FIRE'), 'Fire the engines on the stand');
     click('[data-cmd="BRIDGE"]');
@@ -95,6 +110,10 @@ async function run() {
     for (const model of models) {
         check(model.points.every(p => p.slice(0,3).every(Number.isFinite)) && model.engines.length,
             model.name + ' has finite geometry and engine mounts');
+        for (const [x,,,,part] of model.engines) {
+            const hardware = model.points.filter(p => p[3] === part);
+            check(hardware.length && hardware.every(p => p[0] <= x + 1.01), model.name + ' keeps hull details off its engine');
+        }
     }
     cmd('RIGHT');
     const bay = state.crane;
@@ -124,6 +143,7 @@ async function run() {
     const journey = state.ships[1].task;
     const mid = telemetry(journey, (journey.start + journey.end)/2);
     check(mid.progress === .5 && mid.power > 0, 'Flight instruments follow the ship clock');
+    check(mid.phase === 'CRUISE' && telemetry(journey,journey.end-300).phase === 'DOCKING', 'Flight phases follow arrival time');
     check(telemetry(journey, journey.end).power === 0, 'Cut power on arrival');
     const restored = readDisk(JSON.stringify(state));
     check(restored.ships[1].task?.to === 2, 'Resume a journey from disk');

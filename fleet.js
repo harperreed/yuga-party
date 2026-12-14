@@ -149,6 +149,15 @@ export function execute(s, input, now) {
     const busy = s.ships.some(other => other.task?.kind === 'BUILD' && other.at === ship.at);
     if (screens.includes(op)) return view(op);
     switch (op) {
+        case 'SCOPE':
+            if (arg && !s.ships[index]) return fail('USE SCOPE 1 TO 4');
+            if (arg) s.active = index;
+            return view('SCOPE', 'DRAG TO TURN / TAP TO IDENTIFY');
+        case 'TEST':
+            if (ship.task) return fail('ENGINE TEST REQUIRES DOCK');
+            return {...view('SCOPE','STATIC FIRE / 3 SEC'), control:op};
+        case 'WIRE': case 'SPLIT': case 'ZOOM': case 'FIT': case 'PART':
+            return {...view('SCOPE'), control:op};
         case 'LEFT': case 'RIGHT':
             s.crane = (s.crane + (op === 'LEFT' ? 4 : 1)) % 5;
             return view('CRANE', 'BAY ' + (s.crane + 1));
@@ -175,7 +184,7 @@ export function execute(s, input, now) {
             if (ship.at === index) return fail('ALREADY DOCKED HERE');
             ship.task = {kind: 'GO', to: index, start: now, end: now + 6500};
             log(s, fleet[s.active] + ' TO ' + sectors[index].name);
-            return view('CHART', 'COURSE FILED / ' + sectors[index].name);
+            return {...view('SCOPE', 'COURSE FILED / ' + sectors[index].name), control:'GO'};
         case 'STAMP':
             if (ship.task) return fail('SHIP BUSY / STAND BY');
             if (job.stamped) return fail('ALREADY STAMPED. PLEASE STOP STAMPING.');

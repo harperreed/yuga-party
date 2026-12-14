@@ -1,5 +1,5 @@
-// ABOUTME: Render the hull survey and sector plot on a monochrome vector scope.
-// ABOUTME: The hull uses an orthographic projection of modular construction barges.
+// ABOUTME: Render the freight lift and sector plot on a monochrome vector scope.
+// ABOUTME: Keep these two flat instruments independent of the 3D viewer.
 
 import { sectors } from './fleet.js';
 
@@ -7,39 +7,6 @@ function line(ctx, points) {
     ctx.beginPath();
     points.forEach(([x,y]) => ctx.lineTo(x,y));
     ctx.stroke();
-}
-
-function hull(ctx, w, h, angle, model) {
-    const scale = Math.min(w / 14, h / 8);
-    const cos = Math.cos(angle), sin = Math.sin(angle);
-    function point(x,y,z) {
-        const depth = x * sin + z * cos;
-        return [w/2 + (x * cos - z * sin) * scale, h * .57 - (y - .44 * depth) * scale];
-    }
-    function box(x, y, z, length, height, width) {
-        const face = dy => [[0,0],[length,0],[length,width],[0,width],[0,0]].map(
-            ([a,b]) => point(x + a, y + dy, z + b));
-        const base = face(0), roof = face(height);
-        line(ctx, base);
-        line(ctx, roof);
-        for (let i = 0; i < 4; i++) line(ctx, [base[i],roof[i]]);
-    }
-    // Paired girders carry modular freight bins and the gantry.
-    box(-4.8,-.6,-1.5,9.6,1.1,3);
-    for (const side of [-1,1]) {
-        box(-5,-.72,1.9*side-.35,9,.85,.7);
-        box(-5.7,-.82,1.9*side-.5,1,1.1,1);
-        for (let i = 0; i < 5; i++) {
-            box(-2.8 + i*1.46,.5,side*.77-.64,1.3,.55+((i+model)%3)*.22,1.28);
-        }
-        for (const x of [-3.6,1.15]) box(x,-1.05,side*1.6-.15,.22,2.7,.3);
-    }
-    box(-4.6,.5,-1,1.5,1.48,2);
-    box(-4.8,1.98,-1.32,1.9,.48,2.64);
-    box(-4,2.46,-.09,.12,1.22,.18);
-    box(1.1,1.65,-1.8,.38,.32,3.6);
-    line(ctx,[point(1.25,1.97,0),point(3,3.02,0),point(5,2.35,0),point(1.25,1.97,0)]);
-    line(ctx,[point(5,2.35,0),point(5,.5,0)]);
 }
 
 function chart(ctx, w, h, state, now) {
@@ -124,5 +91,4 @@ export function drawScope(canvas, state, now, motion) {
         const elapsed = now - Number(canvas.dataset.drop || 0);
         crane(ctx,w,h,state,motion ? Math.min(1, elapsed/480) : 1);
     }
-    else hull(ctx,w,h,.56 + (motion ? Math.sin(now/4100)*.27 : 0),state.active);
 }
