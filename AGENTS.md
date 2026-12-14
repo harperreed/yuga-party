@@ -14,6 +14,8 @@ It checks devices.js, the instrument editors, BASIC, the disk viewer and edits i
 It runs cpu.wasm through machine.js and checks tapes.js, orbit.js and instruments.js.
 Open /tests/dos.html for the PC in pc/, both shell controls, the inbox and RAM files in devices.js.
 This runs DOSBox and the actual ROCKET.COM program. Check the DOS prompt with a physical keyboard too.
+For a shell upgrade, reload a browser with the previous release cached. Test F9 and EXIT without clearing site data.
+Update the import maps in index.html and pc/index.html when cached modules would break a changed interface.
 Open /tests/drives.html for pc/drives.js, cabinet.js, peripherals.js, pc.js, disk assets and pc/stick.com.
 It writes test copies to IndexedDB. Use a disposable origin.
 The fixture tests/media.zip contains an ISO, a DOS floppy and a ZIP with one START.BAT each.
