@@ -297,7 +297,7 @@ export function terminal(sound, exit) {
             if (hull!==drive.hull) return;
         }
         viewer.attach(view.querySelector('[data-plot=hull]'),state,reduced,page==='SCOPE',
-            page==='BRIDGE' ? () => drive.jump.click() : null);
+            page==='BRIDGE' ? drive : null);
         view.scrollTop = scroll;
         if (focused) {
             const replacement = focused.isConnected ? focused : focused.matches('canvas') ? view.querySelector('canvas') :

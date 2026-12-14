@@ -92,7 +92,7 @@ export function survey(sound,modelFor) {
         stop();
         reset();
     }
-    function attach(canvas,state,motion,full,jump) {
+    function attach(canvas,state,motion,full,drive) {
         stop();
         if (!canvas) {
             reset();
@@ -111,6 +111,7 @@ export function survey(sound,modelFor) {
         info.className='instrument';
         holder.append(caption,info);
         canvas.tabIndex=0;
+        const jump = drive && (() => drive.jump.click());
         const action = jump ? 'Tap or press Enter to jump.' : 'Tap a part or press Enter to inspect.';
         canvas.setAttribute('aria-label',model.name + '. Drag or use arrow keys to rotate. '+action);
         const color=getComputedStyle(canvas).color;
@@ -119,7 +120,7 @@ export function survey(sound,modelFor) {
             const key=keys.querySelector('[data-cmd='+cmd+']');
             if (key) key.ariaPressed=String(on);
         }
-        let drag, last=0, lastWidth, lastHeight;
+        let drag, last=0, lastWidth, lastHeight, lastAuto;
         function hold() {
             if (camera.auto && !motion.matches) camera.yaw+=.22*Math.sin(Date.now()/3300);
             camera.auto=false;
@@ -190,7 +191,8 @@ export function survey(sound,modelFor) {
             const trial=!ship.task && now<testUntil;
             const {power,progress,phase}=telemetry(ship.task,now);
             const pulse=animated && jump ? Math.max(0,(jumpUntil-now)/560) : 0;
-            const thrust=Math.max(pulse,trial?Math.min(1,(testUntil-now)/540,(now-testUntil+3000)/425):power);
+            lastAuto=drive?.auto;
+            const thrust=Math.max(lastAuto ? .46 : 0,pulse,trial?Math.min(1,(testUntil-now)/540,(now-testUntil+3000)/425):power);
             const yaw=camera.yaw+(animated && camera.auto ? .22*Math.sin(now/3300) : 0);
             lens.render(ctx,model,{...camera,yaw},model===heart || state.color==='amber',thrust,time);
             sky(ctx,w,h,color,time,flight?thrust:pulse,ship.at);
@@ -223,7 +225,8 @@ export function survey(sound,modelFor) {
             const end=Number(apart);
             camera.split=motion.matches?end:camera.split+(end-camera.split)*Math.min(1,dt/105);
             if (Math.abs(end-camera.split)<.005) camera.split=end;
-            if (!motion.matches || moving || canvas.clientWidth!==lastWidth || canvas.clientHeight!==lastHeight) draw();
+            if (!motion.matches || moving || drive?.auto!==lastAuto ||
+                canvas.clientWidth!==lastWidth || canvas.clientHeight!==lastHeight) draw();
         }
         draw();
         frame=requestAnimationFrame(repaint);

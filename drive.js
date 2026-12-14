@@ -201,6 +201,7 @@ export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
         if (next) find('.target').textContent = number(state.total)+' / '+number(next);
         for (const item of ['boost','auto']) {
             const button = find('#'+item);
+            button.classList.toggle('running',item==='auto' && state.auto>0);
             const cost = price(state,item);
             const max = state[item] >= 30;
             button.disabled = max || state.stars < cost;
@@ -313,6 +314,7 @@ export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
     pass.onclick = () => update(pass.dataset.mode);
     for (const id of ['boost','auto']) find('#'+id).onclick = () => update(id);
     return {jump,antenna,panel,mount,disk,get hull(){ return state.hull; },
+        get auto(){ return state.auto>0; },
         get ready(){ return !missing(state) && !state.hull; },
         disguise:()=>update('disguise'),tick:()=>update(),open:()=>{ lastPaint=undefined; update(); }};
 }

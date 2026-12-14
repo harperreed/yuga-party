@@ -192,6 +192,7 @@
 #fleet .upgrades button:disabled { color:var(--low); background:var(--off); border:1px solid var(--line); cursor:default; }
 #fleet .upgrades button:enabled:active { background:var(--low); }
 #fleet .upgrades button>svg { width:1.65em; grid-row:span 2; }
+#fleet #auto.running:disabled>svg { color:var(--phosphor); filter:drop-shadow(0 0 3px currentColor); }
 .price { font-size:.9em; gap:.16em; }
 #fleet .price svg { width:.75em; }
 .warp {

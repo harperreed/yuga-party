@@ -41,6 +41,17 @@ async function run() {
     const go = find('#jump');
     check(go?.offsetHeight >= 54 && doc.activeElement === go, 'Boot straight to a big jump key');
     const stars = () => Number(find('#stars').textContent);
+    function hasPlume() {
+        const canvas = find('canvas[data-plot=hull]');
+        const pixels = canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+        // Both exhaust gradients have bright translucent cores. Hull pixels are opaque.
+        let bright = 0;
+        for (let i=0;i<pixels.length;i+=4) {
+            if (pixels[i+1]>200 && pixels[i+3]>100 && pixels[i+3]<255) bright++;
+        }
+        return bright>canvas.width*canvas.height*.001;
+    }
+    check(!hasPlume(),'Cold engines before Auto');
     const gold = () => find('#computer').classList.contains('gold');
     check(!gold() && find('#pass')?.dataset.mode==='cover','The stolen ship starts undercover');
     click('#pass');
@@ -85,12 +96,17 @@ async function run() {
     for (let i=0;i<5;i++) go.click();
     check(stars()===10 && !find('#auto').disabled, 'Boost doubles jump earnings');
     click('#auto');
+    await new Promise(resolve=>setTimeout(resolve,750));
+    check(hasPlume(),'Auto keeps a plume after the jump burst ends');
+    const ink = selector => doc.defaultView.getComputedStyle(find(selector)).color;
+    check(ink('#auto svg')!==ink('#auto'),'Keep the running cup lit between upgrades');
     check(find('#pass').dataset.mode==='cover','Two upgrades still need the 42-star stamp');
     click('#home');
     await new Promise(resolve=>setTimeout(resolve,1100));
     click('#terminal');
     click('#skip');
     check(stars()>=1, 'The tea drive earns while the bridge sleeps');
+    check(hasPlume(),'Restore Auto exhaust on boot');
     click('[data-cmd="SHIPS"]');
     click('[data-cmd="SHIP 2"]');
     check(find('#jump') && find('#console-view').textContent.includes('CARBON COPY'), 'Fly another ship with the same drive');
@@ -106,6 +122,7 @@ async function run() {
     click('#pass');
     check(gold() && find('.caption').textContent==='Heart of Gold' && find('#pass').dataset.mode==='drink',
         'Board the gold ship with a drink key');
+    check(hasPlume(),'Auto follows the gold engines');
     check(find('#masthead').textContent.includes('HEART OF GOLD') && find('#badge').textContent.includes('GOLD') &&
         score().stars>=balance && localStorage.getItem('vogon-fleet-v1')===fleetDisk,
         'Boarding changes the entire console and leaves the registered vessel intact');
@@ -129,6 +146,7 @@ async function run() {
     check(score().fizz===0 && find('#jump').textContent.includes('+4'),'Only three jumps use the soda');
     click('[data-cmd="SCOPE"]');
     check(find('.caption').textContent==='Heart of Gold','Inspect the acquired ship');
+    check(!hasPlume() && find('.thrust').textContent==='THRUST 0%','Leave the docked test stand cold');
     click('[data-cmd="PART"]');
     check(find('.caption').textContent==='Probability keel','Select the gold ship’s own parts');
     click('[data-cmd="BRIDGE"]');

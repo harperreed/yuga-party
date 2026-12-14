@@ -15,6 +15,7 @@ It replays 107 jumps with Boost and loads billion-star saves. It also checks the
 It checks the radio in drive.js and terminal.js for distinct pictures, free tuning and automatic bulletins.
 It checks Crew ID hints, boarding, double jumps and repaired saves in drive.js and terminal.js.
 It follows the Heart of Gold through survey.js, orbit.js, instruments.js and the desktop.
+It checks Auto exhaust in survey.js and projection.js, the cup in fleet.css and the docked test stand.
 Tap the bridge ship for stars. Drag it to turn without jumping.
 That page also checks the meshes in rockets.js and the live viewer in projection.js and survey.js.
 It checks devices.js, the instrument editors, BASIC, the disk viewer and edits in another terminal.
