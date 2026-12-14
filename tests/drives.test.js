@@ -144,6 +144,11 @@ async function run() {
         if (id==='defender') {
             await until(()=>canvas.height===200 && pixels()[(60*canvas.width+60)*4+2]<100 &&
                 pixels().some((v,i)=>i%4===0 && v>200),'Auto-calibrate both axes before play');
+            const selection=()=>canvas.getContext('2d').getImageData(130,90,70,8).data.some((v,i)=>i%4===0 && v>220);
+            await until(selection,'Show the one-player choice');
+            canvas.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));
+            canvas.dispatchEvent(new KeyboardEvent('keyup',{key:' ',bubbles:true}));
+            await until(()=>!selection(),'A quick Space tap without a physical code starts one-player mode');
         }
     }
     host('home').click();

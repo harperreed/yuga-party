@@ -44,9 +44,21 @@ export function directions(pad) {
 
 export function controls(canvas,current,joystick) {
     const held=new Set();
+    const releases=[];
+    const pressedAt=[];
+    function mouseButton(index,down) {
+        clearTimeout(releases[index]);
+        const guest=current();
+        if (!guest) return;
+        // The BIOS polls button state. Keep quick taps visible for at least one game tick.
+        if (down) pressedAt[index]=performance.now();
+        const delay=joystick() && !down ? pressedAt[index]+80-performance.now() : 0;
+        if (delay>0) releases[index]=setTimeout(()=>guest.sendMouseButton(index,false),delay);
+        else guest.sendMouseButton(index,down);
+    }
     function stick(key,down) {
         if (['Space','ControlLeft'].includes(key)) {
-            current()?.sendMouseButton(key==='Space'?0:1,down);
+            mouseButton(key==='Space'?0:1,down);
         } else if (key.startsWith('Arrow')) {
             if (down) held.add(key);
             else held.delete(key);
@@ -71,8 +83,8 @@ export function controls(canvas,current,joystick) {
         canvas.focus();
         move(event);
         const button=event.button===2?1:0;
-        current()?.sendMouseButton(button,true);
-        touches.set(event.pointerId,()=>current()?.sendMouseButton(button,false));
+        mouseButton(button,true);
+        touches.set(event.pointerId,()=>mouseButton(button,false));
     };
     for (const button of document.querySelectorAll('#pad button')) {
         button.onpointerdown=event=>{
@@ -95,6 +107,7 @@ export function controls(canvas,current,joystick) {
         for (const key in previous) if (previous[key]) press(key,false);
         previous={};
         held.clear();
+        releases.forEach(clearTimeout);
         if (joystick()) {
             current()?.sendMouseMotion(.5,.5);
             current()?.sendMouseButton(0,false);

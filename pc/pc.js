@@ -109,6 +109,10 @@ const plain="1234567890-=[]\\;',./`";
 const shifted='!@#$%^&*()_+{}|:"<>?~';
 function tap(key) {
     if (!pc) return;
+    if (disk.stick && pad.stick(key,true)) {
+        pad.stick(key,false);
+        return;
+    }
     const index=shifted.indexOf(key);
     // simulateKeyPress dates releases 16 ms ahead, which can reverse rapid taps in the guest queue.
     const code=index!==-1 ? plain.charCodeAt(index) : codes[key] ?? key.toUpperCase().charCodeAt(0);
@@ -132,14 +136,16 @@ function keyboard(event) {
     if (!pc || cabinet.open || event.metaKey || event.altKey || event.isComposing) return;
     if (event.key==='Tab' || (event.target.matches('button') && ['Enter',' '].includes(event.key))) return;
     const index=shifted.indexOf(event.key);
-    let code=codes[event.code];
+    // Soft keyboards can supply only the logical key, including a literal space.
+    const key=event.code || ({' ':'Space',Shift:'ShiftLeft',Control:'ControlLeft'})[event.key] || event.key;
+    let code=codes[key];
     if (/^F([1-9]|1[012])$/.test(event.key)) code=289+Number(event.key.slice(1));
     if (!code && event.key.length===1) code=(index<0?event.key:plain[index]).toUpperCase().charCodeAt(0);
     if (!code) return;
     event.preventDefault();
     if (event.repeat) return;
     const down=event.type==='keydown';
-    if (disk.stick && pad.stick(event.code,down)) return;
+    if (disk.stick && pad.stick(key,down)) return;
     if (down) held.add(code);
     else held.delete(code);
     pc.sendKeyEvent(code,down);
