@@ -157,3 +157,62 @@
     #vclock { display: none; }
     #shell { margin-left: auto; }
 }
+#tapes { border: 1px solid currentColor; }
+#station.devices { grid-template-rows: auto minmax(0,1fr) auto auto; }
+.devices #console-view { padding-top: .35em; }
+.flight-deck, .monitor { display: grid; grid-template-columns: 1.22fr 1fr; gap: .55em; height: 100%; }
+#fleet .flight-deck .strip { margin-top: 0; }
+#fleet .orbit, #fleet .video { flex: 1; position: relative; min-height: 7em; overflow: hidden; }
+#fleet .orbit { background: linear-gradient(155deg,var(--off) 37%,var(--tint)); }
+.destinations, .track { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); }
+#fleet .destinations button { display: flex; flex-direction:column; align-items:center; padding: .1em; border-block: 1px solid var(--line); }
+#fleet .destinations canvas, #fleet .stamp canvas { position: static; width: 100%; height: auto; }
+.track { flex: 1; gap: .24em; padding: .55em .34em; grid-template-rows: repeat(2,minmax(2.6em,1fr)); }
+#fleet .card,.blank { border: 1px dashed var(--line); min-width:0; }
+#fleet .card { padding: 0; display:flex; flex-direction:column; justify-content:space-around; align-items:center; background:var(--tint); font-size:.86em; border:1px solid var(--phosphor); }
+#fleet .card.done { color:var(--low); border-color:var(--line); }
+#fleet .card:is(:hover,.reading) { background:var(--phosphor); color:var(--off); }
+.holes { display:flex; gap:.15em; }
+.holes i { width:.35em; height:.5em; border:1px solid currentColor; }
+.punched { background:currentColor; }
+#fleet .reader-state { background:var(--tint); font-size:.95em; }
+#fleet .passport { height:100%; }
+.album { display:grid; grid-template-columns:repeat(3,1fr); gap:.42em; padding:.47em; min-height:8em; flex:1; }
+#fleet .stamp { border:2px dashed var(--line); color:var(--low); padding:.25em; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+#fleet .stamp canvas { width:min(100%,15cqh); opacity:.42; }
+#fleet .stamp.collected { color:var(--phosphor); border:3px double currentColor; background:var(--tint); }
+#fleet .stamp.collected canvas { opacity:1; }
+#fleet .stamp:hover { background:var(--tint); }
+#fleet .stamp small { font-size:.78em; }
+.monitor { grid-template-rows:minmax(0,1fr) auto; }
+#fleet .monitor .strip { grid-column:1/-1; display:grid; grid-template-columns:repeat(8,1fr); padding:0; }
+#fleet .video canvas { image-rendering:pixelated; object-fit:contain; }
+#fleet .monitor pre { padding:.42em; line-height:1.18; white-space:pre-wrap; }
+#fleet .listing { flex:1; border-block:1px solid var(--line); }
+#fleet .tty { color:var(--low); }
+@container (max-width: 800px) {
+    .flight-deck,.monitor { grid-template-columns:1fr; height:auto; gap:.42em; }
+    #fleet .monitor .strip { grid-template-columns:repeat(4,1fr); }
+    #fleet .destinations canvas { width: min(100%,55px); }
+    #fleet .flight-deck .strip { padding:.24em; }
+    #fleet .flight-deck .strip button { padding:.08em; }
+    #fleet .card { font-size:.78em; }
+    .track { padding:.31em; gap:.17em; }
+    #fleet .orbit { min-height: clamp(7em,22cqh,15em); }
+    #fleet .stamp { font-size:.93em; }
+    .monitor { grid-template-rows:auto auto auto; }
+    #fleet .monitor pre { padding:.25em .55em; }
+    #fleet .monitor .video { min-height:8.5em; }
+    #fleet #vclock { display:none; }
+    #tapes { margin-left:auto; }
+}
+@container (max-width: 370px) {
+    #fleet #masthead { gap:.16em; }
+    #fleet #masthead button { padding-inline:.24em; }
+    #fleet #shell { margin-left:0; }
+    #fleet .stamp { font-size:.8em; }
+}
+@container (max-width: 308px) {
+    #masthead strong { font-size:1em; padding-inline:.12em; }
+    #fleet #masthead button { font-size:.91em; padding-inline:.2em; white-space:nowrap; }
+}

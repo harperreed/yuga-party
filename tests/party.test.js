@@ -49,7 +49,8 @@ async function run() {
     check(find('#start').offsetWidth && find('#sound').ariaPressed === 'false', 'Replay preserves mute');
     check(doc.documentElement.scrollWidth === frame.clientWidth, 'Phone cover fits');
     const { play } = await import('../music.js');
-    for (const sound of ['bell', 'moo', 'crunch', 'launch', 'harp', 'drum', 'whistle', 'mallet', 'accordion', 'horn', 'snap', 'pop', 'drive', 'beep', 'ignition']) {
+    for (const sound of ['bell', 'moo', 'crunch', 'launch', 'harp', 'drum', 'whistle', 'mallet', 'accordion', 'horn', 'snap', 'pop', 'drive', 'beep', 'ignition',
+        'stamp','radio0','radio1','radio2','radio3','radio4','radio5']) {
         const audio = new OfflineAudioContext(1, 44100 * 2, 44100);
         play(audio, sound);
         const samples = (await audio.startRendering()).getChannelData(0);

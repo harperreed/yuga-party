@@ -17,6 +17,7 @@ compile --test -o "$tmp/test"
 compile --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=s -C panic=abort -C strip=symbols -o "$tmp/cpu.wasm"
 if [ "${1:-check}" = build ]; then
     cp "$tmp/cpu.wasm" cpu.wasm
+    chmod 644 cpu.wasm
 fi
 cmp "$tmp/cpu.wasm" cpu.wasm
 echo 'Verified cpu.wasm'

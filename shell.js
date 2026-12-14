@@ -2,6 +2,8 @@
 // ABOUTME: Only text producers can feed pipes. Dispatch fleet orders exactly once.
 
 import { execute as order, fleet, files, screens, sectors } from './fleet.js';
+import { createDeck, tapeCommands, cards } from './tapes.js';
+import { createMachine, machineCommands, machineReady } from './machine.js';
 
 const manual = [
     'VCF COMMAND INDEX   /   4.2',
@@ -10,6 +12,16 @@ const manual = [
     'SHIP 2     Take command',
     'GO 3       Fly in background',
     'JOBS       Check work and flights',
+    'TAPE       Open punch deck',
+    'TAPE 3 SCAN BUILD 5 RADIO',
+    'PUNCH POEM   Append a card',
+    'SAVE A.TAP   Save until reload',
+    'PLAY A.TAP   Load and start',
+    'HOLD / RESUME / STOP',
+    'SCAN       Stamp this world',
+    'PASS       View passport',
+    'MON        VCF-8 computer',
+    'OPCODES    Assembler guide',
     'STAMP      Approve local job',
     'BUILD      Start work',
     'MAIL       List telexes',
@@ -38,7 +50,7 @@ const manual = [
 ].join('\n');
 
 const readers = ['HELP','VER','HISTORY','TIME','ECHO','DIR','TYPE','FLEET','JOBS','MAP','MAIL','LIST','RUN'];
-const commands = [...new Set([...readers,...screens,'SHIP','GO','READ','COMPOSE','SEND','STAMP','BUILD',
+const commands = [...new Set([...readers,...screens,...tapeCommands,...machineCommands,'SCAN','SHIP','GO','READ','COMPOSE','SEND','STAMP','BUILD',
     'COLOR','REBOOT','CLS','EXIT','SHELL','SCOPE','TEST','FIT','PART','WIRE','ZOOM','SPLIT','BASIC',
     'LEFT','RIGHT','DROP','DEL','TEA','PANIC','TOWEL','LS','CAT','CLEAR','PS'])].sort();
 const ok = text => ({page:'SHELL',text,message:'READY'});
@@ -57,10 +69,21 @@ function roster(state,now,jobs) {
 
 export function createShell() {
     const ram = new Map();
+    let cpu = createMachine();
+    if (!cpu) machineReady.then(()=>{cpu=createMachine();});
+    const deck = createDeck(()=>cpu);
+    function device(state,now,event) {
+        if (event?.card===undefined) return event;
+        const result=deck.output(state,now,event.card,state.active);
+        if (result.error) cpu.halt();
+        return result;
+    }
     const names = s => [...Object.keys(files(s)), ...ram.keys()];
     function complete(state,input) {
         const fragment = input.toUpperCase().split('|').at(-1).trimStart();
         const options = /^(TYPE|CAT|DEL)\s/.test(fragment) ? names(state) :
+            /^(PLAY|LOAD)\s/.test(fragment) ? names(state).filter(name=>name.endsWith('.TAP')) :
+            /^(PUNCH|TAPE)\s/.test(fragment) ? cards :
             fragment.startsWith('COLOR ') ? ['AMBER','GREEN'] :
             input.includes('|') ? ['FIND','SORT'] : commands;
         const prefix = fragment.split(/\s/).at(-1);
@@ -84,6 +107,14 @@ export function createShell() {
     function execute(state,line,now,history) {
         const head = line.trim().split(/[\s|>]/)[0].toUpperCase();
         const op = ({'?':'HELP',LS:'DIR',CAT:'TYPE',CLEAR:'CLS',PS:'JOBS'})[head] || head;
+        if (machineCommands.includes(op)) {
+            if (/[|>]/.test(line)) return fail('CANNOT PIPE A CPU COMMAND');
+            if (!cpu) return fail('VCF-8 OFFLINE');
+            return device(state,now,cpu.command(op,line.trim().toUpperCase().split(/\s+/).slice(1),deck.running));
+        }
+        if (tapeCommands.includes(op) && !/[|>]/.test(line)) {
+            return deck.command(state,op,line.trim().toUpperCase().split(/\s+/).slice(1),now,ram);
+        }
         if (op==='CLS') return {...ok(''),clear:true};
         if (op==='SHELL') return {page:'SHELL',message:'READY'};
         if (op==='DEL') {
@@ -126,5 +157,9 @@ export function createShell() {
         ram.set(name,text);
         return ok(name+' / '+text.length+' CHARS IN RAM');
     }
-    return {execute,complete,names};
+    function tick(state,now) {
+        if (deck.running) return deck.step(state,now);
+        return device(state,now,cpu?.tick());
+    }
+    return {execute,complete,names,deck,get cpu(){return cpu;},tick};
 }

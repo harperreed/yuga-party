@@ -3,12 +3,12 @@
 
 export const fleet = ['VCS DENTURE', 'VCS CARBON COPY', 'VCS DISCREPANCY', 'VCS IN TRIPLICATE'];
 export const sectors = [
-    { name: 'Vogsphere', x: 24, y: 36, work: 'Extend the queue for shorter queues' },
-    { name: 'Sol III', x: 71, y: 65, work: 'Install a bypass around a small blue marble' },
-    { name: 'Tea Nebula', x: 48, y: 17, work: 'Fit a handle to the Milky Way' },
-    { name: 'Bureau V', x: 16, y: 76, work: 'Erect a shed for obsolete sheds' },
-    { name: 'Lint Minor', x: 81, y: 25, work: 'Knit a towel big enough for a comet' },
-    { name: 'Null Island', x: 43, y: 56, work: 'Put up a sign saying NOTHING HERE' }
+    { name: 'Vogsphere', signal: 'Please take a number. Your number is purple.', x: 24, y: 36, work: 'Extend the queue for shorter queues' },
+    { name: 'Sol III', signal: 'Chicago calling. A train just asked for clearance to orbit.', x: 71, y: 65, work: 'Install a bypass around a small blue marble' },
+    { name: 'Tea Nebula', signal: 'A small moon has fallen in the tea. Two sugars, please.', x: 48, y: 17, work: 'Fit a handle to the Milky Way' },
+    { name: 'Bureau V', signal: 'Your application to be a dinosaur has been approved.', x: 16, y: 76, work: 'Erect a shed for obsolete sheds' },
+    { name: 'Lint Minor', signal: 'Found one sock. It has grown a forest and elected a mayor.', x: 81, y: 25, work: 'Knit a towel big enough for a comet' },
+    { name: 'Null Island', signal: 'Nobody lives here. We all say hello.', x: 43, y: 56, work: 'Put up a sign saying NOTHING HERE' }
 ];
 export const screens = ['BRIDGE', 'CHART', 'WORKS', 'TELEX', 'VERSE', 'DISK', 'HELP', 'CRANE'];
 const starter = {10: 'PRINT "PLEASE WAIT"', 20: 'PRINT 6*7', 30: 'END'};
@@ -41,6 +41,7 @@ export function readDisk(raw) {
     try {
         const s = JSON.parse(raw);
         if (s.version === 1 && Number.isInteger(s.active) && fleet[s.active] &&
+            (s.stamps===undefined || (Number.isInteger(s.stamps) && s.stamps>=0 && s.stamps<64)) &&
             Number.isInteger(s.crane) && s.crane >= 0 && s.crane < 5 && Number.isSafeInteger(s.loads) &&
             s.bays.length === 5 && s.bays.every(n => Number.isInteger(n) && n >= 0 && n < 4) &&
             ['green','amber'].includes(s.color) && Number.isSafeInteger(s.stanza) && short(s.verse) &&
@@ -138,17 +139,27 @@ const fail = message => ({error: true, message});
 const view = (page, message = 'READY') => ({page, message});
 const output = text => ({...view('SHELL'), text});
 
-export function execute(s, input, now) {
+export function execute(s, input, now, pilot=s.active) {
     const line = input.trim();
     const [op, ...args] = line.toUpperCase().split(/\s+/);
     const arg = args.join(' ');
     const index = /^\d+$/.test(arg) ? Number(arg) - 1 : -1;
-    const ship = s.ships[s.active];
+    const ship = s.ships[pilot];
     const job = s.jobs[ship.at];
     const site = sectors[ship.at];
     const busy = s.ships.some(other => other.task?.kind === 'BUILD' && other.at === ship.at);
     if (screens.includes(op)) return view(op);
     switch (op) {
+        case 'SCAN': {
+            if (ship.task) return fail('SCAN REQUIRES DOCK');
+            const bit = 1 << ship.at;
+            if (s.stamps & bit) return output('STAMP ON FILE / '+site.name);
+            s.stamps = (s.stamps || 0) | bit;
+            log(s,'PASSPORT / '+site.name);
+            post(s,'CUSTOMS '+site.name, 'Entry granted to '+fleet[pilot]+'. '+site.signal);
+            if (s.stamps===63) post(s,'MINISTRY OF ELSEWHERE','All six stamps collected. Your passport is now valid everywhere, including inside out.');
+            return output('PASSPORT STAMPED / '+site.name+'\n'+site.signal);
+        }
         case 'SCOPE':
             if (arg && !s.ships[index]) return fail('USE SCOPE 1 TO 4');
             if (arg) s.active = index;
@@ -183,7 +194,7 @@ export function execute(s, input, now) {
             if (ship.task) return fail('SHIP BUSY / STAND BY');
             if (ship.at === index) return fail('ALREADY DOCKED HERE');
             ship.task = {kind: 'GO', to: index, start: now, end: now + 6500};
-            log(s, fleet[s.active] + ' TO ' + sectors[index].name);
+            log(s, fleet[pilot] + ' TO ' + sectors[index].name);
             return {...view('SCOPE', 'COURSE FILED / ' + sectors[index].name), control:'GO'};
         case 'STAMP':
             if (ship.task) return fail('SHIP BUSY / STAND BY');

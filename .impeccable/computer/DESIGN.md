@@ -113,6 +113,9 @@ Keep the selected module bright and dim its neighbours. Zoom toward the selected
 When the operator requests reduced motion, stop idle rotation and show the separated parts immediately.
 In the shell, put the prompt directly below the transcript. Keep the status line and touch keys below it.
 Show the bridge key in the same position as the shell key.
+In Tapes, show the rocket beside its planet. Use the same six globe drawings for controls and passport stamps.
+Mark the active card with inverse video. Show the four device bits as punched holes.
+Keep the machine monitor legible with the clock stopped. Show registers, instructions and memory alongside the pixel display.
 
 ## Do's and Don'ts
 

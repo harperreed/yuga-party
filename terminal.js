@@ -5,6 +5,10 @@ import { fleet, sectors, screens, readDisk, execute, advance } from './fleet.js'
 import { drawScope } from './scope.js';
 import { survey } from './survey.js';
 import { createShell } from './shell.js';
+import { instruments, updateMonitor } from './instruments.js';
+import { orbitCamera } from './orbit.js';
+import { tapeCommands } from './tapes.js';
+import { machineCommands } from './machine.js';
 
 const get = id => document.getElementById(id);
 const disk = 'vogon-fleet-v1';
@@ -69,6 +73,8 @@ function render(page, s, paper, shell) {
     const meter = node('div','','meter');
     meter.append(node('div'));
     switch (page) {
+        case 'TAPE': case 'PASS': case 'MON':
+            return instruments(page,s,shell,{node,key,strip,pane});
         case 'CRANE':
             return pair(pane('FREIGHT LIFT', 'BAY ' + (s.crane + 1), scope('crane'),
                 strip(key('LEFT','< LEFT'),key('DROP','DROP','inverse'),key('RIGHT','RIGHT >'))),
@@ -156,6 +162,8 @@ export function terminal(sound, exit) {
     const history = [];
     const viewer = survey(sound);
     const shell = createShell();
+    const orbit = orbitCamera();
+    const devices=['TAPE','MON','PASS'];
     let draft = '';
     let transcript = [
         'VCF/OS   COMMAND SHELL    4.2',
@@ -163,6 +171,8 @@ export function terminal(sound, exit) {
         '',
         'FLEET   List ships',
         'JOBS    Check flights',
+        'TAPE    Punch flight orders',
+        'MON     VCF-8 computer',
         'MAP     List destinations',
         'DIR     Read disk A:',
         'HELP    Command index',
@@ -222,22 +232,26 @@ export function terminal(sound, exit) {
         root.dataset.color = state.color;
         const active = page === 'SHELL';
         get('station').classList.toggle('shell',active);
+        get('station').classList.toggle('devices',devices.includes(page));
+        get('tapes').textContent = devices.includes(page) ? 'BRIDGE' : 'TAPES';
         get('shell').textContent = active ? '< BRIDGE' : '>_ SHELL';
         get('shell-keys').hidden = !active;
-        nav.hidden = active;
+        nav.hidden = active || devices.includes(page);
         field.placeholder = active ? '' : 'HELP';
         for (const button of nav.children) button.ariaPressed = String(button.dataset.cmd === page);
         const focused = view.contains(document.activeElement) && document.activeElement;
+        const scroll=devices.includes(page) && view.dataset.page===page ? view.scrollTop : 0;
+        view.dataset.page=page;
         view.replaceChildren(render(page,state,active ? transcript : paper,shell));
         viewer.attach(view.querySelector('[data-plot=hull]'),state,reduced,page==='SCOPE');
-        view.scrollTop = active || page==='PAPER' ? view.scrollHeight : 0;
+        view.scrollTop = active || page==='PAPER' ? view.scrollHeight : scroll;
         if (focused) {
             const replacement = focused.matches('canvas') ? view.querySelector('canvas') :
                 [...view.querySelectorAll('button')].find(b => b.dataset.cmd === focused.dataset.cmd);
             replacement?.focus({preventScroll:true});
         }
     }
-    function tick() {
+    function tick(clock=false) {
         const now = Date.now();
         const receipts = advance(state, now);
         if (receipts.length) {
@@ -247,9 +261,29 @@ export function terminal(sound, exit) {
             refresh();
             sound('beep');
         }
+        if (clock && (shell.deck.running || shell.cpu?.running)) {
+            if (mount()) refresh();
+            const before=JSON.stringify(state);
+            const event=shell.tick(state,now);
+            if (event) {
+                if (before!==JSON.stringify(state) && !save()) {
+                    shell.deck.stop();
+                    shell.cpu.halt();
+                    report('DISK CHANGED / READER STOPPED',true);
+                    refresh();
+                } else {
+                    if (page==='SHELL') print('*** '+event.text);
+                    report(event.message,event.error);
+                    if (page!=='MON' && (page==='SHELL' || page==='TAPE' || before!==JSON.stringify(state))) refresh();
+                    if (event.sound) sound(event.sound);
+                }
+            }
+        }
         get('vclock').textContent = new Date(now).toTimeString().slice(0,8);
         const display = view.querySelector('canvas');
-        if (display && display.dataset.plot !== 'hull') drawScope(display, state, now, !reduced.matches);
+        if (page==='MON') updateMonitor(view,shell.cpu,state.color==='amber');
+        if (page==='TAPE') orbit(display,state,shell.deck,now,!reduced.matches);
+        if (display && ['chart','crane'].includes(display.dataset.plot)) drawScope(display,state,now,!reduced.matches);
         const bar = view.querySelector('.meter div');
         const task = state.ships[state.active].task;
         if (bar) bar.style.width = (task ? 100*(now-task.start)/(task.end-task.start) : 100) + '%';
@@ -260,8 +294,20 @@ export function terminal(sound, exit) {
         tick();
         const before = JSON.stringify(state);
         const op = line.toUpperCase();
+        const name=op.split(/\s+/)[0];
+        if (name==='SIGNAL' && page==='PASS') {
+            const i=Number(op.slice(7))-1;
+            if (!Number.isInteger(i) || !sectors[i]) {
+                report('USE SIGNAL 1 TO 6',true);
+                return;
+            }
+            view.querySelector('.signal').textContent=state.stamps & (1<<i) ? sectors[i].signal : 'Fly to '+sectors[i].name+' and scan at dock.';
+            sound('radio'+i);
+            return;
+        }
         const interactive = page==='SHELL' && !shortcut;
-        const result = interactive || /^(SHELL|DIR|TYPE)(\s|$)/.test(op) ? shell.execute(state,line,Date.now(),history) :
+        const device=tapeCommands.includes(name) || machineCommands.includes(name) || name==='SCAN';
+        const result = interactive || device || /^(SHELL|DIR|TYPE)(\s|$)/.test(op) ? shell.execute(state,line,Date.now(),history) :
             execute(state,line,Date.now());
         if (before !== JSON.stringify(state) && !save()) {
             report('DISK CHANGED / RETRY COMMAND', true);
@@ -271,9 +317,11 @@ export function terminal(sound, exit) {
         if (result.page === 'REBOOT') return boot();
         if (interactive && result.clear) transcript='';
         else if (interactive && op!=='SHELL') print('A:> '+line+(result.text ? '\n'+result.text : ''));
-        if (result.page) page = result.page==='SHELL' && !interactive && op!=='SHELL' ? 'PAPER' : result.page;
+        if (device && !interactive && result.page==='SHELL' && name!=='OPCODES') {
+            if (!devices.includes(page)) page=machineCommands.includes(name) && shell.cpu ? 'MON' : 'TAPE';
+        } else if (result.page) page = result.page==='SHELL' && !interactive && op!=='SHELL' ? 'PAPER' : result.page;
         if (result.control && page==='SCOPE') viewer.control(state.active,result.control);
-        if (!interactive && result.text !== undefined) {
+        if (!interactive && result.text !== undefined && page==='PAPER') {
             paper = (paper + '\nA:> ' + line + '\n' + result.text + '\n').slice(-6000);
         } else if (page==='PAPER' && result.page) paper = '';
         report(result.message,result.error);
@@ -281,7 +329,9 @@ export function terminal(sound, exit) {
         if (page==='SHELL') field.focus({preventScroll:true});
         if (page==='CRANE' && op==='DROP') view.querySelector('canvas').dataset.drop = Date.now();
         tick();
-        if (result.control==='GO' || result.control==='TEST') sound('ignition');
+        if (result.sound) sound(result.sound);
+        else if (name==='SCAN' && !result.error) sound('stamp');
+        else if (result.control==='GO' || result.control==='TEST') sound('ignition');
         else sound(result.error || line.toUpperCase() === 'DROP' ? 'drum' : 'drive');
     }
 
@@ -289,6 +339,7 @@ export function terminal(sound, exit) {
         run(page==='SHELL' ? 'BRIDGE' : 'SHELL',true);
     }
     get('shell').onclick = toggleShell;
+    get('tapes').onclick=()=>run(devices.includes(page)?'BRIDGE':'TAPE',true);
     function recall(step) {
         if (cursor===history.length) draft=field.value;
         cursor=Math.max(0,Math.min(history.length,cursor+step));
@@ -354,7 +405,10 @@ export function terminal(sound, exit) {
             }
             return;
         }
-        if (event.key==='F9') {
+        if (event.key==='F10') {
+            event.preventDefault();
+            if (!event.repeat) get('tapes').click();
+        } else if (event.key==='F9') {
             event.preventDefault();
             if (!event.repeat) toggleShell();
         } else if (page==='SHELL' && event.key==='Tab' && !event.shiftKey && event.target===field &&
@@ -382,11 +436,13 @@ export function terminal(sound, exit) {
         report('VCF/OS 4.2  (C) 1978  /  HELP FOR MANUAL');
         tick();
         sound('beep');
-        timer = setInterval(tick, 120);
+        timer = setInterval(()=>tick(true), 120);
         if (matchMedia('(pointer:fine)').matches) field.focus({preventScroll:true});
     }
     get('skip').onclick = start;
     function stop() {
+        if (shell.deck.running) shell.deck.stop();
+        if (shell.cpu?.running) shell.cpu.halt();
         viewer.close();
         clearInterval(timer);
         clearTimeout(bootTimer);

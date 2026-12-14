@@ -5,15 +5,20 @@ Keep the art, fonts and audio local. Leave old browser saves untouched.
 
 ## Checks
 
-Run all three checks in a browser against a dedicated local origin.
+Run the three browser checks against a dedicated local origin.
 The fleet test writes to the simulated disk on that origin.
 Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.
 Open /tests/fleet.html for fleet.js, terminal.js, scope.js, fleet.css and the desktop controls.
 That page also checks the meshes in rockets.js and the live viewer in projection.js and survey.js.
 It covers shell.js, the command prompt, pipes, temporary files and dispatch from the shell.
+It runs cpu.wasm through machine.js and checks tapes.js, orbit.js and instruments.js.
 Open /tests/party.html for story.html, book.css, book.js and music.js.
 The audio tests render music.js into real samples.
 Check the art, navigation and sound controls at 1280 and 390 pixels.
+
+Run scripts/computer check for machine/cpu.rs, machine/tests.rs and the checked-in cpu.wasm.
+Use mise with Rust 1.99.0 and the wasm32-unknown-unknown target.
+After editing the Rust core, run scripts/computer build. Commit the verified binary with its source.
 
 ## Design
 

@@ -38,6 +38,29 @@ Pipe text through FIND or SORT. Use > to write a RAM file and >> to append.
 The Disk viewer shares those files. Keep the 16 RAM files, command history and scrollback in this tab until reload.
 Only accept simulated commands. Keep the host filesystem and shell inaccessible.
 
+## Flight tapes
+
+Use Tapes or F10 to open the reader. Play starts the Tea Run demo.
+Erase clears the loaded tape. Tap planets and action keys to append cards. Tap a card to remove it.
+The reader locks the tape and remembers the pilot at launch. Hold pauses before the next card.
+Stop, Home and reboot cancel future cards. Flights and construction already started still finish.
+
+Use `TAPE 3 SCAN BUILD 5 RADIO` to replace a tape or `PUNCH POEM` to append a card.
+Use `SAVE TOUR.TAP` and `PLAY TOUR.TAP` for the tab’s RAM disk. A tape holds up to 12 cards.
+SCAN records a stamp on the fleet disk. PASS shows the passport. Tap a stamp to hear its station.
+
+## VCF-8
+
+Open CPU in Tapes or type MON. The Rust interpreter runs inside an isolated Wasm instance.
+The browser drives the clock and handles display, sound and dispatch. The module imports no host functions.
+Use STEP to run one instruction. EXEC starts the clock. HALT stops it. REG shows the registers.
+Numbers use hexadecimal. OPCODES lists the instruction set. PEEK and POKE move the monitor's memory view.
+
+Address 0200 holds assembled code. Address 0400 holds the punch tape. The pixel demo uses frames at 1000–1FFF.
+The 64 × 32 screen starts at 8000. Each byte holds eight pixels, most significant bit first.
+Port 01 prints a character. Port 02 plays a station. Port 03 sends a card. Port 04 yields a frame.
+Try `ASM LDI 41; OUT 01; HLT`, then STEP twice. The teletype prints A.
+
 ## Platform
 
 Web. Use the existing static HTML, CSS and JavaScript stack.

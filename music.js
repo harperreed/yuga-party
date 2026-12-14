@@ -31,7 +31,19 @@ export function play(audio, sound, gain = 1) {
         if (sound === 'accordion') note(type, 494, 494, 0, length, .09);
         return;
     }
-    if (sound === 'ignition') {
+    if (sound === 'stamp') {
+        note('square', 145, 38, 0, .14, .08);
+        note('triangle', 980, 980, .12, .36, .14);
+    } else if (/^radio[0-5]$/.test(sound)) {
+        const station=Number(sound.at(-1));
+        const motif=[[0,4,7,11,7,4],[0,7,12,9,7,4],[12,11,7,4,2,0],
+            [0,0,7,0,12,0],[0,3,5,10,12,15],[12,7,0,2,7,12]][station];
+        motif.forEach((step,i)=>{
+            const hz=220*2**((step+station)/12);
+            note('triangle',hz,hz,i*.19,.65,.15);
+            note('sine',hz*2,hz*2,i*.19+.1,.49,.04);
+        });
+    } else if (sound === 'ignition') {
         note('square', 440, 880, 0, .14, .042);
         note('triangle', 76, 240, .09, 1.62, .17);
         note('sawtooth', 55, 124, .09, 1.23, .06);

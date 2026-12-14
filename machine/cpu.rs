@@ -85,9 +85,9 @@ mod device {
     thread_local! {static MACHINE:RefCell<Cpu>=const {RefCell::new(Cpu::new())};}
 
     #[no_mangle]
-    pub extern "C" fn start(address: u16) {
+    pub extern "C" fn start(address: u32) {
         MACHINE.with_borrow_mut(|cpu| {
-            cpu.pc = address;
+            cpu.pc = address as u16;
             cpu.a = 0;
             cpu.x = 0;
             cpu.ticks = 0;
@@ -95,17 +95,18 @@ mod device {
     }
 
     #[no_mangle]
-    pub extern "C" fn poke(address: u16, value: u8) {
-        MACHINE.with_borrow_mut(|cpu| cpu.ram[address as usize] = value);
+    pub extern "C" fn poke(address: u32, value: u32) {
+        MACHINE.with_borrow_mut(|cpu| cpu.ram[address as u16 as usize] = value as u8);
     }
 
     #[no_mangle]
-    pub extern "C" fn peek(address: u16) -> u8 {
-        MACHINE.with_borrow(|cpu| cpu.ram[address as usize])
+    pub extern "C" fn peek(address: u32) -> u8 {
+        // WebAssembly passes full 32-bit arguments even on a 16-bit address bus.
+        MACHINE.with_borrow(|cpu| cpu.ram[address as u16 as usize])
     }
 
     #[no_mangle]
-    pub extern "C" fn register(index: u8) -> u32 {
+    pub extern "C" fn register(index: u32) -> u32 {
         MACHINE.with_borrow(|cpu| match index {
             0 => cpu.pc as u32,
             1 => cpu.a as u32,
