@@ -1,7 +1,7 @@
 # Vogon Universe
 
 Keep the desktop and book static. Serve them over HTTP so browsers can load JavaScript modules.
-Keep the art, fonts and audio local. Leave old browser saves untouched.
+Keep the art, fonts and audio local except for the opt-in radio stream. Leave old browser saves untouched.
 
 ## Checks
 
@@ -11,6 +11,10 @@ Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.
 It checks race.js for steering, rail contact, boosts, star counts, passing and the finish.
 It drives 32 seeded courses in race.js. Check that both laps match and every star and boost pad stays reachable.
 It runs kart.js and circuit.js in the real window and checks key release and exit.
+It checks the driver art before the countdown, cancellation while loading and the radio controls in computer.js.
+Test an incomplete local copy without the five driver images. Restore them and tap Retry before racing.
+After the checks pass, click “Test live radio and device pause” to check playback and interruption in computer.js.
+Play Radio Free Home from the case. Check mute, volume and power.
 Race through the night lap. Inspect toys/karts at 390 and 1280 pixels. Tap Again to check a fresh start.
 Open /tests/fleet.html for fleet.js, terminal.js, scope.js, fleet.css and the desktop controls.
 This resets the test fleet and drive disks. Use a disposable origin.

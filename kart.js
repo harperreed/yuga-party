@@ -7,7 +7,8 @@ import { circuit } from './circuit.js';
 export function cometKarts(toy,sound) {
     const find = selector => toy.querySelector(selector);
     const canvas = find('canvas');
-    const draw = circuit(canvas);
+    const retry = find('#retry');
+    const loading = find('#pit span');
     const arrows = [...toy.querySelectorAll('[data-steer]')];
     const again = find('#again');
     const count = find('#count');
@@ -17,7 +18,8 @@ export function cometKarts(toy,sound) {
     const options = {signal:events.signal};
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const held = new Map();
-    let state, time, last, frame, tap, target;
+    let state, time, last, frame, tap, target, draw, deadline;
+    let attempt=0;
 
     function press(key,direction) {
         if (direction) held.set(key,direction);
@@ -59,7 +61,7 @@ export function cometKarts(toy,sound) {
     canvas.addEventListener('lostpointercapture',()=>{target=null;},options);
     function keyboard(e) {
         const direction={ArrowLeft:-1,ArrowRight:1,a:-1,d:1}[e.key];
-        if (!direction || state.done || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (!direction || !state || state.done || e.metaKey || e.ctrlKey || e.altKey) return;
         e.preventDefault();
         press(e.key,e.type==='keydown'?direction:0);
         if (e.type==='keydown' && !e.repeat) tap={direction,until:Math.max(time,0)+.16};
@@ -112,10 +114,39 @@ export function cometKarts(toy,sound) {
         render();
         frame=requestAnimationFrame(tick);
     }
+    async function prepare() {
+        canvas.hidden=true;
+        loading.textContent='Loading…';
+        retry.hidden=true;
+        const id=++attempt;
+        // A stalled request must leave an exit. Ignore late results after retry or Home.
+        function failed() {
+            if (id!==attempt || events.signal.aborted) return;
+            attempt++;
+            clearTimeout(deadline);
+            loading.textContent='Drivers unavailable';
+            retry.hidden=false;
+        }
+        deadline=setTimeout(failed,10000);
+        let ready;
+        try {
+            ready=await circuit(canvas,id);
+        } catch {
+            failed();
+            return;
+        }
+        if (id!==attempt || events.signal.aborted) return;
+        clearTimeout(deadline);
+        draw=ready;
+        canvas.hidden=false;
+        start();
+    }
+    retry.addEventListener('click',prepare,options);
     again.addEventListener('click',start,options);
-    window.addEventListener('resize',()=>{if (state.done) render();},options);
-    start();
+    window.addEventListener('resize',()=>{if (state?.done) render();},options);
+    prepare();
     return ()=>{
+        clearTimeout(deadline);
         cancelAnimationFrame(frame);
         events.abort();
         release();

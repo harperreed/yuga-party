@@ -8,14 +8,15 @@
     <meta name="theme-color" content="#e5ddca">
     <title>Vogon Universe · yuga.party</title>
     <link rel="icon" href="star.svg">
-    <link rel="stylesheet" href="computer.css?karts">
+    <link rel="stylesheet" href="computer.css?drivers">
     <link rel="stylesheet" href="fleet.css?plume">
     <!-- Load matching fleet modules even when the browser still has the transcript UI cached. -->
     <script type="importmap">
         {
             "imports": {
                 "./race.js": "./race.js?courses",
-                "./circuit.js": "./circuit.js?courses",
+                "./kart.js": "./kart.js?drivers",
+                "./circuit.js": "./circuit.js?drivers",
                 "./terminal.js": "./terminal.js?plume",
                 "./drive.js": "./drive.js?plume",
                 "./instruments.js": "./instruments.js?gold",
@@ -30,7 +31,7 @@
             }
         }
     </script>
-    <script type="module" src="computer.js?karts"></script>
+    <script type="module" src="computer.js?radio"></script>
 </head>
 <body>
 <main id="computer">
@@ -73,7 +74,12 @@
                     </div>
                 </section>
                 <section id="kart" hidden aria-label="Comet Karts. Steer with the arrow keys or drag on the track.">
-                    <canvas aria-label="Race for two laps. Drive over stars and arrows to go faster."></canvas>
+                    <canvas hidden aria-label="Race for two laps. Drive over stars and arrows to go faster."></canvas>
+                    <div id="pit">
+                        <img src="toys/karts/kart.webp" alt="Comet Karts">
+                        <span role="status">Loading…</span>
+                        <button id="retry" hidden><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>Retry</button>
+                    </div>
                     <div id="race-hud">
                         <span aria-label="Position"><svg viewBox="0 0 32 32"><path d="M8 4H3Q3 16 12 16M24 4H29Q29 16 20 16M16 17V26M10 28H22"/><path fill="currentColor" d="M8 3H24Q24 19 16 19Q8 19 8 3"/></svg><b id="place"></b></span>
                         <span aria-label="Stars"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M16 2L20 11 30 12 22 19 25 29 16 24 7 29 10 19 2 12 12 11Z"/></svg><b id="points"></b></span>
@@ -131,6 +137,14 @@
         </div>
         <div id="vents"></div>
         <div id="audio">
+            <button id="radio" aria-label="Play Radio Free Home" aria-pressed="false" title="Play Radio Free Home">
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M5 11 23 3"/><rect x="3" y="11" width="26" height="17" rx="4"/>
+                    <circle cx="12" cy="19.5" r="4.5"/><path d="M21 17h4m-4 5h4"/>
+                    <path class="waves" d="M24 7a4 4 0 0 1 2 1m0-6q4 1 5 5"/>
+                    <path class="alert" d="M5 4l23 25"/>
+                </svg>
+            </button>
             <button id="mute" aria-label="Mute" aria-pressed="false">
                 <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
             </button>

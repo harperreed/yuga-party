@@ -71,6 +71,7 @@ Toys fill the glass. The keys stay within reach below it.
 ## Colors
 
 Use blue for Home, yellow for Surprise and red for power.
+Put a purple radio beside the speaker. Show yellow while connecting, green waves on air and a red slash on failure.
 Set warm white labels against the sky. Mark keyboard focus with cyan.
 
 **The Home Rule.** Keep the blue Home key visible while a toy is open.
@@ -101,6 +102,7 @@ Center each toy's name in its window bar. Place Close at the left.
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
 Honor reduced motion by keeping those cues without bouncing the toys.
 Keep the kart above the steering keys. Pair the position with a trophy and the lap with a checkered flag.
+Show the kart picture while drivers load. Offer a replay arrow if loading fails.
 Use warm skies for the first lap and blue for the second. Keep the road and controls in place.
 
 ## Constructor Fleet terminal
