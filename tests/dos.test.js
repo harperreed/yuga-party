@@ -41,6 +41,8 @@ async function run() {
     f9();
     const pc = selector => el('pc')?.contentDocument?.querySelector(selector);
     await until(()=>pc('body')?.dataset.mode==='dos','F9 boots directly into DOS');
+    await until(()=>pc('#running').textContent!=='DOS','Read the live program name');
+    check(pc('#running').textContent==='SHELL','Label the idle DOS prompt SHELL');
     check(pc('body').scrollWidth<=pc('body').clientWidth,'Fit phone glass');
     frame.width=844;
     frame.height=390;
@@ -96,8 +98,8 @@ async function run() {
     await until(()=>pc('output').textContent.includes('POST1.TXT'),'Read the last letter through DOS redirection');
     pc('#disks').click();
     pc('[data-disk="fleet"]').click();
-    await until(()=>pc('#start'),'Choose the Fleet DOS disk');
-    pc('#start').click();
+    await until(()=>!pc('#cabinet').open || pc('#start'),'Choose the Fleet DOS disk');
+    check(!pc('#start'),'Start Fleet DOS without opening settings');
     await until(()=>pc('body').dataset.mode==='dos' && !pc('#cabinet').open,'Boot Fleet DOS without leaving the shell');
     await type('TYPE INBOX\\POST1.TXT>POST.TXT');
     pc('#send').click();

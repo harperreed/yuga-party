@@ -13,15 +13,17 @@ That page also checks the meshes in rockets.js and the live viewer in projection
 It checks devices.js, the instrument editors, BASIC, the disk viewer and edits in another terminal.
 It runs cpu.wasm through machine.js and checks tapes.js, orbit.js and instruments.js.
 Open /tests/dos.html for the PC in pc/, both shell controls, the inbox and RAM files in devices.js.
-This runs DOSBox and the actual ROCKET.COM program. Check the DOS prompt with a physical keyboard too.
+This runs DOSBox and the actual ROCKET.COM program. Check the SHELL indicator and test the prompt with a physical keyboard too.
 For a shell upgrade, reload a browser with the previous release cached. Test F9 and EXIT without clearing site data.
 Update the import maps in index.html and pc/index.html when cached modules would break a changed interface.
 Open /tests/drives.html for pc/drives.js, cabinet.js, peripherals.js, pc.js, disk assets and pc/stick.com.
-It checks the System credits in pc/index.html and verifies that each notice loads separately from Import.
+It checks one-tap launch, cancellation, Setup and the System credits in pc/index.html and pc/cabinet.js.
+It verifies that each notice loads separately from Import.
 It writes test copies to IndexedDB. Use a disposable origin.
 The fixture tests/media.zip contains an ISO, a DOS floppy and a ZIP with one START.BAT each.
 Run `node tests/disks.mjs` for scripts/disks and pc/drives.js. This uses temporary local libraries.
-Test the published cabinet on a local copy with a staged sample in pc/library/. Launch START.BAT and send POST.TXT.
+Test the published cabinet on a local copy with a staged sample in pc/library/. Tap it once to run START.BAT and send POST.TXT.
+On a full Pages build, tap Wolfenstein 3D and check that WOLF3D runs without the program picker.
 Check that Disk shows TRANSFER. Check the long floppy label at both widths.
 Run `node tests/pages.mjs` for the Pages build in scripts/disks and the downloads in scripts/archive.json.
 Use the Node version in .node-version. The test checks real Archive downloads, a missing ZIP and an incorrect checksum.

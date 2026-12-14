@@ -81,8 +81,9 @@ dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:.35
 nav { display:flex; gap:.25em; padding-bottom:.3em; border-bottom:3px double; }
 nav button { min-width:44px; }
 #close { margin-left:auto; }
-nav [aria-pressed=true],#start,#save { color:var(--glass); background:var(--ink); }
-#hint { border-top:1px solid; padding:.35em 0; overflow-wrap:anywhere; }
+#cabinet [aria-pressed=true],#start,#save { color:var(--glass); background:var(--ink); }
+#disk-status { display:flex; align-items:center; gap:.5em; border-top:1px solid; }
+#hint { flex:1; padding:.35em 0; overflow-wrap:anywhere; }
 #shelf { overflow-y:auto; overflow-wrap:anywhere; scrollbar-color:var(--ink) var(--glass); }
 #shelf.games { display:grid; grid-template-columns:repeat(3,1fr); grid-auto-rows:minmax(max-content,auto); gap:.36em; }
 .games button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4em;

@@ -81,7 +81,10 @@ See [the PC credits](pc/vendor/NOTICE.txt) for source and license details.
 
 ### Disk cabinet
 
-Open Disks to pause DOS. Pick a floppy and press Start Disk.
+Open Disks to pause DOS. Tap a floppy in Games to boot it immediately.
+Save the current disk first if you need its files. Switching disks replaces the temporary C: drive.
+To change program, speed or input, press Setup before choosing a floppy. Then press Start Disk.
+Imports and saved copies always open the program picker. The idle program indicator reads SHELL.
 Choose System in Disks for software credits. Each notice opens separately while the PC stays paused.
 The speed selector offers a slow 386 or a normal or fast 486. Each disk keeps its profile when saved.
 Use arrows, Space and Enter, or the on-screen pad. A standard browser gamepad maps to these controls.

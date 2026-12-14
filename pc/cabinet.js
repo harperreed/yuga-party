@@ -21,6 +21,7 @@ const labels={
 const get=id=>document.getElementById(id);
 const shelf=get('shelf');
 const hint=get('hint');
+const setup=get('setup');
 const cabinet=get('cabinet');
 
 export async function supplied(id) {
@@ -83,6 +84,9 @@ export function connectCabinet(current,restart) {
     }
     function page(tab,message) {
         version++;
+        setup.hidden=tab!=='games';
+        setup.ariaPressed='false';
+        setup.disabled=false;
         for (const b of cabinet.querySelectorAll('[data-tab]')) b.ariaPressed=String(b.dataset.tab===tab);
         shelf.className=tab;
         shelf.setAttribute('aria-busy','false');
@@ -91,14 +95,27 @@ export function connectCabinet(current,restart) {
         hint.textContent=message;
     }
     function error(e) {
-        hint.textContent=e.message || 'DISK ERROR / TRY AGAIN';
+        const message=e.message || 'DISK ERROR / TRY AGAIN';
+        if (shelf.className==='games') gamesHint(message);
+        else hint.textContent=message;
     }
-    async function choose(source) {
+    function loadingGame(loading) {
+        shelf.setAttribute('aria-busy',String(loading));
+        setup.disabled=loading;
+        for (const b of shelf.querySelectorAll('button')) b.disabled=loading;
+    }
+    async function choose(source,launch=false) {
         const request=++version;
+        const active=()=>cabinet.open && version===request;
         hint.textContent='READING DISK ...';
+        if (launch) loadingGame(true);
         try {
             const disk=await source;
-            if (version!==request) return;
+            if (!active()) return;
+            if (launch) {
+                await restart(disk,active);
+                return;
+            }
             page('options','START REPLACES UNSAVED FILES ON C:');
             shelf.innerHTML=`<h2></h2><p></p>
                 <label>PROGRAM<select id="program"></select></label>
@@ -129,15 +146,30 @@ export function connectCabinet(current,restart) {
                     if (active()) error(e);
                 }
             };
-        } catch(e) { if (version===request) error(e); }
+        } catch(e) {
+            if (!active()) return;
+            if (launch) loadingGame(false);
+            error(e);
+        }
     }
+    function gamesHint(message) {
+        const setupMode=setup.ariaPressed==='true';
+        if (setupMode) hint.textContent=message || 'PICK A DISK TO CONFIGURE';
+        else hint.textContent=(message || shelf.childElementCount+' DISKS')+' · SAVE C: BEFORE SWITCHING';
+    }
+    setup.onclick=()=>{
+        setup.ariaPressed=String(setup.ariaPressed!=='true');
+        gamesHint();
+    };
+    const play=source=>choose(source,setup.ariaPressed!=='true');
     async function games() {
-        page('games','CHOOSE A DISK · IMPORT YOUR OWN DOS GAMES');
+        page('games','');
         const request=version;
         shelf.setAttribute('aria-busy','true');
         for (const [id,[title]] of Object.entries(disks)) {
-            shelf.append(floppy(title,()=>choose(supplied(id)),id));
+            shelf.append(floppy(title,()=>play(supplied(id)),id));
         }
+        gamesHint();
         try {
             const response=await fetch(new URL('library/index.json',import.meta.url),{cache:'no-store'});
             if (!response.ok) throw Error();
@@ -145,13 +177,13 @@ export function connectCabinet(current,restart) {
             if (request!==version) return;
             for (const item of items) {
                 if (!/^[0-9a-f]{64}$/.test(item.sha256) || typeof item.title!=='string') throw Error();
-                const b=floppy(item.title,()=>choose(published(item)));
+                const b=floppy(item.title,()=>play(published(item)));
                 b.dataset.sha256=item.sha256;
                 shelf.append(b);
             }
-            if (items.length) hint.textContent=shelf.childElementCount+' DISKS · CHOOSE A DISK';
+            gamesHint();
         } catch {
-            if (request===version) hint.textContent='LIBRARY UNAVAILABLE / TAP GAMES TO RETRY';
+            if (request===version) gamesHint('LIBRARY UNAVAILABLE / TAP GAMES TO RETRY');
         } finally {
             if (request===version) shelf.setAttribute('aria-busy','false');
         }
@@ -171,7 +203,7 @@ export function connectCabinet(current,restart) {
     function system() {
         page('system','VCF / FORM 42 · OPENS IN A NEW TAB');
         shelf.innerHTML=`<h2>SYSTEM CREDITS</h2>
-            <a href="vendor/NOTICE.txt">DOSBox<span>PC EMULATOR ↗</span></a>
+            <a href="vendor/NOTICE.txt">Emulator<span>PC ENGINE ↗</span></a>
             <a href="basic/README.md">BASIC<span>INTERPRETER ↗</span></a>
             <a href="disks/AMAZON/SOURCE.TXT">Snake<span>AMAZON SNAKE ↗</span></a>
             <a href="disks/DOSDEF/SOURCE.TXT">Defender<span>DOS DEFENDER ↗</span></a>

@@ -69,6 +69,21 @@ async function run() {
     click('#disks');
     check(pc('#cabinet').open && pc('#cabinet').scrollWidth<=pc('#cabinet').clientWidth,'Fit the cabinet on a phone');
     await until(()=>pc('#shelf').getAttribute('aria-busy')==='false','Read the published library');
+    check(pc('#setup')?.ariaPressed==='false' && pc('#hint').textContent.includes('SAVE'),'Show the save reminder and default to one-tap launch');
+    click('[data-disk="snake"]');
+    check(pc('[data-disk="snake"]').disabled,'Block a repeated tap during launch');
+    click('[data-tab="system"]');
+    await sleep(300);
+    check(pc('#cabinet').open && pc('#shelf').className==='system' && pc('#setup').hidden,'Cancel launch on navigation');
+    click('[data-tab="games"]');
+    click('#setup');
+    check(pc('#setup').ariaPressed==='true','Arm setup for the next disk');
+    click('[data-disk="snake"]');
+    await until(()=>pc('#program')?.value==='AMAZON.EXE','Show the selected game in Setup');
+    check(pc('#profile').value==='classic','Keep the game speed preset');
+    click('[data-tab="games"]');
+    check(pc('#setup').ariaPressed==='false','Reset Setup on return to Games');
+    await until(()=>pc('#shelf').getAttribute('aria-busy')==='false','Reload the library');
     check(pc('[data-disk="fleet"]') && pc('[data-disk="snake"]'),'Offer built-in games with an empty library');
     for (const label of pc('#shelf').querySelectorAll('button')) {
         label.scrollIntoView({block:'center'});
@@ -92,11 +107,12 @@ async function run() {
     check(pc('#cabinet').scrollWidth<=pc('#cabinet').clientWidth,'Keep the System tab and Close key inside a 320px phone');
     frame.width=390;
     const notices=pc('#shelf').querySelectorAll('a');
-    check(notices.length===5 && pc('#shelf').textContent.includes('DOSBox'),'Keep all five notices available');
+    check(notices.length===5 && !/dosbox/i.test(pc('#shelf').textContent),'Keep all five notices without emulator branding');
     for (const link of notices) {
         const notice=await fetch(link.href);
+        const credit=link.getAttribute('href')==='vendor/NOTICE.txt'?'DOSBox':link.firstChild.textContent;
         check(link.target==='_blank' && link.relList.contains('noopener') && notice.ok &&
-            (await notice.text()).includes(link.firstChild.textContent),'Open the notice for '+link.firstChild.textContent+' separately');
+            (await notice.text()).includes(credit),'Open the notice for '+credit+' separately');
     }
     click('[data-tab="import"]');
     const choose=files=>{
@@ -160,8 +176,8 @@ async function run() {
     for (const [id,name] of [['basic','BWBASIC'],['snake','AMAZON'],['defender','DOSDEF'],['eliza','ELIZA']]) {
         click('#disks');
         click('[data-disk="'+id+'"]');
-        await until(()=>pc('#start') && !pc('#start').disabled,'Load '+id);
-        click('#start');
+        await until(()=>!pc('#cabinet').open || pc('#start'),'Load '+id);
+        check(!pc('#start'),'Launch '+id+' with one tap');
         await until(()=>program()===name,'Run '+name+' on x86');
         const canvas=pc('canvas');
         const pixels=()=>canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
