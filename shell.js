@@ -21,7 +21,7 @@ const manual = [
     'SCAN       Stamp this world',
     'PASS       View passport',
     'MON        VCF-8 computer',
-    'DOS        Boot the 386 PC',
+    'DOS        Boot the 486 PC',
     'OPCODES    Assembler guide',
     'STAMP      Approve local job',
     'BUILD      Start work',

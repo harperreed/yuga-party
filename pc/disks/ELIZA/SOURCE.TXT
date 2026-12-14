@@ -1,0 +1,5 @@
+Eliza 1.01a, Michael Day, December 1988
+The author released this program into the public domain. See ELIZA.DOC.
+FreeDOS distributes ELIZA.EXE and RESPONSE.DAT in GAMES/ELIZA/.
+https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/games/eliza.zip
+SHA1 f866471da36c4ed93880ca562217c2eb93876087

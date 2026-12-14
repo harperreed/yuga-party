@@ -1,33 +1,23 @@
 // ABOUTME: Boot DOSBox on a private virtual drive in a dedicated browser worker.
 // ABOUTME: Feed its VGA frames and keyboard directly. Send only requested text to Fleet OS.
 
+import {connectCabinet,supplied} from './cabinet.js';
+import {configuration,settings} from './drives.js';
+import {controls,speaker} from './peripherals.js';
+
 const get = id => document.getElementById(id);
 const screen = document.querySelector('canvas');
 const ctx = screen.getContext('2d',{alpha:false});
 const status = document.querySelector('output');
 const adapter = window.frameElement;
-const config = `[dosbox]
-machine=svga_s3
-memsize=4
-[cpu]
-core=normal
-cputype=386
-cycles=fixed 7500
-[mixer]
-nosound=true
-[ipx]
-ipx=false
-[autoexec]
-@echo off
-mount c .
-c:
-config -securemode
-rocket /i
-echo on`;
-let pc, image, busy=false;
+let pc, disk, image, busy=false;
+const cabinet=get('cabinet');
+const audio=speaker(adapter);
+const pad=controls(screen,()=>pc,()=>disk?.stick);
 document.body.classList.toggle('amber',!!adapter?.amber);
 get('back').onclick = () => adapter?.dispatchEvent(new Event('eject'));
 adapter?.addEventListener('escape',()=>{
+    if (cabinet.open) return get('close').click();
     screen.focus();
     tap('Escape');
 });
@@ -39,12 +29,12 @@ function draw(rgb,rgba) {
         screen.height=h;
         image=ctx.createImageData(w,h);
         image.data.fill(255);
-        const flying=h===200;
+        const flying=h===200 && ['fleet','rocket'].includes(disk.id);
         if (flying && !get('keys').hidden) get('type').click();
         document.body.dataset.mode=flying?'flight':'dos';
         document.querySelector('[data-key=Space]').textContent=flying?'BOOST':'SPACE';
         document.querySelector('[data-key=Escape]').textContent=flying?'LAND':'ESC';
-        status.textContent=flying?'CATCH STARS / ESC TO LAND':'PC READY';
+        status.textContent=flying?'CATCH STARS / ESC TO LAND':disk.tip || 'PC READY';
         get('boot').hidden=true;
     }
     if (rgba) image.data.set(rgba);
@@ -56,23 +46,59 @@ function draw(rgb,rgba) {
     ctx.putImageData(image,0,0);
 }
 
-async function boot() {
-    const response=await fetch('rocket.com');
-    if (!response.ok) throw Error('Program missing');
-    const disk=[config,{path:'ROCKET.COM',contents:new Uint8Array(await response.arrayBuffer())}];
-    const encoder=new TextEncoder();
-    for (const [path,text] of Object.entries({...adapter?.disk,'SHIPS.BAT':'@type SHIPS.DAT'})) {
-        disk.push({path,contents:encoder.encode(text.replaceAll('\n','\r\n')+'\r\n')});
+async function boot(next,activeRequest=()=>true) {
+    const config=configuration(next);
+    const files=[...next.files];
+    if (next.stick) {
+        if (files.some(f=>f.path==='VCFSTK.COM')) throw Error('VCFSTK.COM IS RESERVED');
+        const response=await fetch('stick.com');
+        if (!response.ok) throw Error('STICK DRIVER MISSING');
+        files.push({path:'VCFSTK.COM',contents:new Uint8Array(await response.arrayBuffer())});
     }
+    if (!activeRequest()) return;
+    pad.release();
+    const previous=pc;
+    pc=null;
+    image=null;
+    document.body.dataset.mode='boot';
+    get('boot').hidden=false;
+    get('boot').textContent='READING DISK ...';
+    get('disks').disabled=true;
+    cabinet.close();
+    if (previous) {
+        previous.resume();
+        await previous.exit();
+    }
+    disk=next;
+    get('label').textContent=disk.title;
+    get('model').textContent=settings(disk.profile).cpu==='386'?'VCF / 386':'VCF / 486';
+    const guest=!['fleet','rocket'].includes(disk.id);
+    get('mail').hidden=['basic','eliza','defender','snake'].includes(disk.id);
+    get('pad').hidden=!guest;
+    for (const id of ['rocket','flight','commands']) get(id).hidden=guest;
+    if (!get('keys').hidden) get('type').click();
+    get('running').textContent='DOS';
     window.emulators.pathPrefix='vendor/';
-    pc=await window.emulators.dosboxWorker(disk);
-    pc.events().onFrame(draw);
+    pc=await window.emulators.dosboxWorker([config,...files]);
+    get('disks').disabled=false;
+    const active=pc;
+    pc.events().onFrame((rgb,rgba)=>{
+        if (pc===active) draw(rgb,rgba);
+    });
+    pc.events().onSoundPush(samples=>{
+        if (pc===active && !cabinet.open) audio.play(samples,pc.soundFrequency());
+    });
     // In emulators 8.5.3, guest EXIT sets exited but only a host exit() fires onExit.
-    const watch=setInterval(()=>{
-        if (!pc.exited) return;
-        clearInterval(watch);
-        get('back').click();
-    },150);
+    const watch=setInterval(async()=>{
+        if (pc!==active) return clearInterval(watch);
+        if (pc.exited) {
+            clearInterval(watch);
+            return get('back').click();
+        }
+        if (cabinet.open) return;
+        const name=await active.getRunningProgram();
+        if (pc===active) get('running').textContent=name.trim().toUpperCase() || 'DOS';
+    },250);
     screen.focus();
 }
 
@@ -95,6 +121,7 @@ async function command(line) {
     if (!pc || busy) return;
     busy=true;
     for (const key of [...line,'Enter']) {
+        if (cabinet.open) break;
         tap(key);
         await new Promise(resolve=>setTimeout(resolve,42));
     }
@@ -102,7 +129,7 @@ async function command(line) {
 }
 const held=new Set();
 function keyboard(event) {
-    if (!pc || event.metaKey || event.altKey || event.isComposing) return;
+    if (!pc || cabinet.open || event.metaKey || event.altKey || event.isComposing) return;
     if (event.key==='Tab' || (event.target.matches('button') && ['Enter',' '].includes(event.key))) return;
     const index=shifted.indexOf(event.key);
     let code=codes[event.code];
@@ -112,17 +139,20 @@ function keyboard(event) {
     event.preventDefault();
     if (event.repeat) return;
     const down=event.type==='keydown';
+    if (disk.stick && pad.stick(event.code,down)) return;
     if (down) held.add(code);
     else held.delete(code);
     pc.sendKeyEvent(code,down);
 }
 window.addEventListener('keydown',keyboard);
 window.addEventListener('keyup',keyboard);
-window.addEventListener('blur',()=>{
-    for (const code of held) pc.sendKeyEvent(code,false);
+function releaseKeyboard() {
+    for (const code of held) pc?.sendKeyEvent(code,false);
     held.clear();
-});
-for (const key of [...'1234567890QWERTYUIOPASDFGHJKLZXCVBNM./\\:><=-','Backspace','Space','Enter']) {
+}
+window.addEventListener('blur',releaseKeyboard);
+get('disks').addEventListener('click',releaseKeyboard);
+for (const key of [...'1234567890QWERTYUIOPASDFGHJKLZXCVBNM./\\:><=-"()','Backspace','Space','Enter']) {
     const button=document.createElement('button');
     button.dataset.key=key;
     button.textContent=({Backspace:'DEL',Space:'SP',Enter:'RET'})[key] ?? key;
@@ -139,7 +169,7 @@ get('type').onclick=()=>{
 document.addEventListener('click',event=>{
     const {key,run}=event.target.dataset;
     if (run) command(run);
-    if (key) tap(key);
+    if (key && !(event.detail && event.target.closest('#pad'))) tap(key);
     if (run || key) screen.focus();
 });
 async function send(button,flight) {
@@ -161,7 +191,17 @@ async function send(button,flight) {
 }
 get('send').onclick=event=>send(event.currentTarget,false);
 get('log').onclick=event=>send(event.currentTarget,true);
-boot().catch(()=>{
+function failed() {
     get('boot').textContent='DISK ERROR / REOPEN DOS';
     status.textContent='BOOT FAILED';
+    get('disks').disabled=false;
+}
+connectCabinet(()=>({pc,disk}),async (next,active)=>{
+    try { await boot(next,active); }
+    catch (e) {
+        if (cabinet.open) throw e;
+        failed();
+    }
 });
+get('disks').disabled=true;
+supplied('fleet').then(boot).catch(failed);

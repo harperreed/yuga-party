@@ -75,9 +75,37 @@ For a letter, try `ECHO TEA PLEASE > POST.TXT` and tap Send Post.txt.
 Both controls copy up to 4 KiB of ASCII text. Each copy takes a free name.
 Exit DOS returns to the last fleet screen. Read the copy with `TYPE POST.TXT` or `TYPE FLIGHT.LOG`.
 
-Closing the PC discards C: and its worker. Fleet RAM lasts until reload.
-Use the case controls to leave for the desktop or switch toys.
-The DOS guest runs silently. See [the PC credits](pc/vendor/NOTICE.txt) for source and license details.
+The PC starts with a 486, 16 MB of RAM, S3 SVGA, Sound Blaster 16 and OPL3.
+The case knob and mute key control the DOS audio. Press a key or tap inside DOS to enable sound.
+See [the PC credits](pc/vendor/NOTICE.txt) for source and license details.
+
+### Disk cabinet
+
+Open Disks to pause DOS. Pick a floppy and press Start Disk.
+The speed selector offers a slow 386 or a normal or fast 486. Each disk keeps its profile when saved.
+Use arrows, Space and Enter, or the on-screen pad. A standard browser gamepad maps to these controls.
+Tap the display to click. Press the right mouse button for the secondary click.
+BIOS Stick maps the mouse or pad onto one emulated joystick. Use it for 320 × 200 games.
+
+* Star Courier catches stars. Fleet DOS brings back the original prompt and mail controls.
+* [Amazon Snake](pc/disks/AMAZON/SOURCE.TXT) uses the arrows. Config lets you switch off Wall Dead and Self Dead.
+* [DOS Defender](pc/disks/DOSDEF/SOURCE.TXT) uses BIOS Stick. Choose one player with Space.
+* [ELIZA](pc/disks/ELIZA/SOURCE.TXT) is a text conversation from 1988.
+* [Bywater BASIC](pc/basic/README.md) includes Yuga Orbital Disco. Type `LOAD "YUGA.BAS"`, then `RUN`. Use `SYSTEM` to quit.
+
+### Local copies
+
+Drop a ZIP of installed DOS files on the PC or choose the files together. Keep subfolders in the ZIP.
+Choose the startup BAT, COM or EXE. The list favors common Sierra launchers.
+Use plain stored or deflated ZIP files and DOS 8.3 names. Limits are 128 MiB and 2,048 files per disk.
+Mount an IMG or IMA floppy as A: or an ISO 9660 CD as D:. Run the program from its prompt.
+The PC mounts one image at startup and locks drive changes before launching guest software.
+The browser reads these files locally. Never publish imported game files or save data with the site.
+
+Save inside the game first. Open Disks → Saves → Save Disk to store a copy of the files in IndexedDB.
+Each copy includes the imported game and startup settings. Open that copy on the same browser and origin.
+Saves capture files only. Programs start fresh. Restarting or closing DOS discards the unsaved working copy.
+Fleet RAM lasts until reload. The earlier fleet saves stay separate.
 
 ## Platform
 

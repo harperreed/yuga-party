@@ -173,7 +173,7 @@ export function terminal(sound, exit) {
         'JOBS    Check flights',
         'TAPE    Punch flight orders',
         'MON     VCF-8 computer',
-        'DOS     Boot 386 PC',
+        'DOS     Boot 486 PC',
         'MAP     List destinations',
         'DIR     Read disk A:',
         'HELP    Command index',

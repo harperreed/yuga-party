@@ -1,0 +1,5 @@
+DOS Defender 1.1.0 by skeeto, December 2014
+Public domain under the Unlicense. See UNLICENSE.
+FreeDOS distributes the original file in GAMES/DOSDEF/DOSDEF.COM.
+https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/games/dosdef.zip
+SHA1 7e117d4de9b16fdb5e699c0a893130462c09b009

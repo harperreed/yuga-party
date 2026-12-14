@@ -1,0 +1,17 @@
+Amazon Snake 1.00 for DOS
+Copyright (C) 1995 Riku Jarvensivu (Fisherman)
+
+Run AMAZON from this folder. Collect food to make the snake grow.
+In Config, turn off Wall Dead and Self Dead for an easier game.
+
+The author's AMAZON.DOC says "This game is Public Domain (PD)."
+The author offers no warranty. Use the game at your own risk.
+The original EXE retains its PKLITE notice from PKWARE.
+
+https://dosgames.com/game/amazon-snake/
+https://dosgames.com/files/amazon.zip
+Archive SHA-256
+87a307685b8fee80d471e816dcfc583f9900d7a4f65d79e0ea97b926f6ab3c3c
+
+This folder contains the original AMAZON.EXE, AMAZON.GFX,
+AMAZON.HSR and AMAZON.CFG from the archive.

@@ -5,7 +5,7 @@ Keep the art, fonts and audio local. Leave old browser saves untouched.
 
 ## Checks
 
-Run the four browser checks against a dedicated local origin.
+Run the five browser checks against a dedicated local origin.
 The fleet test writes to the simulated disk on that origin.
 Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.
 Open /tests/fleet.html for fleet.js, terminal.js, scope.js, fleet.css and the desktop controls.
@@ -14,6 +14,9 @@ It covers shell.js, the command prompt, pipes, temporary files and dispatch from
 It runs cpu.wasm through machine.js and checks tapes.js, orbit.js and instruments.js.
 Open /tests/dos.html for the PC in pc/, the fleet controls and the RAM disk in shell.js.
 This runs DOSBox and the actual ROCKET.COM program. Check the DOS prompt with a physical keyboard too.
+Open /tests/drives.html for pc/drives.js, cabinet.js, peripherals.js, pc.js, disk assets and pc/stick.com.
+It writes test copies to IndexedDB. Use a disposable origin.
+The fixture tests/media.zip contains an ISO, a DOS floppy and a ZIP with one START.BAT each.
 Open /tests/party.html for story.html, book.css, book.js and music.js.
 The audio tests render music.js into real samples.
 Check the art, navigation and sound controls at 1280 and 390 pixels.
@@ -23,6 +26,7 @@ Use mise with Rust 1.99.0 and the wasm32-unknown-unknown target.
 After editing the Rust core, run scripts/computer build. Commit the verified binary with its source.
 Run scripts/pc check with NASM for pc/rocket.asm and pc/rocket.com.
 Run scripts/pc build after editing the assembly. Keep the DOSBox sources and license with the worker.
+Run scripts/stick check with NASM for pc/stick.asm and pc/stick.com. Rebuild with scripts/stick build.
 
 ## Design
 

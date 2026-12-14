@@ -1,0 +1,16 @@
+#!/bin/sh
+# ABOUTME: Assemble the resident DOS mouse adapter with NASM.
+# ABOUTME: Check the shipped binary against its source before release.
+set -eu
+cd "$(dirname "$0")/.."
+case "${1:-}" in
+    build) nasm -f bin -Werror pc/stick.asm -o pc/stick.com ;;
+    check)
+        out=$(mktemp)
+        trap 'rm -f "$out"' EXIT
+        nasm -f bin -Werror pc/stick.asm -o "$out"
+        cmp "$out" pc/stick.com
+        echo 'STICK.COM matches stick.asm'
+        ;;
+    *) echo 'Usage: scripts/stick build|check (requires NASM)' >&2; exit 2 ;;
+esac

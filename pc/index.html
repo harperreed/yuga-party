@@ -3,16 +3,17 @@
 <!-- ABOUTME: Eject the frame to retire the emulator and all its resources. -->
 <html lang="en">
 <meta charset="utf-8">
-<title>VCF / 386</title>
+<title>VCF / 486</title>
 <link rel="stylesheet" href="pc.css">
-<header><b>VCF / 386</b><span>CONSTRUCTOR FLEET · PC ADAPTER</span><button id="back">◀ EXIT DOS</button></header>
+<header><b id="model">VCF / 486</b><span id="label">FLEET DOS</span>
+    <button id="disks">▣ DISKS</button><button id="back">◀ EXIT DOS</button></header>
 <main>
     <div id="display">
         <canvas tabindex="0" aria-label="DOS screen. Type a command or use the keys alongside."></canvas>
         <span id="boot">READING C: ...</span>
     </div>
     <aside>
-        <b>DRIVE C: &nbsp; ▰ RAM</b>
+        <b id="running">DRIVE C:</b>
         <button id="rocket" data-run="rocket">▲ ROCKET</button>
         <section id="commands">
             <button data-run="dir /w">DIR</button><button data-run="ships">SHIPS</button>
@@ -26,11 +27,22 @@
             <button id="send">SEND POST.TXT</button>
             <button id="log" title="Send FLIGHT.LOG to the fleet">SEND LOG</button>
         </div>
-        <small>C: clears on exit · <a href="vendor/NOTICE.txt" target="_blank" rel="noopener">DOSBox</a></small>
+        <section id="pad" hidden>
+            <button data-key="Escape">ESC</button><button data-key="ArrowUp" aria-label="Up">▲</button><button data-key="Enter">RET</button>
+            <button data-key="ArrowLeft" aria-label="Move left">◀</button><button data-key="ArrowDown" aria-label="Down">▼</button><button data-key="ArrowRight" aria-label="Move right">▶</button>
+            <button data-key="Space">SPACE</button><button data-key="ControlLeft">CTRL</button>
+        </section>
+        <small>Save in DISKS before exit</small>
     </aside>
     <div id="keys" hidden></div>
 </main>
 <footer><output>BOOTING DOS...</output><button id="type" aria-expanded="false">KEYS</button></footer>
+<dialog id="cabinet" aria-label="Disk cabinet">
+    <nav><button data-tab="games">GAMES</button><button data-tab="import">IMPORT</button><button data-tab="saves">SAVES</button>
+        <button id="close" aria-label="Close cabinet">✕</button></nav>
+    <div id="shelf"></div>
+    <div id="hint" role="status"></div>
+</dialog>
 <script src="vendor/emulators.js"></script>
 <script type="module" src="pc.js"></script>
 </html>

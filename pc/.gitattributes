@@ -1,0 +1,6 @@
+# ABOUTME: Keep original DOS media byte for byte, including high scores and CRLF.
+# ABOUTME: These two published files include spaces or a final blank record.
+disks/AMAZON/AMAZON.HSR binary
+disks/ELIZA/ELIZA.DOC -text -whitespace linguist-vendored
+disks/ELIZA/RESPONSE.DAT -text linguist-vendored
+basic/yuga.bas -text

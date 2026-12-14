@@ -37,13 +37,13 @@ org 100h
     int 10h
     ret
 
-mast db '  V O G O N    /    PC-386     REV 42 '
+mast db '  V O G O N    /    PC-486     REV 42 '
 .end:
 ship1 db '    /\         *    SYSTEM ONLINE'
 .end:
 ship2 db '   /()\   .         640K BASE RAM'
 .end:
-ship3 db '  /|__|\       .    VGA   COLOR'
+ship3 db '  /|__|\       .    16 MB / SVGA'
 .end:
 ship4 db '   ^""^             C:    TEMP DISK'
 .end:
@@ -53,7 +53,7 @@ courier db 'ROCKET    Fly the star courier'
 .end:
 ships db 'SHIPS     Read the fleet register'
 .end:
-dir db 'DIR       List files'
+dir db 'DISKS     Tap for games and BASIC'
 .end:
 note db 'TYPE TEA.SYS    Inspect kettle'
 .end:
