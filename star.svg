@@ -1,0 +1,7 @@
+<!-- ABOUTME: The shooting star marks the way back to the cover. -->
+<!-- ABOUTME: The same drawing serves as the book's favicon. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44">
+  <path fill="#ff9866" d="M1 37Q8 20 26 14L29 22Q15 22 1 37Z"/>
+  <path fill="#ffdb69" d="M5 43Q14 27 29 25L30 29Q17 30 5 43ZM32 2Q33-1 35 2L38 11L46 14Q49 15 46 17L38 21L35 30Q34 33 32 30L28 21L19 18Q16 17 19 15L28 11Z"/>
+  <path fill="#fff3c7" d="M11 4L13 9L18 11L13 12L11 17L9 12L4 11L9 9Z"/>
+</svg>

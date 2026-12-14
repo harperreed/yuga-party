@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T03:40:01.294Z",
+  "title": "Design System: yuga.party",
+  "extensions": {
+    "colorMeta": {
+      "gold": {
+        "role": "primary",
+        "displayName": "Butter gold",
+        "canonical": "#ffcf55",
+        "tonalRamp": [
+          "oklch(15% 0.052 82)",
+          "oklch(26% 0.083 82)",
+          "oklch(38% 0.120 82)",
+          "oklch(50% 0.150 82)",
+          "oklch(62% 0.150 82)",
+          "oklch(74% 0.132 82)",
+          "oklch(85% 0.087 82)",
+          "oklch(95% 0.033 82)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm paper",
+        "canonical": "#fff3d1",
+        "tonalRamp": [
+          "oklch(15% 0.016 92)",
+          "oklch(26% 0.025 92)",
+          "oklch(38% 0.036 92)",
+          "oklch(50% 0.045 92)",
+          "oklch(62% 0.045 92)",
+          "oklch(74% 0.040 92)",
+          "oklch(85% 0.026 92)",
+          "oklch(95% 0.010 92)"
+        ]
+      },
+      "sky": {
+        "role": "neutral",
+        "displayName": "Midnight sky",
+        "canonical": "#081333",
+        "tonalRamp": [
+          "oklch(15% 0.025 266)",
+          "oklch(26% 0.039 266)",
+          "oklch(38% 0.056 266)",
+          "oklch(50% 0.070 266)",
+          "oklch(62% 0.070 266)",
+          "oklch(74% 0.062 266)",
+          "oklch(85% 0.041 266)",
+          "oklch(95% 0.015 266)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#091633",
+        "tonalRamp": [
+          "oklch(15% 0.023 265)",
+          "oklch(26% 0.036 265)",
+          "oklch(38% 0.052 265)",
+          "oklch(50% 0.065 265)",
+          "oklch(62% 0.065 265)",
+          "oklch(74% 0.057 265)",
+          "oklch(85% 0.038 265)",
+          "oklch(95% 0.014 265)"
+        ]
+      },
+      "aqua": {
+        "role": "secondary",
+        "displayName": "Sound aqua",
+        "canonical": "#abfff5",
+        "tonalRamp": [
+          "oklch(15% 0.032 184)",
+          "oklch(26% 0.050 184)",
+          "oklch(38% 0.072 184)",
+          "oklch(50% 0.090 184)",
+          "oklch(62% 0.090 184)",
+          "oklch(74% 0.079 184)",
+          "oklch(85% 0.052 184)",
+          "oklch(95% 0.020 184)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Night controls",
+        "canonical": "#091536e6",
+        "tonalRamp": [
+          "oklch(15% 0.023 264)",
+          "oklch(26% 0.036 264)",
+          "oklch(38% 0.052 264)",
+          "oklch(50% 0.065 264)",
+          "oklch(62% 0.065 264)",
+          "oklch(74% 0.057 264)",
+          "oklch(85% 0.038 264)",
+          "oklch(95% 0.014 264)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Cover",
+        "purpose": "Cover lettering"
+      },
+      "headline": {
+        "displayName": "Page title",
+        "purpose": "Short page headings"
+      },
+      "body": {
+        "displayName": "Narration",
+        "purpose": "Story and controls"
+      }
+    },
+    "shadows": [
+      {
+        "name": "action",
+        "value": "0 6px 14px #0003",
+        "purpose": "Lift the forward action."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press",
+        "value": "transform .18s ease-out",
+        "purpose": "Respond to a tap."
+      },
+      {
+        "name": "echo",
+        "value": "850ms ease-out",
+        "purpose": "Float a written sound."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "350px"
+      },
+      {
+        "name": "stacked",
+        "value": "800px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "next",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Turn the page.",
+      "html": "<button class=\"ds-next\">Next <svg width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.2\"><path d=\"M4 12h16m-7-7 7 7-7 7\"/></svg></button>",
+      "css": ".ds-next{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:800 18px/1.45 Nunito,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:99px;cursor:pointer;transition:transform .18s ease-out,background .18s;min-height:52px;background:var(--gold,#ffcf55);color:var(--ink,#091633);border-bottom:4px solid #ed9242;box-shadow:0 6px 14px #0003}.ds-next:hover{transform:translateY(-3px);background:#ffde76}.ds-next:focus-visible{outline:3px solid white;outline-offset:5px}.ds-next:active{transform:translateY(2px) scale(.96)}@media(prefers-reduced-motion:reduce){.ds-next{transition:none}}"
+    },
+    {
+      "name": "back",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Return one page.",
+      "html": "<button class=\"ds-back\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.2\"><title>Back</title><path d=\"M20 12H4m7-7-7 7 7 7\"/></svg></button>",
+      "css": ".ds-back{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:800 18px/1.45 Nunito,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:99px;cursor:pointer;transition:transform .18s ease-out,background .18s;width:46px;padding:0;background:#091536e6;color:var(--paper,#fff3d1);border:1.5px solid #fff2cfad}.ds-back:hover{transform:translateY(-3px);}.ds-back:focus-visible{outline:3px solid white;outline-offset:5px}.ds-back:active{transform:translateY(2px) scale(.96)}@media(prefers-reduced-motion:reduce){.ds-back{transition:none}}"
+    },
+    {
+      "name": "instrument",
+      "kind": "button",
+      "refersTo": "button-sound",
+      "description": "Play one sound.",
+      "html": "<button class=\"ds-instrument\">Ding!</button>",
+      "css": ".ds-instrument{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:800 18px/1.45 Nunito,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:99px;cursor:pointer;transition:transform .18s ease-out,background .18s;color:#abfff5;border:1.5px solid #87e3e2;background:#091536e6}.ds-instrument:hover{transform:translateY(-3px);}.ds-instrument:focus-visible{outline:3px solid white;outline-offset:5px}.ds-instrument:active{transform:translateY(2px) scale(.96)}@media(prefers-reduced-motion:reduce){.ds-instrument{transition:none}}"
+    },
+    {
+      "name": "Page stars",
+      "kind": "nav",
+      "description": "Mark the current spread.",
+      "html": "<div class=\"ds-pages\" aria-label=\"Page 2 of 5\"><i></i><i aria-current=\"page\"></i><i></i><i></i><i></i></div>",
+      "css": ".ds-pages{display:flex;gap:4px;background:#081333;padding:12px}.ds-pages i{width:14px;height:18px;background:var(--paper,#fff3d1);opacity:.42;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,37% 63%,0 50%,37% 37%)}.ds-pages [aria-current]{opacity:1;background:var(--gold,#ffcf55);transform:scale(1.25)}"
+    },
+    {
+      "name": "Beat sequence",
+      "kind": "custom",
+      "refersTo": "note",
+      "description": "Show the last eight sounds and highlight the beat.",
+      "html": "<div class=\"ds-score\"><span>D</span><span>M</span><span>C</span><span></span><span></span><span></span><span></span><span></span></div>",
+      "css": ".ds-score{display:flex;gap:4px;background:#081333;padding:12px}.ds-score span{background:#3a4864;border-radius:50%;width:23px;text-align:center;font:800 13px/23px Nunito,sans-serif;color:var(--ink,#091633)}.ds-score span:first-child{background:#93eee1}.ds-score span:nth-child(2){background:var(--gold,#ffcf55);outline:2px solid white;outline-offset:1px;transform:translateY(-5px)}.ds-score span:nth-child(3){background:#ffa18b}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A picture book under the stars",
+    "overview": "Give each painting a full spread. Set short lines of English and Japanese against the quiet sky.\n\nLet readers play along. Every instrument answers with a written sound, even with audio off.",
+    "keyCharacteristics": [
+      "Gold page turns",
+      "Four-point stars",
+      "Lettered beats"
+    ],
+    "rules": [
+      {
+        "name": "The Sound Rule",
+        "body": "Pair each sound with a visible response.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep the story clear of the busy half of each painting."
+    ],
+    "donts": [
+      "Don't rely on color alone to identify a note."
+    ]
+  }
+}

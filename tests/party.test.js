@@ -25,7 +25,22 @@ async function run() {
         tap('#next');
     }
     check(doc.querySelectorAll('[data-play]').length === 3, 'The party combines all three sounds');
+    check(find('#playback')?.disabled, 'An empty song cannot play');
+    tap('[data-play="bell"]');
+    tap('[data-play="moo"]');
+    tap('#playback');
+    check(find('#echo').textContent === 'カンカン！', 'Playback starts on the bell');
+    await new Promise(resolve => setTimeout(resolve, 520));
+    check(find('#echo').textContent === 'モ〜ウ！', 'Playback follows the recorded order');
+    tap('#clear');
+    check(find('#playback').disabled && !find('#echo').textContent, 'Clear stops playback');
+    tap('[data-play="moo"]');
+    for (let i = 0; i < 8; i++) tap('[data-play="crunch"]');
+    tap('#playback');
+    check(find('#echo').textContent === 'パリッ！', 'Only the latest eight taps play');
     tap('#back');
+    await new Promise(resolve => setTimeout(resolve, 520));
+    check(!find('#echo').textContent, 'Leaving the party stops playback');
     check(find('[data-play]').dataset.play === 'crunch', 'Back returns to Kōfu');
     tap('#next');
     tap('#next');

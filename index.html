@@ -1,79 +1,57 @@
-<!-- ABOUTME: Main entry point for the Yugaaaaa! fake internet clicker game. -->
-<!-- ABOUTME: Loads the Chrome shell UI and all game scripts. -->
-<!DOCTYPE html>
+<!doctype html>
+<!-- ABOUTME: Supernova Yuga is a musical picture book for a child and a reader. -->
+<!-- ABOUTME: Each spread pairs a full-page painting with a playable sound. -->
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yugaaaaa! - The Internet</title>
-    <link rel="stylesheet" href="css/chrome.css">
-    <link rel="stylesheet" href="css/sites.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#081334">
+    <title>Supernova Yuga · yuga.party</title>
+    <link rel="icon" href="star.svg">
+    <link rel="stylesheet" href="book.css">
+    <script type="module" src="book.js"></script>
 </head>
 <body>
-    <div id="chrome-shell">
-        <div id="title-bar">
-            <span id="page-title">Yugaaaaa! - The Internet</span>
-            <div class="window-buttons">
-                <span class="minimize-btn">&mdash;</span>
-                <span class="maximize-btn">&#9633;</span>
-                <span class="close-btn">&times;</span>
+    <header>
+        <button id="home" aria-label="Return to cover"><img src="star.svg" alt="">yuga.party</button>
+        <button id="sound" aria-label="Sound" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9h4l5-4v14l-5-4H3z"/>
+                <path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/>
+                <path class="off" d="m16 10 5 5m0-5-5 5"/>
+            </svg>
+            <span>Sound on</span>
+        </button>
+    </header>
+    <main>
+        <img id="art" src="art/cover.webp" alt="Yuga and Lulu soar over Chicago on a rocket.">
+        <div id="stars" aria-hidden="true"></div>
+        <section id="cover">
+            <h1>Supernova <span>Yuga</span></h1>
+            <p lang="ja">スーパーノヴァ・ユウガ</p>
+            <button id="start" class="action">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z"/></svg>
+                Start adventure
+            </button>
+        </section>
+        <section id="spread" hidden>
+            <h2 tabindex="-1"></h2>
+            <div id="story"></div>
+            <div id="instruments"></div>
+            <div id="song" hidden>
+                <button id="playback" disabled>Play</button>
+                <span id="notes" aria-live="polite"></span>
+                <button id="clear" disabled>Clear</button>
             </div>
-        </div>
-
-        <div id="tab-bar">
-        </div>
-
-        <div id="toolbar">
-            <div id="nav-buttons">
-                <button id="btn-back">&larr;</button>
-                <button id="btn-forward">&rarr;</button>
-                <button id="btn-refresh">&#8635;</button>
-                <button id="btn-settings">&#9881;</button>
-            </div>
-            <div id="address-bar">
-                <span id="url-display">http://www.yugaaaaa.com</span>
-                <input id="url-input" type="text" placeholder="Type a URL..." />
-            </div>
-            <div id="sound-toggle">
-                <button id="btn-sound">&#128263;</button>
-            </div>
-        </div>
-
-        <div id="bookmarks-bar"></div>
-
-        <div id="content-area">
-            <div id="loading-screen">
-                <div class="loading-bar-container">
-                    <div class="loading-bar"></div>
-                </div>
-                <p class="loading-text">Connecting...</p>
-            </div>
-            <div id="page-content"></div>
-        </div>
-
-        <div id="status-bar">
-            <div class="currency">
-                <span class="currency-icon">&#128433;</span>
-                <span id="clicks-count">0</span>
-                <span class="currency-label">clicks</span>
-            </div>
-            <div class="currency">
-                <span class="currency-icon">&#128190;</span>
-                <span id="data-count">0 KB</span>
-                <span class="currency-label">data</span>
-            </div>
-            <div class="currency">
-                <span class="currency-icon">&#11088;</span>
-                <span id="reputation-count">0</span>
-                <span class="currency-label">rep</span>
-            </div>
-            <span id="save-indicator">&#128190; Saved</span>
-        </div>
-    </div>
-
-    <script src="js/game.js" defer></script>
-    <script src="js/sites.js" defer></script>
-    <script src="js/browser.js" defer></script>
-    <script src="js/effects.js" defer></script>
+            <nav aria-label="Story pages">
+                <button id="back" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+                <span id="pages"></span>
+                <button class="action" id="next">Next <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+                <button class="action" id="replay" hidden>Read again</button>
+            </nav>
+        </section>
+        <div id="echo" role="status"></div>
+        <div id="notice" role="status"></div>
+    </main>
 </body>
 </html>
