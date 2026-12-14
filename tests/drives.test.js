@@ -83,6 +83,22 @@ async function run() {
     check(!pc('#cabinet').dispatchEvent(event),'Drop games without navigating away from DOS');
     await until(()=>pc('#program')?.value==='PLAY.BAT','Review a dropped file before boot');
     click('[data-tab="import"]');
+    check(pc('#media') && !pc('#shelf a') && !pc('#shelf').textContent.includes('DOSBox'),'Keep credits out of disk import');
+    click('[data-tab="system"]');
+    check(pc('[data-tab="system"]').ariaPressed==='true' && pc('#shelf h2').textContent==='SYSTEM CREDITS','Show the system credits');
+    const width=pc('#cabinet').clientWidth;
+    frame.width=320;
+    await until(()=>pc('#cabinet').clientWidth<width,'Size the cabinet for a narrow phone');
+    check(pc('#cabinet').scrollWidth<=pc('#cabinet').clientWidth,'Keep the System tab and Close key inside a 320px phone');
+    frame.width=390;
+    const notices=pc('#shelf').querySelectorAll('a');
+    check(notices.length===5 && pc('#shelf').textContent.includes('DOSBox'),'Keep all five notices available');
+    for (const link of notices) {
+        const notice=await fetch(link.href);
+        check(link.target==='_blank' && link.relList.contains('noopener') && notice.ok &&
+            (await notice.text()).includes(link.firstChild.textContent),'Open the notice for '+link.firstChild.textContent+' separately');
+    }
+    click('[data-tab="import"]');
     const choose=files=>{
         const transfer=new DataTransfer();
         files.forEach(f=>transfer.items.add(f));

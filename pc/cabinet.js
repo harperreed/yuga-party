@@ -161,19 +161,25 @@ export function connectCabinet(current,restart) {
         shelf.innerHTML=`<h2>INSERT YOUR DISK</h2>
             <p>Drop a ZIP of your Sierra DOS game here or select all its files together. Choose the startup program on the next screen.</p>
             <input id="media" type="file" multiple aria-label="Choose DOS files">
-            <p>Use an IMG or IMA for A: and an ISO for D:. Use a trusted copy. Files stay on this device.</p>
-            <p>Credits · <a href="vendor/NOTICE.txt">DOSBox</a> / <a href="basic/README.md">BASIC</a> /
-            <a href="disks/AMAZON/SOURCE.TXT">Snake</a> / <a href="disks/DOSDEF/SOURCE.TXT">Defender</a> /
-            <a href="disks/ELIZA/SOURCE.TXT">Eliza</a></p>`;
-        for (const link of shelf.querySelectorAll('a')) {
-            link.target='_blank';
-            link.rel='noopener';
-        }
+            <p>Use an IMG or IMA for A: and an ISO for D:. Use a trusted copy. Files stay on this device.</p>`;
         get('media').onchange=event=>{
             const input=event.target;
             if (input.files.length) choose(readMedia(input.files));
             input.value='';
         };
+    }
+    function system() {
+        page('system','VCF / FORM 42 · OPENS IN A NEW TAB');
+        shelf.innerHTML=`<h2>SYSTEM CREDITS</h2>
+            <a href="vendor/NOTICE.txt">DOSBox<span>PC EMULATOR ↗</span></a>
+            <a href="basic/README.md">BASIC<span>INTERPRETER ↗</span></a>
+            <a href="disks/AMAZON/SOURCE.TXT">Snake<span>AMAZON SNAKE ↗</span></a>
+            <a href="disks/DOSDEF/SOURCE.TXT">Defender<span>DOS DEFENDER ↗</span></a>
+            <a href="disks/ELIZA/SOURCE.TXT">Eliza<span>TEXT CHAT ↗</span></a>`;
+        for (const link of shelf.querySelectorAll('a')) {
+            link.target='_blank';
+            link.rel='noopener';
+        }
     }
     async function saves(message) {
         page('saves',message || 'SAVES STAY IN THIS BROWSER');
@@ -209,7 +215,7 @@ export function connectCabinet(current,restart) {
             }
         } catch(e) { if (request===version) error(e); }
     }
-    const tabs={games,import:imports,saves};
+    const tabs={games,import:imports,saves,system};
     for (const b of cabinet.querySelectorAll('[data-tab]')) b.onclick=()=>tabs[b.dataset.tab]();
     get('disks').onclick=()=>{
         games();

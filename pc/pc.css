@@ -110,6 +110,10 @@ nav [aria-pressed=true],#start,#save { color:var(--glass); background:var(--ink)
 #shelf:not(.games) { width:min(100%,29em); margin-inline:auto; }
 #shelf h2 { font:inherit; font-size:1.32em; margin:.25em 0; }
 #shelf p { margin:.6em 0; line-height:1.12; }
+.system a { display:flex; align-items:center; justify-content:space-between; min-height:44px;
+    padding:.3em .15em; border-bottom:1px dotted; text-decoration:none; }
+.system a:is(:hover,:focus-visible) { color:var(--glass); background:var(--ink); }
+.system span { font-size:.85em; }
 #shelf label { display:grid; grid-template-columns:5em minmax(0,1fr); align-items:center; }
 #shelf select,#shelf input,.saves button,#start { width:100%; min-height:44px; margin-block:.2em;
     padding:.35em; font:inherit; border:1px solid; }
@@ -124,7 +128,7 @@ nav [aria-pressed=true],#start,#save { color:var(--glass); background:var(--ink)
 }
 @media (max-width:320px) {
     header b { font-size:.9em; }
-    nav button { font-size:.92em; }
+    nav button { font-size:.92em; padding-inline:.12em; min-height:44px; }
 }
 @media (max-height:390px) {
     #shelf.games { grid-template-columns:repeat(6,1fr); }

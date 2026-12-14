@@ -82,6 +82,7 @@ See [the PC credits](pc/vendor/NOTICE.txt) for source and license details.
 ### Disk cabinet
 
 Open Disks to pause DOS. Pick a floppy and press Start Disk.
+Choose System in Disks for software credits. Each notice opens separately while the PC stays paused.
 The speed selector offers a slow 386 or a normal or fast 486. Each disk keeps its profile when saved.
 Use arrows, Space and Enter, or the on-screen pad. A standard browser gamepad maps to these controls.
 Tap the display to click. Press the right mouse button for the secondary click.

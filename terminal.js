@@ -301,7 +301,7 @@ export function terminal(sound, exit) {
         const pc = node('iframe');
         pc.id = 'pc';
         pc.title = 'Vogon DOS computer';
-        pc.src = 'pc/index.html?library';
+        pc.src = 'pc/index.html?credits';
         pc.fleetFiles = includeMail => {
             const snapshot = files(state);
             if (includeMail) {

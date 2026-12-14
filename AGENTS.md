@@ -17,6 +17,7 @@ This runs DOSBox and the actual ROCKET.COM program. Check the DOS prompt with a 
 For a shell upgrade, reload a browser with the previous release cached. Test F9 and EXIT without clearing site data.
 Update the import maps in index.html and pc/index.html when cached modules would break a changed interface.
 Open /tests/drives.html for pc/drives.js, cabinet.js, peripherals.js, pc.js, disk assets and pc/stick.com.
+It checks the System credits in pc/index.html and verifies that each notice loads separately from Import.
 It writes test copies to IndexedDB. Use a disposable origin.
 The fixture tests/media.zip contains an ISO, a DOS floppy and a ZIP with one START.BAT each.
 Run `node tests/disks.mjs` for scripts/disks and pc/drives.js. This uses temporary local libraries.
