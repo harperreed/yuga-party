@@ -143,6 +143,65 @@
 }
 #tapes { border: 1px solid currentColor; }
 #pc { width:100%; height:100%; border:0; }
+
+/* The jump key and the Guide share a single phosphor display. */
+#console-view[data-page=BRIDGE] { user-select:none; }
+#fleet :where(#jump,#improbability,.warp) svg { width:1em; fill:currentColor; stroke:none; }
+#fleet #jump {
+    display:flex; align-items:center; justify-content:center; gap:.24em; margin:.16em .2em .1em;
+    font-size:clamp(36px,6.6cqh,72px); background:var(--phosphor); color:var(--off);
+    text-shadow:none; box-shadow:0 4px var(--line);
+}
+#fleet #jump svg:first-child { transform:rotate(42deg); }
+#fleet #jump svg:last-child { width:.65em; margin-left:-.13em; }
+#fleet #jump:active { transform:translateY(3px); box-shadow:0 1px var(--line); }
+#improbability { justify-content:space-between; }
+#improbability .balance, .guide, .course, .upgrades, .price { display:flex; align-items:center; }
+#improbability .balance {
+    justify-content:center; font-size:clamp(48px,min(8cqw,15cqh),122px);
+    gap:.2em; margin-block:auto;
+}
+#fleet .balance svg { width:.72em; }
+.guide { justify-content:space-around; margin:0 .45em; }
+.souvenir { font-size:clamp(33px,min(5.2cqw,9cqh),84px); color:var(--tint); }
+.souvenir.unlocked { color:var(--phosphor); }
+.course { margin:.55em .65em; gap:.6em; }
+.distance { border:1px solid var(--line); padding:2px; flex:1; height:.78em; }
+.distance div { height:100%; background:repeating-linear-gradient(90deg,var(--phosphor) 0 8px,transparent 8px 10px); }
+.upgrades { padding:.45em; gap:.45em; }
+#fleet .upgrades button {
+    flex:1; grid-template-columns:auto auto; justify-content:center; column-gap:.28em;
+    min-height:3.3em; font-size:1.22em; border:2px solid var(--phosphor);
+    background:var(--phosphor); color:var(--off); text-shadow:none;
+}
+#fleet .upgrades button:disabled { color:var(--low); background:var(--off); border:1px solid var(--line); cursor:default; }
+#fleet .upgrades button:enabled:active { background:var(--low); }
+#fleet .upgrades button>svg { width:1.65em; grid-row:span 2; }
+.price { font-size:.9em; gap:.16em; }
+#fleet .price svg { width:.75em; }
+.warp {
+    position:absolute; display:flex; align-items:center; gap:.12em; pointer-events:none;
+    left:50%; top:50%; translate:-50% -50%; padding:.1em .24em;
+    background:var(--off); font-size:2em; animation:gain .7s ease-out both;
+}
+.warp.bonus { font-size:1.6em; flex-direction:column; white-space:nowrap; animation:improbable 1.05s ease-out both; }
+#fleet .warp.bonus { z-index:1; }
+#fleet .warp.bonus svg { width:3em; }
+@keyframes gain { from { transform:translateY(70%); } to { transform:translateY(-120%); opacity:0; } }
+@keyframes improbable { 0% { transform:scale(.3); } 28% { transform:scale(1.12); } 90% { opacity:1; } 100% { opacity:0; } }
+@media (prefers-reduced-motion: reduce) {
+    .warp, .warp.bonus { animation:none; }
+}
+@container (max-width:800px) {
+    #fleet [data-page=BRIDGE] .split { height:100%; grid-template-rows: minmax(245px,1.4fr) minmax(202px,1fr); }
+    #fleet [data-page=BRIDGE] .scope { min-height:5em; }
+    #fleet [data-page=BRIDGE] .strip { padding:.35em; }
+    #fleet #jump { font-size:clamp(36px,5.5cqh,52px); }
+    #improbability .balance { font-size:clamp(42px,7cqh,70px); }
+    .course { margin:.15em .55em; }
+    #fleet .upgrades button { min-height:2.6em; font-size:1.14em; }
+    .upgrades { padding:.3em; }
+}
 #station.devices { grid-template-rows: auto minmax(0,1fr) auto auto; }
 .devices #console-view { padding-top: .35em; }
 .flight-deck, .monitor { display: grid; grid-template-columns: 1.22fr 1fr; gap: .55em; height: 100%; }
@@ -204,4 +263,26 @@
     #masthead strong { font-size:1em; padding-inline:.12em; }
     #fleet #masthead button { padding-inline:.24em; min-height:40px; white-space:nowrap; }
     #fleet #masthead { gap:.2em; }
+}
+@container (max-width:800px) and (max-height:650px) {
+    #fleet:has([data-page=BRIDGE]) { padding-block:6px; }
+    #fleet:has([data-page=BRIDGE]) #programs { display:grid; margin:0; }
+    #fleet [data-page=BRIDGE] .split { grid-template-rows:minmax(188px,1fr) 148px; gap:4px; }
+    #fleet [data-page=BRIDGE] .scope { min-height:56px; }
+    #fleet [data-page=BRIDGE] .strip { padding:.25em; }
+    #fleet #improbability { display:grid; grid-template-columns:1fr 1.4fr; }
+    #improbability :is(h2,.course,.upgrades) { grid-column:1/-1; }
+    #improbability .balance { font-size:29px; }
+    #improbability .souvenir { font-size:min(8cqw,32px); }
+    #improbability .guide { margin:0 .15em; }
+    #improbability .upgrades { padding:.18em; }
+    #fleet .upgrades button { font-size:19px; min-height:45px; }
+    #fleet .warp.bonus { flex-direction:row; font-size:1.2em; }
+    #fleet .warp.bonus svg { width:2em; }
+}
+@container (max-width:800px) and (max-height:525px) {
+    #fleet:has([data-page=BRIDGE]) #programs button { min-height:31px; }
+    #fleet [data-page=BRIDGE] .split { grid-template-rows:minmax(167px,1fr) 148px; }
+    #fleet [data-page=BRIDGE] .split > article h2 { display:none; }
+    #fleet [data-page=BRIDGE] .strip { padding:.15em; }
 }

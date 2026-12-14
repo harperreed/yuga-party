@@ -9,6 +9,9 @@ Run the five browser checks against a dedicated local origin.
 The fleet test writes to the simulated disk on that origin.
 Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.
 Open /tests/fleet.html for fleet.js, terminal.js, scope.js, fleet.css and the desktop controls.
+This resets the test fleet and drive disks. Use a disposable origin.
+It checks drive.js for upgrades, idle earnings, milestone rewards and recovery.
+Tap the bridge ship for stars. Drag it to turn without jumping.
 That page also checks the meshes in rockets.js and the live viewer in projection.js and survey.js.
 It checks devices.js, the instrument editors, BASIC, the disk viewer and edits in another terminal.
 It runs cpu.wasm through machine.js and checks tapes.js, orbit.js and instruments.js.

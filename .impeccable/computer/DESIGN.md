@@ -108,6 +108,8 @@ Set the phosphor to green by default. Let the operator switch to amber.
 Keep the program keys and status line visible while the work area scrolls.
 Use two rows of four soft keys on phones. Hide the desktop clock on very narrow screens.
 Use the same shaded model on the bridge and in the inspection scope.
+Put the GO key beneath the hull. Use one star shape for rewards, the balance and prices.
+Light affordable upgrades in inverse video. Keep the controls in reach as scores grow.
 Light the hull with the active phosphor. Trace visible seams in wire mode.
 Keep the selected module bright and dim its neighbours. Zoom toward the selected part.
 When the operator requests reduced motion, stop idle rotation and show the separated parts immediately.

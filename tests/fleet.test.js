@@ -27,6 +27,8 @@ async function run() {
     };
     // Start the disposable test disk without any overdue flights from a prior run.
     localStorage.removeItem('vogon-fleet-v1');
+    const driveKey = 'vogon-drive-v1';
+    localStorage.removeItem(driveKey);
     click('#terminal');
     check(find('#boot').offsetHeight, 'Cold start');
     click('#skip');
@@ -35,6 +37,78 @@ async function run() {
     const shell = find('#shell');
     check(shell.innerText.trim()==='SHELL' && shell.title==='Shell (F9)' && find('#report').innerText.includes('F9 SHELL'),
         'Introduce only Shell and its shortcut on the bridge');
+    const go = find('#jump');
+    check(go?.offsetHeight >= 54 && doc.activeElement === go, 'Boot straight to a big jump key');
+    const stars = () => Number(find('#stars').textContent);
+    check(stars() === 0 && find('#boost').disabled && find('#auto').disabled, 'Start with one playable key');
+    for (const [w,h] of [[1280,900],[390,844],[375,667],[320,568]]) {
+        frame.width=w;
+        frame.height=h;
+        const view=find('#console-view');
+        check(find('#programs').scrollWidth===find('#programs').clientWidth,'Keep fleet keys in view at '+w);
+        check(find('#auto').getBoundingClientRect().bottom <= view.getBoundingClientRect().bottom + 1 &&
+            view.scrollWidth === view.clientWidth, 'Both upgrades fit at '+w);
+    }
+    frame.height=844;
+    frame.width=390;
+    const hull=find('#console-view canvas');
+    hull.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+    check(stars()===1 && find('.warp.gain'),'Activate the ship itself to jump');
+    for (let i=0;i<4;i++) go.click();
+    check(stars()===5 && !find('#boost').disabled && find('#auto').disabled, 'Five jumps light up Boost');
+    click('#boost');
+    check(stars()===0 && find('#boost').disabled,'Charge the listed price once');
+    for (let i=0;i<5;i++) go.click();
+    check(stars()===10 && !find('#auto').disabled, 'Boost doubles jump earnings');
+    click('#auto');
+    click('#home');
+    await new Promise(resolve=>setTimeout(resolve,1100));
+    click('#terminal');
+    click('#skip');
+    check(stars()>=1, 'The tea drive earns while the bridge sleeps');
+    click('[data-cmd="SHIPS"]');
+    click('[data-cmd="SHIP 2"]');
+    check(find('#jump') && find('#console-view').textContent.includes('CARBON COPY'), 'Fly another ship with the same drive');
+    for (let i=0;i<14;i++) find('#jump').click();
+    check(find('.souvenir.unlocked') && find('#jump').textContent.includes('+4'), '42 lifetime stars unlock the whale and double power');
+    check(parseFloat(doc.defaultView.getComputedStyle(find('.warp.bonus svg')).width) > 60,
+        'The unlocked picture pops out of the Guide');
+    click('[data-cmd="SHIPS"]');
+    click('[data-cmd="SHIP 1"]');
+    const {readDrive, earn, buy, power} = await import('../drive.js');
+    const drive=readDrive(null,0);
+    check(!buy(drive,'boost') && drive.stars===0,'Refuse unaffordable upgrades');
+    Object.assign(drive,{auto:1,at:1000});
+    earn(drive,2500);
+    earn(drive,2500);
+    earn(drive,3000);
+    earn(drive,500);
+    check(drive.stars===2 && drive.at===3000,'Keep fractional time and never replay a second');
+    earn(drive,86403000);
+    earn(drive,86403000);
+    check(drive.stars===2+8*3600 && drive.total===drive.stars,'Limit a long sleep to eight hours once');
+    check(power({...drive,total:41})===1 && power({...drive,total:42})===2, 'First jump bonus starts at exactly 42');
+    check(readDrive('{"boost":-1}',0).readOnly && !readDrive(JSON.stringify(drive),0).readOnly, 'Preserve broken saves and load valid ones');
+    localStorage.setItem(driveKey,JSON.stringify({stars:10,total:10,at:Date.now(),boost:0,auto:0}));
+    click('#jump');
+    check(stars()===11,'A jump reads stars earned in another window before saving');
+    localStorage.setItem(driveKey,JSON.stringify({stars:10,total:10,at:Date.now()-86400000,boost:0,auto:1}));
+    click('[data-cmd="BRIDGE"]');
+    check(find('.warp.bonus')?.textContent.includes('32') && find('#jump').textContent.includes('+32'),
+        'Show all five power doublings after a long sleep');
+    localStorage.setItem(driveKey,JSON.stringify({stars:10900,total:11000,at:Date.now(),boost:7,auto:0}));
+    click('[data-cmd="BRIDGE"]');
+    check(find('#boost').disabled && find('#boost .price span').textContent!==find('#stars').textContent,
+        'Keep 10900 stars distinct from a 10935 star price');
+    localStorage.setItem(driveKey,JSON.stringify({stars:123400000000,total:123400000000,at:Date.now(),boost:22,auto:23}));
+    click('#jump');
+    frame.width=320;
+    frame.height=568;
+    check(find('#console-view').scrollWidth===find('#console-view').clientWidth &&
+        find('#auto').getBoundingClientRect().bottom<=find('#console-view').getBoundingClientRect().bottom+1,
+        'Keep long scores and prices on the glass');
+    frame.width=390;
+    frame.height=844;
     click('[data-cmd="HELP"]');
     check(!/\bDOS(Box)?\b/i.test(find('#station').innerText),'Let players discover DOS after opening Shell');
     click('[data-cmd="DISK"]');
@@ -177,6 +251,13 @@ async function run() {
     click('#terminal');
     click('#skip');
     check(find('#fleet').dataset.color === 'amber', 'Disk restores settings');
+    click('#home');
+    localStorage.setItem(driveKey,'bad disk');
+    click('#terminal');
+    click('#skip');
+    click('#jump');
+    check(stars()===1 && localStorage.getItem(driveKey)==='bad disk' && find('#console-view').innerText.includes('RAM'),
+        'Keep playing without overwriting an unreadable drive');
     click('[data-cmd="EXIT"]');
     check(find('#desktop').offsetWidth, 'Exit returns to the toys');
 

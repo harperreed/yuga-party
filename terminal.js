@@ -4,6 +4,7 @@
 import { fleet, sectors, screens, readDisk, execute, advance, files } from './fleet.js';
 import { drawScope } from './scope.js';
 import { survey } from './survey.js';
+import { improbabilityDrive } from './drive.js';
 import { createDevices } from './devices.js';
 import { instruments, updateMonitor } from './instruments.js';
 import { orbitCamera } from './orbit.js';
@@ -62,7 +63,7 @@ function roster(s) {
     });
     return list;
 }
-function render(page, s, paper, devices, filename) {
+function render(page, s, paper, devices, filename, drive) {
     const ship = s.ships[s.active];
     const active = fleet[s.active];
     const site = sectors[ship.at];
@@ -96,10 +97,13 @@ function render(page, s, paper, devices, filename) {
             return screen;
         }
         case 'BRIDGE':
+            return pair(pane(active,operation ? status : site.name,scope('hull'),drive.jump,
+                strip(key('SCOPE','3D SCOPE'),key('SHIPS'),key('CHART','COURSE'))),drive.panel);
+        case 'SHIPS':
             return pair(
                 pane('HULL SURVEY', 'VCF-0' + (s.active+1), scope('hull'),
                     node('p',active + '  //  ' + status),
-                    strip(key('SCOPE','3D SCOPE','inverse'),key('CHART','COURSE'),key('WORKS','WORKS'))),
+                    strip(key('BRIDGE'),key('SCOPE','3D SCOPE'),key('WORKS'))),
                 roster(s),
                 pane('WATCH LOG', 'A:', node('p',s.log.slice(0,3).join('\n')),
                     strip(key('TELEX', unread + ' NEW TELEX'), key('HELP','MANUAL'))));
@@ -110,7 +114,7 @@ function render(page, s, paper, devices, filename) {
                 button.append(node('span', ship.at === i ? 'HERE' : 'GO >'));
                 list.append(button);
             });
-            list.append(strip(key('WORKS','LOCAL JOB'),key('BRIDGE','SHIPS')));
+            list.append(strip(key('WORKS','LOCAL JOB'),key('SHIPS')));
             return pair(pane('SECTOR PLOT','X-Y',scope('chart'),node('p',active + '\n' + status),meter),list);
         }
         case 'WORKS': {
@@ -155,7 +159,7 @@ function render(page, s, paper, devices, filename) {
         }
         case 'HELP':
             return pair(pane('FIELD MANUAL','1978',
-                node('p','BRIDGE   Pick a ship. Open 3D Scope to inspect it.\nCHART    Pick a destination to fly.\nWORKS    Stamp a permit and build.\nVERSE    Send poetry to the Council.'),
+                node('p','GO   Jump for stars. BOOST doubles each jump. AUTO brews stars every second.\nSHIPS   Pick a ship. Open 3D Scope to inspect it.\nCHART   Pick a destination to fly.\nWORKS   Stamp a permit and build.\nVERSE   Send poetry to the Council.'),
                 node('p','F6 DISK   Read files and edit BASIC. RAM files last until reload.\nF10 TAPES   Try TAPE 3 SCAN or SAVE TOUR.TAP. Open CPU for the monitor.'),
                 strip(key('TOWEL'),key('PANIC'))),
                 pane('SYSTEM','REV 4.2',
@@ -179,6 +183,7 @@ export function terminal(sound, exit) {
     };
     const nav = get('programs');
     const viewer = survey(sound);
+    const drive = improbabilityDrive(sound, () => viewer.control(state.active,'JUMP'));
     const devices = createDevices();
     const orbit = orbitCamera();
     const instrumentPages = ['TAPE','MON','PASS'];
@@ -246,11 +251,13 @@ export function terminal(sound, exit) {
         const focused = view.contains(document.activeElement) && document.activeElement;
         const scroll=instrument && view.dataset.page===page ? view.scrollTop : 0;
         view.dataset.page=page;
-        view.replaceChildren(render(page,state,paper,devices,filename));
-        viewer.attach(view.querySelector('[data-plot=hull]'),state,reduced,page==='SCOPE');
+        view.replaceChildren(render(page,state,paper,devices,filename,drive));
+        if (page==='BRIDGE') drive.open();
+        viewer.attach(view.querySelector('[data-plot=hull]'),state,reduced,page==='SCOPE',
+            page==='BRIDGE' ? () => drive.jump.click() : null);
         view.scrollTop = scroll;
         if (focused) {
-            const replacement = focused.matches('canvas') ? view.querySelector('canvas') :
+            const replacement = focused.isConnected ? focused : focused.matches('canvas') ? view.querySelector('canvas') :
                 [...view.querySelectorAll('button')].find(b =>
                     (focused.dataset.cmd && b.dataset.cmd === focused.dataset.cmd) ||
                     (focused.dataset.file && b.dataset.file === focused.dataset.file));
@@ -286,6 +293,7 @@ export function terminal(sound, exit) {
         get('vclock').textContent = new Date(now).toTimeString().slice(0,8);
         const display = view.querySelector('canvas');
         if (get('pc')) return;
+        if (page==='BRIDGE') drive.tick();
         if (page==='MON') updateMonitor(view,devices.cpu,state.color==='amber');
         if (page==='TAPE') orbit(display,state,devices.deck,now,!reduced.matches);
         if (display && ['chart','crane'].includes(display.dataset.plot)) drawScope(display,state,now,!reduced.matches);
@@ -427,7 +435,7 @@ export function terminal(sound, exit) {
         tick();
         sound('beep');
         timer = setInterval(()=>tick(true), 120);
-        get('shell').focus({preventScroll:true});
+        drive.jump.focus({preventScroll:true});
     }
     get('skip').onclick = start;
     function stop() {

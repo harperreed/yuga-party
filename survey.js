@@ -58,11 +58,12 @@ function initial() {
 }
 export function survey(sound) {
     const lens=projector();
-    let camera=initial(), id, display, frame, testUntil=0, apart=false;
+    let camera=initial(), id, display, frame, testUntil=0, jumpUntil=0, apart=false;
     function reset() {
         camera=initial();
         apart=false;
         testUntil=0;
+        jumpUntil=0;
     }
     function control(index, cmd) {
         if (id!==index || cmd==='FIT' || cmd==='GO' || cmd==='TEST') reset();
@@ -71,6 +72,7 @@ export function survey(sound) {
         if (cmd==='SPLIT') apart=!apart;
         if (cmd==='ZOOM') camera.zoom=camera.zoom===1?1.55:1;
         if (cmd==='TEST') testUntil=Date.now()+3000;
+        if (cmd==='JUMP') jumpUntil=Date.now()+560;
         if (cmd==='PART') {
             const parts=models[id].modules;
             camera.selected=camera.selected===parts.length-1?-1:camera.selected+1;
@@ -90,7 +92,7 @@ export function survey(sound) {
         stop();
         reset();
     }
-    function attach(canvas,state,motion,full) {
+    function attach(canvas,state,motion,full,jump) {
         stop();
         if (!canvas) {
             reset();
@@ -109,7 +111,8 @@ export function survey(sound) {
         info.className='instrument';
         holder.append(caption,info);
         canvas.tabIndex=0;
-        canvas.setAttribute('aria-label',model.name + '. Drag or use arrow keys to rotate. Tap a part or press Enter to inspect.');
+        const action = jump ? 'Tap or press Enter to jump.' : 'Tap a part or press Enter to inspect.';
+        canvas.setAttribute('aria-label',model.name + '. Drag or use arrow keys to rotate. '+action);
         const color=getComputedStyle(canvas).color;
         const keys=holder.closest('article');
         for (const [cmd,on] of [['SPLIT',apart],['WIRE',camera.wire],['ZOOM',camera.zoom>1]]) {
@@ -147,7 +150,8 @@ export function survey(sound) {
         };
         canvas.onpointerup=e=>{
             if (!e.isPrimary || !drag) return;
-            if (!drag.moved) {
+            if (!drag.moved && jump) jump();
+            else if (!drag.moved) {
                 const rect=canvas.getBoundingClientRect();
                 const hit=lens.pick(model,(e.clientX-rect.left)*canvas.width/rect.width,
                     (e.clientY-rect.top)*canvas.height/rect.height);
@@ -159,6 +163,7 @@ export function survey(sound) {
         canvas.onkeydown=e=>{
             const delta={ArrowRight:[.18,0],ArrowLeft:[-.18,0],ArrowUp:[0,-.14],ArrowDown:[0,.14]}[e.key];
             if (delta) turn(...delta);
+            else if (jump && (e.key==='Enter' || e.key===' ')) jump();
             else if (e.key==='Enter') {
                 control(id,'PART');
                 draw();
@@ -184,10 +189,11 @@ export function survey(sound) {
             const flight=ship.task?.kind==='GO';
             const trial=!ship.task && now<testUntil;
             const {power,progress,phase}=telemetry(ship.task,now);
-            const thrust=trial?Math.min(1,(testUntil-now)/540,(now-testUntil+3000)/425):power;
+            const pulse=animated && jump ? Math.max(0,(jumpUntil-now)/560) : 0;
+            const thrust=Math.max(pulse,trial?Math.min(1,(testUntil-now)/540,(now-testUntil+3000)/425):power);
             const yaw=camera.yaw+(animated && camera.auto ? .22*Math.sin(now/3300) : 0);
             lens.render(ctx,model,{...camera,yaw},state.color==='amber',thrust,time);
-            sky(ctx,w,h,color,time,flight?thrust:0,ship.at);
+            sky(ctx,w,h,color,time,flight?thrust:pulse,ship.at);
             const label=model.modules[camera.selected]?.label || model.name;
             if (caption.textContent!==label) caption.textContent=label;
             let readout='DRAG / TAP';
@@ -209,7 +215,7 @@ export function survey(sound) {
         function repaint(t) {
             if (display!==canvas) return;
             frame=requestAnimationFrame(repaint);
-            const moving=ship.task || testUntil || camera.split!==Number(apart);
+            const moving=ship.task || testUntil || Date.now()<jumpUntil || camera.split!==Number(apart);
             if (t-last<(moving ? 32 : 65)) return;
             if (testUntil && Date.now()>=testUntil) testUntil=0;
             const dt=Math.min(100,t-last);

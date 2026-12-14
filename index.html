@@ -9,13 +9,14 @@
     <title>Vogon Universe · yuga.party</title>
     <link rel="icon" href="star.svg">
     <link rel="stylesheet" href="computer.css">
-    <link rel="stylesheet" href="fleet.css?dos">
+    <link rel="stylesheet" href="fleet.css?drive">
     <!-- Load matching fleet modules even when the browser still has the transcript UI cached. -->
     <script type="importmap">
         {
             "imports": {
-                "./terminal.js": "./terminal.js?launch",
-                "./fleet.js": "./fleet.js?shell",
+                "./terminal.js": "./terminal.js?drive",
+                "./fleet.js": "./fleet.js?drive",
+                "./survey.js": "./survey.js?drive",
                 "./devices.js": "./devices.js?shell",
                 "./machine.js": "./machine.js?dos",
                 "./tapes.js": "./tapes.js?dos"

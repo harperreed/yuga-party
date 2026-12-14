@@ -150,6 +150,7 @@ export function execute(s, input, now, pilot=s.active) {
     const busy = s.ships.some(other => other.task?.kind === 'BUILD' && other.at === ship.at);
     if (screens.includes(op)) return view(op);
     switch (op) {
+        case 'SHIPS': return view(op);
         case 'SCAN': {
             if (ship.task) return fail('SCAN REQUIRES DOCK');
             const bit = 1 << ship.at;

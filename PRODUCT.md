@@ -19,6 +19,12 @@ Tap Fleet OS or the Vogon 42 badge to boot the 1978 terminal. The backtick key w
 Home and EXIT return to the toys. Escape does the same outside DOS.
 The computer's sound controls work throughout.
 
+Tap GO or the ship on the bridge to fire the improbability drive. Drag the ship to turn it.
+Boost doubles the stars per jump. Auto brews stars each second, including up to eight hours away.
+Lifetime stars unlock six pictures twice. Each stop doubles jump power. The first whale arrives at 42.
+Save stars and upgrades under `vogon-drive-v1`. Use RAM if the drive cannot read or save.
+Open Ships for the register and watch log. Pick a ship to return to the bridge.
+
 Use the soft keys to pilot ships, approve projects, read mail, file poetry and move cargo.
 Open Disk with F6 to edit numbered BASIC statements. Never run them as host code.
 Keep the simulated disk in local storage under `vogon-fleet-v1`. Leave unreadable disks intact and run in memory.
