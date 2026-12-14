@@ -99,7 +99,10 @@ BIOS Stick maps the mouse or pad onto one emulated joystick. Use it for 320 × 2
 Set the Pages build command to `node scripts/disks build-pages`. Set the output directory to `dist`.
 Run the same command from the repository root in a fresh checkout to test it locally.
 The build copies tracked site files and generates the entire public cabinet from `scripts/archive.json`.
-It ignores local disks and any previous cabinet. A failed download or validation stops the build.
+It ignores local disks and any previous cabinet. An HTTP error, network failure or timeout skips that disk for this deployment.
+Check the build log for skipped titles. Each build tries every listed disk again.
+If all downloads fail, the six built-in disks still work.
+Invalid metadata, unexpected redirects, size or checksum mismatches and invalid DOS programs stop the build.
 
 Before adding a disk, check its distribution terms and inspect every file for personal data.
 Use the Internet Archive item identifier and the exact ZIP filename. Record the original size in bytes and SHA-256 digest.
