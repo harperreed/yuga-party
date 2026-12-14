@@ -84,7 +84,7 @@ nav button { min-width:44px; }
 nav [aria-pressed=true],#start,#save { color:var(--glass); background:var(--ink); }
 #hint { border-top:1px solid; padding:.35em 0; overflow-wrap:anywhere; }
 #shelf { overflow-y:auto; overflow-wrap:anywhere; scrollbar-color:var(--ink) var(--glass); }
-#shelf.games { display:grid; grid-template-columns:repeat(3,1fr); align-items:stretch; gap:.36em; }
+#shelf.games { display:grid; grid-template-columns:repeat(3,1fr); grid-auto-rows:minmax(max-content,auto); gap:.36em; }
 .games button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4em;
     border-color:transparent; min-width:0; text-transform:uppercase; }
 .games button:hover,.games button:focus-visible { background:#fff1; color:var(--ink); border-color:currentColor; }
@@ -100,6 +100,8 @@ nav [aria-pressed=true],#start,#save { color:var(--glass); background:var(--ink)
 .floppy em { position:absolute; bottom:5%; left:13%; width:74%; height:54%; background:#fff8df;
     box-shadow:inset 0 -5px #413b4c,inset 0 5px #413b4c; display:grid; place-items:center; }
 .floppy svg { width:86%; height:80%; }
+[data-sha256] .floppy { --plastic:#ffd25a; }
+[data-sha256] em { color:#141526; font:inherit; font-size:1.6em; }
 [data-disk=snake] .floppy { --plastic:#92d26d; }
 [data-disk=defender] .floppy { --plastic:#f4ab62; }
 [data-disk=basic] .floppy { --plastic:#c69bea; }

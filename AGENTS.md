@@ -19,6 +19,10 @@ Update the import maps in index.html and pc/index.html when cached modules would
 Open /tests/drives.html for pc/drives.js, cabinet.js, peripherals.js, pc.js, disk assets and pc/stick.com.
 It writes test copies to IndexedDB. Use a disposable origin.
 The fixture tests/media.zip contains an ISO, a DOS floppy and a ZIP with one START.BAT each.
+Run `node tests/disks.mjs` for scripts/disks and pc/drives.js. This uses temporary local libraries.
+Test the published cabinet on a local copy with a staged sample in pc/library/. Launch START.BAT and send POST.TXT.
+Check that Disk shows TRANSFER. Check the long floppy label at both widths.
+Preserve the target's pc/library/ on later site deployments. Keep public and private libraries separate.
 Open /tests/party.html for story.html, book.css, book.js and music.js.
 The audio tests render music.js into real samples.
 Check the art, navigation and sound controls at 1280 and 390 pixels.

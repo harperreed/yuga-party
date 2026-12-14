@@ -68,6 +68,15 @@ async function run() {
     await checkSound(host('pc'));
     click('#disks');
     check(pc('#cabinet').open && pc('#cabinet').scrollWidth<=pc('#cabinet').clientWidth,'Fit the cabinet on a phone');
+    await until(()=>pc('#shelf').getAttribute('aria-busy')==='false','Read the published library');
+    check(pc('[data-disk="fleet"]') && pc('[data-disk="snake"]'),'Offer built-in games with an empty library');
+    for (const label of pc('#shelf').querySelectorAll('button')) {
+        label.scrollIntoView({block:'center'});
+        const rect=label.getBoundingClientRect();
+        const icon=label.querySelector('.floppy').getBoundingClientRect();
+        check(icon.top>=rect.top && label.scrollHeight<=label.clientHeight+1,'Fit the entire floppy and title for '+label.textContent);
+    }
+    pc('#shelf').scrollTop=0;
     const drop=new DataTransfer();
     drop.items.add(new File(['@echo HELLO'],'PLAY.BAT'));
     const event=new DragEvent('drop',{dataTransfer:drop,bubbles:true,cancelable:true});

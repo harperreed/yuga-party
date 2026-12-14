@@ -119,7 +119,8 @@ Keep the machine monitor legible with the clock stopped. Show registers, instruc
 Keep the fleet controls in phosphor around the DOS guest's color VGA display.
 Use 40 columns for the prompt. Move the keypad below the display on phones.
 Use a separate Exit DOS key. Leave Escape to the guest, even after a tap on Mute.
-Open Disks over the paused guest. Use six colored floppies with distinct pixel drawings.
+Open Disks over the paused guest. Use six built-in floppies with distinct pixel drawings.
+Give published games yellow floppies with short initials. Let rows grow for long labels and scroll the shelf.
 Keep the selected tab in inverse video. Put Import and Saves beside Games.
 Show the selected program, speed and input before restarting the PC.
 In games, keep the directional pad separate from the on-screen keyboard.

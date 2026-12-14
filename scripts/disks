@@ -1,0 +1,168 @@
+#!/usr/bin/env node
+// ABOUTME: Check local DOS archives and prepare explicitly selected disks for the cabinet.
+// ABOUTME: Match the browser's import rules and never edit a source ZIP.
+import {execFileSync} from 'node:child_process';
+import {createHash,randomUUID} from 'node:crypto';
+import {lstatSync,mkdirSync,mkdtempDisposableSync,mkdtempSync,readFileSync,readdirSync,utimesSync,writeFileSync} from 'node:fs';
+import {homedir,tmpdir} from 'node:os';
+import {basename,dirname,join,resolve} from 'node:path';
+import {readMedia,configuration,programs} from '../pc/drives.js';
+
+const help = `Run from the yuga-party checkout with Node 24.4+, Info-ZIP, curl and rsync.
+  scripts/disks check [FILE.zip ...]    Inspect files or the main checkout's disks/ folder
+  scripts/disks stage NEW_DIR FILE.zip ...    Prepare a fresh library for testing
+  scripts/disks publish-private FILE.zip ...    Add to the private Tailscale site
+  scripts/disks publish-public DEST FILE.zip ...    Add publicly downloadable games to yuga.party
+DEST must be a mounted directory or SSH rsync path ending in /pc/library.
+Use explicit ZIP paths for every write. Check never publishes anything.`;
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const preferred = ['BMENACE1.EXE','KEEN4E.EXE','LEMMINGS.BAT','SPACESIM/SPACESIM.EXE','SC2000.EXE'];
+
+function sources() {
+    const git = execFileSync('git',['rev-parse','--path-format=absolute','--git-common-dir'],{encoding:'utf8'}).trim();
+    const dir = join(dirname(git),'disks');
+    return readdirSync(dir).filter(name=>/\.zip$/i.test(name)).sort().map(name=>join(dir,name));
+}
+
+// Keep only validated DOS files. Strip the source ZIP's comments, extra fields and host timestamps.
+function repack(files) {
+    using temp = mkdtempDisposableSync(join(tmpdir(),'yuga-repack-'));
+    const cwd = join(temp.path,'files');
+    const archive = join(temp.path,'disk.zip');
+    for (const {path,contents} of files) {
+        const file = join(cwd,path);
+        mkdirSync(dirname(file),{recursive:true});
+        writeFileSync(file,contents,{flag:'wx',mode:0o644});
+        utimesSync(file,315532800,315532800);
+    }
+    const input = files.map(f=>f.path).sort().join('\n')+'\n';
+    execFileSync('zip',['-qX',archive,'-@'],{cwd,input,env:{PATH:process.env.PATH,TZ:'UTC'}});
+    return readFileSync(archive);
+}
+
+async function prepare(path) {
+    const info = lstatSync(path);
+    if (!info.isFile() || !/\.zip$/i.test(path)) throw Error('Choose a regular ZIP file');
+    if (info.size>128*1024*1024) throw Error('Exceeds 128 MiB');
+    let bytes = readFileSync(path);
+    const load = () => readMedia([new File([bytes],basename(path))]);
+    let disk, filtered = false;
+    try {
+        disk = await load();
+    } catch (error) {
+        // Some packages include host launcher settings that cannot be DOS filenames.
+        if (!/^USE DOS 8\.3 NAMES .*\.(ba1|conf|conf\.bak)$/i.test(error.message)) throw error;
+        using temp = mkdtempDisposableSync(join(tmpdir(),'yuga-zip-'));
+        const copy = join(temp.path,'game.zip');
+        execFileSync('zip',['-q',resolve(path),'--copy','*','--out',copy,'-x','*.ba1','*.conf','*.conf.bak']);
+        bytes = readFileSync(copy);
+        disk = await load();
+        filtered = true;
+    }
+    const choices = programs(disk.files);
+    if (choices.includes('FULLTILT.EXE')) throw Error('Full Tilt requires Windows');
+    if (!choices.length) throw Error('No DOS startup program');
+    disk.program = preferred.find(path=>choices.includes(path)) || choices[0];
+    bytes = repack(disk.files);
+    configuration({...await load(),program:disk.program});
+    const title = basename(path).replace(/\.zip$/i,'').replaceAll('_',' ').trim().slice(0,80);
+    if (!title || /[\x00-\x1f]/.test(title)) throw Error('Use a readable ZIP name');
+    return {item:{title,program:disk.program,sha256:hash(bytes)},bytes,filtered};
+}
+
+function stage(dir,disks) {
+    mkdirSync(dir);
+    for (const {item,bytes} of disks) {
+        const file = join(dir,item.sha256+'.zip');
+        writeFileSync(file,bytes,{flag:'wx'});
+        if (hash(readFileSync(file))!==item.sha256) throw Error('Copy failed for '+item.title);
+    }
+    writeFileSync(join(dir,'index.json'),JSON.stringify(disks.map(d=>d.item),null,2)+'\n',{flag:'wx'});
+}
+
+// Send immutable files first. Re-read the live catalog before replacing it.
+export function publish(dir,target,url) {
+    const prior = mkdtempSync(join(tmpdir(),'yuga-catalog-'));
+    const backup = join(prior,'before.json');
+    const destination = target.replace(/\/$/,'')+'/';
+    const live = name => {
+        const path = new URL(name,url);
+        path.searchParams.set('verify',Date.now());
+        return execFileSync('curl',['-fsS','--max-time','90',path.href],{stdio:'pipe',maxBuffer:129*1024*1024});
+    };
+    const previous = live('index.json');
+    let items;
+    try { items=JSON.parse(previous); } catch { throw Error('Deploy the cabinet first. Missing live JSON catalog.'); }
+    if (!Array.isArray(items)) throw Error('Invalid catalog');
+    execFileSync('rsync',[destination+'index.json',backup]);
+    if (!previous.equals(readFileSync(backup))) throw Error('Live catalog and upload destination do not match');
+    console.log('Catalog backup',backup);
+    const incoming = JSON.parse(readFileSync(join(dir,'index.json')));
+    for (const item of incoming) {
+        const same = items.find(d=>d.title===item.title);
+        if (same && same.sha256!==item.sha256) throw Error('Title already exists. Choose another name for '+item.title);
+    }
+    const probe = randomUUID();
+    writeFileSync(join(prior,'probe.txt'),probe);
+    execFileSync('rsync',['-I',join(prior,'probe.txt'),destination]);
+    let observed;
+    try { observed=live('probe.txt').toString(); } catch { throw Error('Cannot read the upload probe at '+url.href); }
+    if (observed!==probe) throw Error('Wrong destination for upload probe');
+    for (const item of incoming) {
+        const name = item.sha256+'.zip';
+        execFileSync('rsync',['--ignore-existing',join(dir,name),destination]);
+        if (!items.some(d=>d.sha256===item.sha256)) items.push(item);
+        if (hash(live(name))!==item.sha256) throw Error('Live verification failed for '+item.title);
+        console.log('VERIFIED',name);
+    }
+    const next = Buffer.from(JSON.stringify(items,null,2)+'\n');
+    if (!previous.equals(next)) {
+        writeFileSync(join(prior,'index.json'),next);
+        if (!previous.equals(live('index.json'))) throw Error('Catalog changed during upload. Check before retrying.');
+        execFileSync('rsync',['-I',join(prior,'index.json'),destination]);
+    }
+    if (!next.equals(live('index.json'))) throw Error('Catalog update unverified. Check before retrying.');
+    console.log('VERIFIED',url.href,items.length,'disks');
+}
+
+async function main([command,...args]) {
+    if (!command || command==='--help') return console.log(help);
+    if (!['check','stage','publish-private','publish-public'].includes(command)) throw Error(help);
+    const target = ['stage','publish-public'].includes(command) ? args.shift() : null;
+    if (command==='publish-public' && !/^(?:[\w][\w.-]*@?[\w.-]*:)?\/(?:[\w.-]+\/)*pc\/library\/?$/.test(target || '')) {
+        throw Error('Expected a public rsync destination ending in /pc/library.\n'+help);
+    }
+    if (command==='check' && !args.length) args = sources();
+    if (!args.length) throw Error('No ZIPs selected.\n'+help);
+    const disks = [];
+    for (const path of args) {
+        try {
+            const disk = await prepare(path);
+            const {item,filtered} = disk;
+            if (disks.some(d=>d.item.sha256===item.sha256 || d.item.title===item.title)) throw Error('Duplicate disk');
+            console.log('READY',item.title,item.program,filtered?'(omitted launcher settings)':'');
+            disks.push(disk);
+        } catch (e) {
+            console.error('SKIP',basename(path),e.message);
+        }
+    }
+    console.log(JSON.stringify({selected:args.length,ready:disks.length,skipped:args.length-disks.length}));
+    if (args.length!==disks.length) throw Error('Select only ready disks before publishing.');
+    if (command==='stage') return stage(target,disks);
+    if (command==='check') return;
+    using temp = mkdtempDisposableSync(join(tmpdir(),'yuga-stage-'));
+    const dir = join(temp.path,'library');
+    stage(dir,disks);
+    if (command==='publish-private') {
+        const settings = join(homedir(),'.config/yuga-party/private.json');
+        const {path,origin} = JSON.parse(readFileSync(settings));
+        const url = new URL('/pc/library/',origin);
+        if (!path.startsWith('/') || !path.endsWith('/pc/library') || url.protocol!=='https:' || !url.hostname.endsWith('.ts.net')) {
+            throw Error('Expected a local library path and Tailscale HTTPS origin in '+settings);
+        }
+        publish(dir,path,url);
+    } else {
+        publish(dir,target,new URL('https://yuga.party/pc/library/'));
+    }
+}
+if (import.meta.main) main(process.argv.slice(2)).catch(e=>{console.error(e.message); process.exitCode=1;});

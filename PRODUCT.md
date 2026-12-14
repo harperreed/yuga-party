@@ -93,6 +93,31 @@ BIOS Stick maps the mouse or pad onto one emulated joystick. Use it for 320 × 2
 * [ELIZA](pc/disks/ELIZA/SOURCE.TXT) is a text conversation from 1988.
 * [Bywater BASIC](pc/basic/README.md) includes Yuga Orbital Disco. Type `LOAD "YUGA.BAS"`, then `RUN`. Use `SYSTEM` to quit.
 
+### Publishing extra disks
+
+Use Node 24.4 or later, Info-ZIP, curl and rsync. Run the commands from the task checkout.
+Keep source archives in the main checkout’s ignored `disks/` folder.
+Only publish disks you can share with everyone who can access that site. Check the game files for personal saves first.
+
+* `scripts/disks check` inspects the folder without publishing. Any skipped disk causes a nonzero exit.
+* `scripts/disks stage NEW_DIR FILE.zip ...` prepares a fresh library for a local test.
+* `scripts/disks publish-private FILE.zip ...` publishes to the configured Tailscale site.
+* `scripts/disks publish-public DEST FILE.zip ...` publishes to yuga.party. Anyone can download these disks.
+
+Pass explicit paths to each selected ZIP. Check the suggested programs before publishing.
+The script rebuilds archives from validated DOS files. It can omit incompatible launcher settings with .ba1, .conf and .conf.bak extensions.
+The cabinet shows published games as yellow floppies. It downloads a game when selected and verifies its SHA-256 digest before boot.
+
+For private publishing, set `path` and `origin` in `~/.config/yuga-party/private.json`.
+Use the local absolute path ending in `/pc/library` and the Tailscale HTTPS origin.
+For public publishing, supply a mounted directory or SSH rsync destination ending in `/pc/library`.
+The destination must serve the live `https://yuga.party/pc/library/` path and accept writes. A Git checkout alone does not suffice.
+
+Deploy the cabinet with an empty `pc/library/index.json` array once. Preserve that directory when updating the site.
+Run one publisher at a time. Each run backs up the catalog and checks the destination with a random probe.
+The script adds selected disks, verifies each download, then updates the catalog. Existing titles cannot change contents.
+If verification fails, compare the live catalog with the printed backup before retrying.
+
 ### Local copies
 
 Drop a ZIP of installed DOS files on the PC or choose the files together. Keep subfolders in the ZIP.

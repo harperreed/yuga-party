@@ -48,6 +48,33 @@ function button(text,action) {
     return b;
 }
 
+function floppy(title,action,id) {
+    const b=button(title,action);
+    const icon=document.createElement('span');
+    icon.className='floppy';
+    icon.ariaHidden='true';
+    icon.innerHTML='<i></i><em></em>';
+    if (id) {
+        b.dataset.disk=id;
+        icon.lastChild.innerHTML='<svg viewBox="0 0 32 26" fill="#202033" shape-rendering="crispEdges">'+labels[id]+'</svg>';
+    } else {
+        icon.lastChild.textContent=title.split(/\s+/).map(word=>word[0]).join('').slice(0,3);
+    }
+    b.prepend(icon);
+    return b;
+}
+
+async function published({title,sha256,program}) {
+    const response=await fetch(new URL('library/'+sha256+'.zip',import.meta.url));
+    if (!response.ok) throw Error('DISK UNAVAILABLE / TRY AGAIN');
+    const bytes=await response.arrayBuffer();
+    const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+    if (Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')!==sha256) throw Error('DISK CHECKSUM ERROR');
+    const disk=await readMedia([new File([bytes],'disk.zip')]);
+    if (!programs(disk.files).includes(program)) throw Error('PROGRAM NOT FOUND');
+    return {...disk,title,program};
+}
+
 export function connectCabinet(current,restart) {
     let version=0;
     function lockSave(locked) {
@@ -58,6 +85,7 @@ export function connectCabinet(current,restart) {
         version++;
         for (const b of cabinet.querySelectorAll('[data-tab]')) b.ariaPressed=String(b.dataset.tab===tab);
         shelf.className=tab;
+        shelf.setAttribute('aria-busy','false');
         shelf.replaceChildren();
         shelf.scrollTop=0;
         hint.textContent=message;
@@ -103,17 +131,29 @@ export function connectCabinet(current,restart) {
             };
         } catch(e) { if (version===request) error(e); }
     }
-    function games() {
+    async function games() {
         page('games','CHOOSE A DISK · IMPORT YOUR OWN DOS GAMES');
+        const request=version;
+        shelf.setAttribute('aria-busy','true');
         for (const [id,[title]] of Object.entries(disks)) {
-            const b=button(title,()=>choose(supplied(id)));
-            b.dataset.disk=id;
-            const icon=document.createElement('span');
-            icon.className='floppy';
-            icon.ariaHidden='true';
-            icon.innerHTML='<i></i><em><svg viewBox="0 0 32 26" fill="#202033" shape-rendering="crispEdges">'+labels[id]+'</svg></em>';
-            b.prepend(icon);
-            shelf.append(b);
+            shelf.append(floppy(title,()=>choose(supplied(id)),id));
+        }
+        try {
+            const response=await fetch(new URL('library/index.json',import.meta.url),{cache:'no-store'});
+            if (!response.ok) throw Error();
+            const items=await response.json();
+            if (request!==version) return;
+            for (const item of items) {
+                if (!/^[0-9a-f]{64}$/.test(item.sha256) || typeof item.title!=='string') throw Error();
+                const b=floppy(item.title,()=>choose(published(item)));
+                b.dataset.sha256=item.sha256;
+                shelf.append(b);
+            }
+            if (items.length) hint.textContent=shelf.childElementCount+' DISKS · CHOOSE A DISK';
+        } catch {
+            if (request===version) hint.textContent='LIBRARY UNAVAILABLE / TAP GAMES TO RETRY';
+        } finally {
+            if (request===version) shelf.setAttribute('aria-busy','false');
         }
     }
     function imports() {
