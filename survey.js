@@ -1,7 +1,7 @@
 // ABOUTME: Operate a rotatable ship survey, its instruments and its test stand.
 // ABOUTME: Only the flight clock belongs on disk. The camera stays in the terminal.
 
-import { models, telemetry } from './rockets.js';
+import { heart, telemetry } from './rockets.js';
 import { projector } from './projection.js';
 import { sectors } from './fleet.js';
 
@@ -56,7 +56,7 @@ function sky(ctx,w,h,color,now,power,sector) {
 function initial() {
     return {yaw:.6, pitch:.48, split:0, zoom:1, wire:false, selected:-1, auto:true};
 }
-export function survey(sound) {
+export function survey(sound,modelFor) {
     const lens=projector();
     let camera=initial(), id, display, frame, testUntil=0, jumpUntil=0, apart=false;
     function reset() {
@@ -74,7 +74,7 @@ export function survey(sound) {
         if (cmd==='TEST') testUntil=Date.now()+3000;
         if (cmd==='JUMP') jumpUntil=Date.now()+560;
         if (cmd==='PART') {
-            const parts=models[id].modules;
+            const parts=modelFor(id).modules;
             camera.selected=camera.selected===parts.length-1?-1:camera.selected+1;
             const offset=parts[camera.selected]?.offset;
             if (offset) {
@@ -100,7 +100,7 @@ export function survey(sound) {
         }
         display=canvas;
         control(state.active);
-        const model=models[id];
+        const model=modelFor(id);
         const ship=state.ships[id];
         const holder=canvas.parentElement;
         const ctx=canvas.getContext('2d');
@@ -192,7 +192,7 @@ export function survey(sound) {
             const pulse=animated && jump ? Math.max(0,(jumpUntil-now)/560) : 0;
             const thrust=Math.max(pulse,trial?Math.min(1,(testUntil-now)/540,(now-testUntil+3000)/425):power);
             const yaw=camera.yaw+(animated && camera.auto ? .22*Math.sin(now/3300) : 0);
-            lens.render(ctx,model,{...camera,yaw},state.color==='amber',thrust,time);
+            lens.render(ctx,model,{...camera,yaw},model===heart || state.color==='amber',thrust,time);
             sky(ctx,w,h,color,time,flight?thrust:pulse,ship.at);
             const label=model.modules[camera.selected]?.label || model.name;
             if (caption.textContent!==label) caption.textContent=label;

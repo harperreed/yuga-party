@@ -1,11 +1,11 @@
 // ABOUTME: Present the flight deck, customs stamps and the live machine monitor.
 // ABOUTME: The keyboard and touch panel send operations to the same devices.
 
-import { sectors, fleet } from './fleet.js';
+import { sectors } from './fleet.js';
 import { cards,limit } from './tapes.js';
 import { planetIcon } from './orbit.js';
 
-export function instruments(page,state,{cpu,deck},{node,key,strip,pane}) {
+export function instruments(page,state,{cpu,deck},{node,key,strip,pane,shipName}) {
     const amber=state.color==='amber';
     if (page==='MON') {
         const screen=node('canvas');
@@ -44,7 +44,7 @@ export function instruments(page,state,{cpu,deck},{node,key,strip,pane}) {
     const window=node('div','','orbit');
     const display=node('canvas');
     display.dataset.plot='orbit';
-    display.setAttribute('aria-label',fleet[pilot]+' orbiting '+sectors[ship.at].name);
+    display.setAttribute('aria-label',shipName(pilot)+' orbiting '+sectors[ship.at].name);
     window.append(display,node('span',ship.task?ship.task.kind+' / '+sectors[ship.task.to].name:'ORBIT / '+sectors[ship.at].name,'instrument'));
     const planets=node('div','','destinations');
     for(const [i,site] of sectors.entries()) {
@@ -54,7 +54,7 @@ export function instruments(page,state,{cpu,deck},{node,key,strip,pane}) {
         button.append(planetIcon(i,amber),node('span',String(i+1)));
         planets.append(button);
     }
-    const left=pane(fleet[pilot],'ORBIT CAM',window,planets,strip(...cards.slice(6).map(c=>key('PUNCH '+c,c))));
+    const left=pane(shipName(pilot),'ORBIT CAM',window,planets,strip(...cards.slice(6).map(c=>key('PUNCH '+c,c))));
     const track=node('div','','track');
     for(let i=0;i<limit;i++) {
         const token=deck.code[i];

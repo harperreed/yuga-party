@@ -1,4 +1,4 @@
-// ABOUTME: Build four original constructor rockets from rings, panels and swept fins.
+// ABOUTME: Build the fleet and the hitchhiker's ship from rings, panels and swept fins.
 // ABOUTME: Each vertex belongs to a service module with its own separation vector.
 
 const tau = Math.PI * 2;
@@ -186,6 +186,29 @@ export const models = [
         }
     })
 ];
+
+export const heart = ship('Heart of Gold', ({module,box,panel,lathe,motor}) => {
+    module('Probability keel',0,0,0);
+    lathe(0,0,[[-3.6,.43,steel,.82],[-2.9,.64,paint,1.1],[-1,.88,paint,1.5],
+        [1.8,.76,paint,1.12],[3.7,.44,paint,.66],[4.8,.09,lamp,.12]],32);
+    module('Sky lounge',.82,1.3,0);
+    lathe(.62,0,[[-1,.18,steel,.46],[.1,.56,glass,.87],[.32,.58,steel,.88],
+        [.36,.59,lamp,.88],[.4,.58,steel,.88],[1.4,.5,glass,.7],[2.95,.01,glass]],24);
+    for (const side of sides) {
+        module(side>0?'Sun sail':'Moon sail',0,.4,side*2);
+        panel([[3,0,side*.42],[-3.9,.48,side*4.3],[-2.55,0,side*.6]],1,.19,paint);
+        panel([[1.5,.13,side*1.1],[-3.65,.62,side*4.12],[-1.7,.14,side*1.5]],1,.06,carbon);
+        panel([[.85,.19,side*1.65],[-3.8,.69,side*4.24],[-1.7,.22,side*2.4]],1,.04,lamp);
+        lathe(.46,side*4.08,[[-4.17,.14,lamp],[-3.66,.22,steel],[-2.1,.02,paint]],12);
+        module('Starlight gallery',.2,-.72,side*1.1);
+        for(let i=0;i<10;i++) box(-1.6+i*.34,.32,side*(1.36-i*.035),.17,.14,.16,lamp);
+        module('Aurora ring',-.7,0,side*1.3);
+        lathe(0,side*1.7,[[-2.48,.74,carbon],[-2.48,.94,paint],[-2.2,1,lamp],
+            [-2,1,paint],[-1.8,.9,steel],[-1.8,.74,paint],[-2.48,.74,glass]],32);
+        motor(-3.07,0,side*1.7,.51);
+    }
+    motor(-4.48,0,0,.75);
+});
 
 export function telemetry(task, now) {
     if (!task) return {progress:1,power:0,phase:'DOCKED'};

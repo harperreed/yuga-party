@@ -31,6 +31,7 @@ async function run() {
     localStorage.removeItem(driveKey);
     click('#terminal');
     check(find('#boot').offsetHeight, 'Cold start');
+    check(find('#boot').innerText.includes('HITCHHIKER'),'Boot tells the pilot who stole the tug');
     click('#skip');
     check(find('#console-view canvas')?.offsetWidth, 'Bridge shows a hull scan');
     check(!find('#station input')?.offsetWidth && !find('#dos'), 'The bridge has one DOS shell and no simulated prompt');
@@ -40,6 +41,11 @@ async function run() {
     const go = find('#jump');
     check(go?.offsetHeight >= 54 && doc.activeElement === go, 'Boot straight to a big jump key');
     const stars = () => Number(find('#stars').textContent);
+    const gold = () => find('#computer').classList.contains('gold');
+    check(!gold() && find('#pass')?.dataset.mode==='cover','The stolen ship starts undercover');
+    click('#pass');
+    check(!gold() && stars()===0 && find('.warp.bulletin'),'A locked ID points to the next stamp for free');
+    check(find('#report').textContent.includes('TAP GO'),'Crew ID points to a playable key');
     check(stars() === 0 && find('#boost').disabled && find('#auto').disabled, 'Start with one playable key');
     const radio=find('#antenna');
     check(radio?.ariaLabel==='Next radio station','Bridge offers a radio button');
@@ -55,6 +61,8 @@ async function run() {
         frame.width=w;
         frame.height=h;
         const view=find('#console-view');
+        check(find('#pass').offsetHeight>=44 && find('#pass').scrollWidth<=find('#pass').clientWidth,
+            'A big picture key at '+w);
         check(radio.offsetWidth>=44 && radio.getBoundingClientRect().right<=view.getBoundingClientRect().right &&
             radio.offsetTop===find('[data-cmd="SCOPE"]').offsetTop, 'Keep the antenna on the bridge key row at '+w);
         check(find('#programs').scrollWidth===find('#programs').clientWidth,'Keep fleet keys in view at '+w);
@@ -70,11 +78,14 @@ async function run() {
         'The first jump tunes in and clears the previous picture');
     for (let i=0;i<4;i++) go.click();
     check(stars()===5 && !find('#boost').disabled && find('#auto').disabled, 'Five jumps light up Boost');
+    click('#pass');
+    check(find('#report').textContent.includes('TAP BOOST'),'Crew ID points to the affordable upgrade');
     click('#boost');
     check(stars()===0 && find('#boost').disabled,'Charge the listed price once');
     for (let i=0;i<5;i++) go.click();
     check(stars()===10 && !find('#auto').disabled, 'Boost doubles jump earnings');
     click('#auto');
+    check(find('#pass').dataset.mode==='cover','Two upgrades still need the 42-star stamp');
     click('#home');
     await new Promise(resolve=>setTimeout(resolve,1100));
     click('#terminal');
@@ -87,9 +98,49 @@ async function run() {
     check(find('.souvenir.unlocked') && find('#jump').textContent.includes('+4'), '42 lifetime stars unlock the whale and double power');
     check(parseFloat(doc.defaultView.getComputedStyle(find('.warp.bonus svg')).width) > 60,
         'The unlocked picture pops out of the Guide');
+    check(find('#pass').dataset.mode==='board' && find('#report').textContent.includes('ZAPHOD'),
+        'A complete ID receives the gold boarding key');
+    const fleetDisk = localStorage.getItem('vogon-fleet-v1');
+    const score = () => JSON.parse(localStorage.getItem(driveKey));
+    const balance = score().stars;
+    click('#pass');
+    check(gold() && find('.caption').textContent==='Heart of Gold' && find('#pass').dataset.mode==='drink',
+        'Board the gold ship with a drink key');
+    check(find('#masthead').textContent.includes('HEART OF GOLD') && find('#badge').textContent.includes('GOLD') &&
+        score().stars>=balance && localStorage.getItem('vogon-fleet-v1')===fleetDisk,
+        'Boarding changes the entire console and leaves the registered vessel intact');
+    click('#antenna');
+    check(find('#report').textContent.startsWith('ZAPHOD / ') && find('.bulletin svg'),'Tune the incoming soda signal again');
+    click('#tapes');
+    check(find('.flight-deck h2').textContent.includes('Heart of Gold') &&
+        find('.orbit canvas').ariaLabel.startsWith('Heart of Gold'),'Tapes identifies the borrowed ship by its real name');
+    click('#tapes');
+    click('#pass');
+    check(score().fizz===3 && find('#jump').textContent.includes('+8') && find('#report').textContent.includes('ZAPHOD'),
+        'Gargle Blaster doubles the next three jumps');
+    click('#jump');
+    click('#home');
+    check(gold() && find('#status').textContent.includes('Gold'),'Home keeps the new computer');
+    click('#terminal');
+    click('#skip');
+    check(gold() && score().fizz===2 && find('.caption').textContent==='Heart of Gold','Reboot keeps the ship and bubbles');
+    click('#jump');
+    click('#jump');
+    check(score().fizz===0 && find('#jump').textContent.includes('+4'),'Only three jumps use the soda');
+    click('[data-cmd="SCOPE"]');
+    check(find('.caption').textContent==='Heart of Gold','Inspect the acquired ship');
+    click('[data-cmd="PART"]');
+    check(find('.caption').textContent==='Probability keel','Select the gold ship’s own parts');
+    click('[data-cmd="BRIDGE"]');
+    click('[data-cmd="SHIPS"]');
+    click('#disguise');
+    check(!gold() && find('.caption').textContent==='Twin ferry' && find('#pass').dataset.mode==='board',
+        'Put the borrowed hull back without losing the key');
     click('[data-cmd="SHIPS"]');
     click('[data-cmd="SHIP 1"]');
     const {readDrive, earn, buy, power} = await import('../drive.js');
+    check(readDrive(JSON.stringify({...score(),hull:5}),0).readOnly &&
+        readDrive(JSON.stringify({...score(),fizz:4}),0).readOnly,'Protect malformed ship and drink saves');
     const drive=readDrive(null,0);
     check(!buy(drive,'boost') && drive.stars===0,'Refuse unaffordable upgrades');
     Object.assign(drive,{auto:1,at:1000});
@@ -158,6 +209,7 @@ async function run() {
     const touring={...rich,jumps:41,auto:5,at:Date.now()-86400000};
     localStorage.setItem(driveKey,JSON.stringify(touring));
     click('[data-cmd="BRIDGE"]');
+    check(find('#pass').dataset.mode==='board','Credit existing saves with all three stamps');
     check(savedDrive().stars>rich.stars && find('#hops').textContent==='41 / 42','Tea earns stars but leaves the last jump for the pilot');
     const full={...rich,total:999999999999999,stars:999999999999999,boost:30,auto:30,jumps:41};
     localStorage.setItem(driveKey,JSON.stringify(full));
@@ -324,6 +376,12 @@ async function run() {
     click('#jump');
     check(stars()===1 && localStorage.getItem(driveKey)==='bad disk' && find('#console-view').innerText.includes('RAM'),
         'Keep playing without overwriting an unreadable drive');
+    click('#jump');
+    check(stars()===2 && localStorage.getItem(driveKey)==='bad disk','Keep RAM progress on the same bad drive');
+    localStorage.setItem(driveKey,JSON.stringify({...rich,auto:1,hull:1}));
+    click('[data-cmd="BRIDGE"]');
+    check(gold() && find('#pass').dataset.mode==='drink','Mount a repaired disk in the same session');
+    check(doc.querySelectorAll('.caption').length===1,'Attach the repaired ship once');
     click('[data-cmd="EXIT"]');
     check(find('#desktop').offsetWidth, 'Exit returns to the toys');
 
@@ -401,10 +459,10 @@ async function run() {
     const state = createFleet();
     const cmd = line => execute(state, line, 1000);
     check(cmd('scope').page === 'SCOPE' && !state.ships[0].task, 'Open inspection without dispatch');
-    const { models, telemetry } = await import('../rockets.js');
+    const { models, heart, telemetry } = await import('../rockets.js');
     check(models.length === state.ships.length && new Set(models.map(m => m.faces.length)).size === 4,
         'Each registered ship has a distinct mesh');
-    for (const model of models) {
+    for (const model of [...models,heart]) {
         check(model.points.every(p => p.slice(0,3).every(Number.isFinite)) && model.engines.length,
             model.name + ' has finite geometry and engine mounts');
         for (const [x,,,,part] of model.engines) {

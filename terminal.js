@@ -4,6 +4,7 @@
 import { fleet, sectors, screens, readDisk, execute, advance, files } from './fleet.js';
 import { drawScope } from './scope.js';
 import { survey } from './survey.js';
+import { heart, models } from './rockets.js';
 import { improbabilityDrive } from './drive.js';
 import { createDevices } from './devices.js';
 import { instruments, updateMonitor } from './instruments.js';
@@ -53,10 +54,13 @@ function pair(left,...panels) {
     split.append(left,right);
     return split;
 }
-function roster(s) {
+function shipName(id,drive) {
+    return drive.hull===id+1 ? heart.name : fleet[id];
+}
+function roster(s,drive) {
     const list = pane('VESSEL REGISTER', '04');
     s.ships.forEach(({at,task}, i) => {
-        const button = key('SHIP ' + (i+1), (i+1) + ' ' + fleet[i].slice(4),'row');
+        const button = key('SHIP ' + (i+1), (i+1) + ' ' + shipName(i,drive).replace(/^VCS /,''),'row');
         button.append(node('span',task?.kind || sectors[at].name));
         button.ariaPressed = String(i === s.active);
         list.append(button);
@@ -65,7 +69,7 @@ function roster(s) {
 }
 function render(page, s, paper, devices, filename, drive) {
     const ship = s.ships[s.active];
-    const active = fleet[s.active];
+    const active = shipName(s.active,drive);
     const site = sectors[ship.at];
     const job = s.jobs[ship.at];
     const operation = ship.task;
@@ -75,7 +79,7 @@ function render(page, s, paper, devices, filename, drive) {
     meter.append(node('div'));
     switch (page) {
         case 'TAPE': case 'PASS': case 'MON':
-            return instruments(page,s,devices,{node,key,strip,pane});
+            return instruments(page,s,devices,{node,key,strip,pane,shipName:id=>shipName(id,drive)});
         case 'CRANE':
             return pair(pane('FREIGHT LIFT', 'BAY ' + (s.crane + 1), scope('crane'),
                 strip(key('LEFT','< LEFT'),key('DROP','DROP','inverse'),key('RIGHT','RIGHT >'))),
@@ -99,14 +103,22 @@ function render(page, s, paper, devices, filename, drive) {
         case 'BRIDGE':
             return pair(pane(active,operation ? status : site.name,scope('hull'),drive.jump,
                 strip(key('SCOPE','3D SCOPE'),key('SHIPS'),key('CHART','COURSE'),drive.antenna)),drive.panel);
-        case 'SHIPS':
+        case 'SHIPS': {
+            const list = roster(s,drive);
+            if (drive.hull) {
+                const disguise = node('button','GO UNDERCOVER','row inverse');
+                disguise.id = 'disguise';
+                disguise.onclick = drive.disguise;
+                list.append(disguise);
+            }
             return pair(
                 pane('HULL SURVEY', 'VCF-0' + (s.active+1), scope('hull'),
                     node('p',active + '  //  ' + status),
                     strip(key('BRIDGE'),key('SCOPE','3D SCOPE'),key('WORKS'))),
-                roster(s),
+                list,
                 pane('WATCH LOG', 'A:', node('p',s.log.slice(0,3).join('\n')),
                     strip(key('TELEX', unread + ' NEW TELEX'), key('HELP','MANUAL'))));
+        }
         case 'CHART': {
             const list = pane('SELECT DESTINATION','GO');
             sectors.forEach((sector,i) => {
@@ -125,7 +137,7 @@ function render(page, s, paper, devices, filename, drive) {
                     node('p', job.stamped ? '[ APPROVED ]' : '[ STAMP REQUIRED ]', 'inverse'),
                     node('p', operation ? status : 'Local lots complete: ' + job.count), meter,
                     strip(key('STAMP','STAMP'),key('BUILD','BUILD'),key('CHART','TRAVEL'))),
-                roster(s), pane('COMPLETED',String(total),node('p','One permit per lot. Stamp, then build. Repeating a job adds another floor.')));
+                roster(s,drive), pane('COMPLETED',String(total),node('p','One permit per lot. Stamp, then build. Repeating a job adds another floor.')));
         }
         case 'TELEX': {
             const mail = pane('INCOMING TELEX', unread + ' UNREAD');
@@ -159,6 +171,7 @@ function render(page, s, paper, devices, filename, drive) {
         }
         case 'HELP':
             return pair(pane('FIELD MANUAL','1978',
+                node('p','HITCHHIKER   You stole a tug. Act normal. Buy Boost and Auto. Earn 42 stars. Tap the gold heart to board.\nFIZZ   One soda doubles three jumps. Use Ships to go undercover.'),
                 node('p','GO   Jump for stars. BOOST adds power. AUTO brews stars every second.\nTOUR   Collect six pictures. Jump seven times per planet.\nSHIPS   Pick a ship. Open 3D Scope to inspect it.\nCHART   Pick a destination to fly.\nWORKS   Stamp a permit and build.\nVERSE   Send poetry to the Council.'),
                 node('p','F6 DISK   Read files and edit BASIC. RAM files last until reload.\nF10 TAPES   Try TAPE 3 SCAN or SAVE TOUR.TAP. Open CPU for the monitor.'),
                 strip(key('TOWEL'),key('PANIC'))),
@@ -182,10 +195,12 @@ export function terminal(sound, exit) {
         DISK: ['BASIC','10 PRINT 6*7',['LIST','RUN']]
     };
     const nav = get('programs');
-    const viewer = survey(sound);
-    const drive = improbabilityDrive(sound, () => viewer.control(state.active,'JUMP'), report);
+    const modelFor = id => drive.hull===id+1 ? heart : models[id];
+    const viewer = survey(sound,modelFor);
+    const drive = improbabilityDrive(sound, () => viewer.control(state.active,'JUMP'), report,
+        () => state.active,changeHull);
     const devices = createDevices();
-    const orbit = orbitCamera();
+    const orbit = orbitCamera(modelFor);
     const instrumentPages = ['TAPE','MON','PASS'];
     let state, page, timer, bootTimer, filename, paper = '';
     screens.forEach((name,i) => {
@@ -222,6 +237,11 @@ export function terminal(sound, exit) {
         return true;
     }
     function diskChanged(event) {
+        if (event.key===drive.disk || event.key===null) {
+            const hull=drive.hull;
+            drive.mount();
+            if (hull!==drive.hull) changeHull();
+        }
         if (event.key !== disk && event.key !== null) return;
         if (mount() && get('boot').hidden) {
             if (page==='DISK') paper = '';
@@ -232,6 +252,24 @@ export function terminal(sound, exit) {
     function report(message, error = false) {
         get('report').textContent = (state.readOnly ? 'RAM ONLY / ' : '') + message;
         get('report').classList.toggle('inverse',error);
+    }
+    function livery() {
+        const gold = !!drive.hull;
+        get('computer').classList.toggle('gold',gold);
+        get('masthead').querySelector('strong').textContent = gold ? '♥ 42' : 'VCF/OS';
+        get('masthead').querySelector('span').textContent = gold ? 'HEART OF GOLD' : 'VOGON CONSTRUCTOR FLEET';
+        get('badge').querySelector('strong').textContent = gold ? 'GOLD' : 'VOGON';
+        get('system-name').textContent = gold ? 'Gold OS' : 'Vogon OS';
+        get('badge').title = get('badge').ariaLabel = get('terminal').title =
+            gold ? 'Board the Heart of Gold' : 'Boot Constructor Fleet OS (backtick)';
+        root.ariaLabel = gold ? heart.name : 'Vogon Constructor Fleet terminal';
+    }
+    function changeHull() {
+        viewer.close();
+        livery();
+        if (!get('boot').hidden || get('pc')) return;
+        if (page==='SHIPS') page='BRIDGE';
+        refresh();
     }
     function refresh() {
         if (get('pc')) return;
@@ -252,7 +290,12 @@ export function terminal(sound, exit) {
         const scroll=instrument && view.dataset.page===page ? view.scrollTop : 0;
         view.dataset.page=page;
         view.replaceChildren(render(page,state,paper,devices,filename,drive));
-        if (page==='BRIDGE') drive.open();
+        if (page==='BRIDGE') {
+            const hull = drive.hull;
+            drive.open();
+            // A replacement disk can trigger a full redraw through changeHull.
+            if (hull!==drive.hull) return;
+        }
         viewer.attach(view.querySelector('[data-plot=hull]'),state,reduced,page==='SCOPE',
             page==='BRIDGE' ? () => drive.jump.click() : null);
         view.scrollTop = scroll;
@@ -319,7 +362,7 @@ export function terminal(sound, exit) {
             }
             return snapshot;
         };
-        pc.amber = state.color === 'amber';
+        pc.amber = !!drive.hull || state.color === 'amber';
         pc.postLetter = (text,flight) => {
             const result = devices.receivePost(text,flight);
             report(result.message,result.error);
@@ -431,7 +474,8 @@ export function terminal(sound, exit) {
         get('station').hidden = false;
         page = 'BRIDGE';
         refresh();
-        report('VCF/OS 4.2  /  F9 SHELL  /  F10 TAPES');
+        const signal = drive.ready ? 'ZAPHOD / HEART OF GOLD' : drive.hull ? 'HEART OF GOLD' : 'STOLEN TUG';
+        report(signal+' / F9 SHELL / F10 TAPES');
         tick();
         sound('beep');
         timer = setInterval(()=>tick(true), 120);
@@ -457,11 +501,15 @@ export function terminal(sound, exit) {
         get('boot').hidden = false;
         get('skip').focus({preventScroll:true});
         mount();
+        drive.mount();
+        livery();
         window.addEventListener('storage',diskChanged);
         root.dataset.color = state.color;
         document.addEventListener('keydown',keyboard);
-        const messages = [
-            'VCF-42  /  COLD START', 'VOGON CONSTRUCTOR FLEET', 'ROM REV 4.2   03 MAY 1978',
+        const messages = drive.hull ? [
+            '♥ HEART OF GOLD','WELCOME BACK, HITCHHIKER','STARS ............. ON','GARGLE BLASTER .... COLD'
+        ] : [
+            'HITCHHIKER / STOLEN TUG', 'VOGON CONSTRUCTOR FLEET', 'ACT NORMAL. GET A CREW ID.',
             '', 'TESTING 64K ........ OK', '8-INCH DISK A: ..... OK', 'LOADING VCF.SYS',
             'STARTING LINE PRINTER', 'PAPER JAM .......... OK', '', 'MOUNTING SECTOR 42'
         ];
@@ -479,5 +527,7 @@ export function terminal(sound, exit) {
         } else read();
         return stop;
     }
+    drive.mount();
+    livery();
     return boot;
 }

@@ -2,7 +2,7 @@
 // ABOUTME: Use a separate star counter so tapping never writes the fleet disk.
 
 import { planetIcon } from './orbit.js';
-import { sectors } from './fleet.js';
+import { fleet, sectors } from './fleet.js';
 
 const disk = 'vogon-drive-v1';
 const limit = 10 ** 15 - 1;
@@ -14,8 +14,9 @@ const destination = (jumps,stop) => (lap(jumps)+stop)%sectors.length;
 const goals = [42,210,1050,5250,26250,131250];
 const rank = s => goals.filter(goal => s.total >= goal).length;
 const rate = s => s.auto ** 2;
-const multiplier = s => 2 ** rank(s);
+const multiplier = s => 2 ** rank(s) * (s.hull && s.fizz ? 2 : 1);
 export const power = s => (s.boost + 1) * multiplier(s);
+const missing = s => !s.boost ? 'boost' : !s.auto ? 'auto' : !rank(s) ? 'star' : null;
 
 function price(s,item) {
     const n = s[item];
@@ -25,12 +26,15 @@ function price(s,item) {
 }
 
 export function readDrive(raw,now) {
-    const blank = {stars:0,total:0,boost:0,auto:0,at:now,jumps:0};
+    const blank = {stars:0,total:0,boost:0,auto:0,at:now,jumps:0,hull:0,fizz:0};
     if (raw === null) return blank;
     try {
         const s = JSON.parse(raw);
         if (s.jumps === undefined) s.jumps=0;
+        if (s.hull === undefined) s.hull=0;
+        if (s.fizz === undefined) s.fizz=0;
         if (Object.keys(blank).every(key => Number.isSafeInteger(s[key]) && s[key] >= 0) &&
+            s.hull<=fleet.length && s.fizz<=3 && (!s.hull || !missing(s)) &&
             s.stars <= s.total && s.total <= limit && s.boost <= 30 && s.auto <= 30 && s.jumps <= limit) return s;
     } catch {
         // Keep unreadable media untouched.
@@ -75,6 +79,8 @@ const broadcasts = [
         'M4 4h5v2h2v5H9v2H4v-2H2V6h2z M5 0h2v3H5z M5 14h2v3H5z M0 7h1v3H0z M11 2h2v2h-2z M15 8h4v2h2v3h-2v2h-4v-2h-2v-3h2z M16 5h2v2h-2z M16 16h2v2h-2z M20 6h2v2h-2z']
 ];
 const icons = {
+    heart:'M1 3h2V1h6v2h4V1h6v2h2v6h-2v2h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3V9H1z',
+    soda:'M12 7l3-7h6v2h-5l-2 5h4l-2 11H6L4 7z M7 9v2h8V9z M5 1h2v2H5z M9 4h2v2H9z M1 4h2v2H1z',
     antenna:'M10 6h2v3h-2z M10 10h2v3h2v3h2v2H6v-2h2v-3h2z M6 4h2v2H6v4h2v2H6v-2H4V6h2z M14 4h2v2h2v4h-2v2h-2v-2h2V6h-2z M3 1h2v2H3v2H2v6h1v2h2v2H3v-2H1v-2H0V5h1V3h2z M17 1h2v2h2v2h1v6h-1v2h-2v2h-2v-2h2v-2h1V5h-1V3h-2z',
     star:'M10 0h2v3h2v3h7v2h-2v2h-2v2h-2v2h2v4h-3v-2h-2v-1h-2v1H8v2H5v-4h2v-2H5v-2H3V8H1V6h7V3h2z',
     jump:'M10 0h2v2h2v2h1v5h2v2h2v5h-2v-2h-3v-1H8v1H5v2H3v-5h2V9h2V4h1V2h2z M9 5v3h4V5z M9 14h4v2h-1v2h-2v-2H9z',
@@ -85,10 +91,11 @@ function icon(path) {
     return '<svg aria-hidden="true" viewBox="0 0 22 18"><path fill-rule="evenodd" d="'+path+'"/></svg>';
 }
 const star = icon(icons.star);
+const goldRadio = [...broadcasts,['ZAPHOD / LEMON FIZZ','bell',icons.soda]];
 const compact = new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
 const number = n => n < 100000 ? String(n) : compact.format(n);
 
-export function improbabilityDrive(sound,fire,report) {
+export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
     let state, snapshot, lastPaint, lastSave, chart;
     const jump = document.createElement('button');
     jump.id = 'jump';
@@ -99,8 +106,9 @@ export function improbabilityDrive(sound,fire,report) {
     antenna.innerHTML = icon(icons.antenna);
     let channel = 0;
     function tune(manual=false) {
-        const [message,tone,path] = broadcasts[channel];
-        channel = (channel+1)%broadcasts.length;
+        const stations = state.hull ? goldRadio : broadcasts;
+        const [message,tone,path] = stations[channel%stations.length];
+        channel = (channel+1)%stations.length;
         report(message);
         // Automatic calls share the planet or souvenir's picture and sound.
         if (manual) {
@@ -111,7 +119,7 @@ export function improbabilityDrive(sound,fire,report) {
     antenna.onclick = () => tune(true);
     const panel = document.createElement('article');
     panel.id = 'improbability';
-    panel.innerHTML = '<h2>Improbability drive<span></span></h2>'+
+    panel.innerHTML = '<h2><button id="pass"></button><span class="readings"><span class="tour"></span><span class="rate"></span></span></h2>'+
         '<div class="balance"><span class="bank">'+star+'<output id="stars"></output></span>'+
             '<span class="counter" hidden>'+icon(icons.jump)+'<output id="hops"></output></span></div>'+
         '<div class="guide"></div>'+
@@ -121,7 +129,30 @@ export function improbabilityDrive(sound,fire,report) {
         ).join('')+'</div>';
     const find = selector => panel.querySelector(selector);
     const bank = find('.bank');
-    const heading = find('h2').firstChild;
+    const pass = find('#pass');
+    function paintPass() {
+        const needed = missing(state);
+        const mode = state.hull ? 'drink' : needed ? 'cover' : 'board';
+        const stamp = (key,done) => '<span class="'+(done?'stamped':'pending')+'">'+icon(icons[key])+'</span>';
+        pass.dataset.mode = mode;
+        pass.disabled = mode==='drink' && state.fizz>0;
+        if (mode==='cover') {
+            pass.innerHTML = 'CREW ID '+stamp('boost',state.boost)+stamp('auto',state.auto)+stamp('star',rank(state))+'42';
+            pass.ariaLabel = 'Crew ID. '+hint().text;
+        } else if (mode==='board') {
+            pass.innerHTML = icon(icons.heart)+' HEART OF GOLD ▶';
+            pass.ariaLabel = 'Board the Heart of Gold';
+        } else {
+            pass.innerHTML = icon(icons.soda)+(state.fizz ? ' ×2 '+'●'.repeat(state.fizz) : ' GARGLE BLASTER');
+            pass.ariaLabel = state.fizz ? state.fizz+' double jumps left' : 'Gargle Blaster soda. Double the next three jumps';
+        }
+    }
+    function hint() {
+        const item = missing(state);
+        if (item==='star') return {text:'EARN 42 STARS',path:icons.star};
+        if (state.stars<price(state,item)) return {text:'TAP GO',path:icons.jump};
+        return {text:'TAP '+item.toUpperCase(),path:icons[item]};
+    }
     function route(touring,amber) {
         const mode = touring ? (amber ? 'amber' : 'green')+destination(state.jumps,0) : 'guide';
         if (mode === chart) return;
@@ -150,14 +181,15 @@ export function improbabilityDrive(sound,fire,report) {
         const touring = !next;
         const hops = state.jumps - lap(state.jumps)*trip;
         const strength = Math.min(power(state),limit-state.stars);
-        route(touring,panel.closest('#fleet').dataset.color==='amber');
+        route(touring,!!state.hull || panel.closest('#fleet').dataset.color==='amber');
         jump.querySelector('span').textContent = strength ? '+'+number(strength) : '';
         jump.lastElementChild.style.display = strength ? '' : 'none';
         jump.ariaLabel = strength ? 'Go! Earn '+strength+' stars' : 'Go! Star bank full';
         find('#stars').textContent = state.stars===limit ? 'MAX' : number(state.stars);
         find('#stars').ariaLabel = state.stars+' stars';
-        heading.data = touring ? 'Tour '+number(1+lap(state.jumps)) : 'Improbability drive';
-        find('h2 span').textContent = state.readOnly ? 'RAM' : '+'+number(Math.min(rate(state),limit-state.stars))+'/s';
+        paintPass();
+        find('.tour').textContent = touring ? 'Tour '+number(1+lap(state.jumps)) : '';
+        find('.rate').textContent = state.readOnly ? 'RAM' : '+'+number(Math.min(rate(state),limit-state.stars))+'/s';
         if (touring) find('#hops').textContent = hops+' / '+trip;
         const stops = touring ? Math.floor(hops/leg) : level;
         find('.guide').querySelectorAll('.souvenir').forEach((gift,i) => {
@@ -191,41 +223,69 @@ export function improbabilityDrive(sound,fire,report) {
         setTimeout(()=>burst.remove(),1100);
     }
 
+    function mount(now=Date.now()) {
+        try {
+            const raw = localStorage.getItem(disk);
+            // Preserve RAM progress until the operator actually replaces the disk.
+            if (state && raw === snapshot) return;
+            state = readDrive(raw,now);
+            snapshot = raw;
+            lastSave = state.at;
+        } catch {
+            state ??= readDrive(null,now);
+            state.readOnly = true;
+        }
+    }
     function update(action) {
         const now = Date.now();
         if (!action && now-lastPaint < 1000 && now >= lastPaint) return;
         lastPaint = now;
-        if (!state?.readOnly) {
-            try {
-                const raw = localStorage.getItem(disk);
-                if (!state || raw !== snapshot) {
-                    state = readDrive(raw,now);
-                    snapshot = raw;
-                    lastSave = state.at;
-                }
-            } catch {
-                state ??= readDrive(null,now);
-                state.readOnly = true;
-            }
-        }
+        const oldHull = state?.hull;
+        mount(now);
         const before = rank(state);
+        const needed = missing(state);
         earn(state,now);
-        if (action === 'jump') {
+        if (action==='cover') {
+            if (missing(state)) {
+                const next = hint();
+                flash(icon(next.path),'bulletin');
+                report('CREW ID / '+next.text);
+                sound('beep');
+            }
+            action = null;
+        } else if (action==='board' && !missing(state) && !state.hull) {
+            // Borrow the active registration. Leave its cargo and orders on the fleet disk.
+            state.hull = pilot()+1;
+            channel = broadcasts.length;
+            report('ZAPHOD / WELCOME ABOARD');
+            sound('launch');
+        } else if (action==='drink' && state.hull && !state.fizz) {
+            state.fizz = 3;
+            flash(icon(icons.soda)+' ×2','bonus');
+            report('ZAPHOD / 3 FIZZY JUMPS');
+            sound('bell');
+        } else if (action==='disguise') {
+            state.hull = 0;
+            report('COVER ON / ACT NORMAL');
+            sound('drive');
+        } else if (action === 'jump') {
             const gain = Math.min(power(state),limit-state.stars);
             if (!state.total) tune();
             if (rank(state)===goals.length) state.jumps++;
             collect(state,gain);
+            if (state.hull && state.fizz) state.fizz--;
             fire();
             if (gain) flash('+'+number(gain)+star,'gain');
             sound('pop');
-        } else if (action && buy(state,action)) {
+        } else if (['boost','auto'].includes(action) && buy(state,action)) {
             if (action==='auto' && state.auto===1) state.at=now;
             sound('stamp');
         }
         if (!state.readOnly && (action || (state.auto && now-lastSave >= 60000))) {
             try {
-                snapshot = JSON.stringify(state);
-                localStorage.setItem(disk,snapshot);
+                const next = JSON.stringify(state);
+                localStorage.setItem(disk,next);
+                snapshot = next;
                 lastSave = now;
             } catch {
                 state.readOnly = true;
@@ -244,10 +304,15 @@ export function improbabilityDrive(sound,fire,report) {
             tune();
             sound(finish ? 'launch' : 'radio'+stop);
         }
-        paint();
+        if (needed && !missing(state)) report('ZAPHOD / HEART OF GOLD');
+        if (oldHull!==state.hull) changeHull();
+        else paint();
         if (action && action !== 'jump') jump.focus({preventScroll:true});
     }
     jump.onclick = () => update('jump');
+    pass.onclick = () => update(pass.dataset.mode);
     for (const id of ['boost','auto']) find('#'+id).onclick = () => update(id);
-    return {jump,antenna,panel,tick:()=>update(),open:()=>{ lastPaint=undefined; update(); }};
+    return {jump,antenna,panel,mount,disk,get hull(){ return state.hull; },
+        get ready(){ return !missing(state) && !state.hull; },
+        disguise:()=>update('disguise'),tick:()=>update(),open:()=>{ lastPaint=undefined; update(); }};
 }
