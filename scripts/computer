@@ -1,0 +1,22 @@
+#!/bin/sh
+# ABOUTME: Test the VCF-8 and rebuild or verify its static Wasm cartridge.
+# ABOUTME: Run from any directory with mise and the wasm32-unknown-unknown target installed.
+set -eu
+cd "$(dirname "$0")/.."
+case "${1:-check}" in
+    check|build) ;;
+    *) echo 'Usage: scripts/computer [check|build]' >&2; exit 2 ;;
+esac
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp/test" "$tmp/cpu.wasm"; rmdir "$tmp"' EXIT
+compile() {
+    mise exec rust@1.99.0 -- rustc --edition=2021 -D warnings machine/cpu.rs "$@"
+}
+compile --test -o "$tmp/test"
+"$tmp/test"
+compile --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=s -C panic=abort -C strip=symbols -o "$tmp/cpu.wasm"
+if [ "${1:-check}" = build ]; then
+    cp "$tmp/cpu.wasm" cpu.wasm
+fi
+cmp "$tmp/cpu.wasm" cpu.wasm
+echo 'Verified cpu.wasm'
