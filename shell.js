@@ -21,6 +21,7 @@ const manual = [
     'SCAN       Stamp this world',
     'PASS       View passport',
     'MON        VCF-8 computer',
+    'DOS        Boot the 386 PC',
     'OPCODES    Assembler guide',
     'STAMP      Approve local job',
     'BUILD      Start work',
@@ -51,7 +52,7 @@ const manual = [
 
 const readers = ['HELP','VER','HISTORY','TIME','ECHO','DIR','TYPE','FLEET','JOBS','MAP','MAIL','LIST','RUN'];
 const commands = [...new Set([...readers,...screens,...tapeCommands,...machineCommands,'SCAN','SHIP','GO','READ','COMPOSE','SEND','STAMP','BUILD',
-    'COLOR','REBOOT','CLS','EXIT','SHELL','SCOPE','TEST','FIT','PART','WIRE','ZOOM','SPLIT','BASIC',
+    'COLOR','REBOOT','CLS','EXIT','SHELL','SCOPE','TEST','FIT','PART','WIRE','ZOOM','SPLIT','BASIC','DOS',
     'LEFT','RIGHT','DROP','DEL','TEA','PANIC','TOWEL','LS','CAT','CLEAR','PS'])].sort();
 const ok = text => ({page:'SHELL',text,message:'READY'});
 const fail = message => ({page:'SHELL',error:true,message,text:'? '+message});
@@ -153,13 +154,25 @@ export function createShell() {
         if (!/^[A-Z0-9_-]{1,8}(\.[A-Z0-9]{1,3})?$/.test(name)) return fail('USE AN 8.3 FILE NAME');
         if (Object.hasOwn(files(state),name)) return fail('SYSTEM FILE / READ ONLY');
         if (redirect==='>>' && ram.has(name)) text=ram.get(name)+'\n'+text;
+        return write(name,text);
+    }
+    function write(name,text) {
         if (text.length>4096 || (!ram.has(name) && ram.size>=16)) return fail('RAM FULL / 16 FILES, 4K EACH');
         ram.set(name,text);
         return ok(name+' / '+text.length+' CHARS IN RAM');
+    }
+    function receivePost(text,flight=false) {
+        if (!text.trim()) return fail('POST EMPTY');
+        if (/[^\t\r\n -~]/.test(text)) return fail('ASCII TEXT ONLY');
+        const [stem,ext]=flight ? ['FLIGHT','.LOG'] : ['POST','.TXT'];
+        let name=stem+ext;
+        for (let i=1; ram.has(name); i++) name=stem+i+ext;
+        const result=write(name,text.replace(/\r\n?/g,'\n'));
+        return result.error ? result : {message:'SENT TO A: '+name};
     }
     function tick(state,now) {
         if (deck.running) return deck.step(state,now);
         return device(state,now,cpu?.tick());
     }
-    return {execute,complete,names,deck,get cpu(){return cpu;},tick};
+    return {execute,complete,names,receivePost,deck,get cpu(){return cpu;},tick};
 }

@@ -157,7 +157,8 @@
     #vclock { display: none; }
     #shell { margin-left: auto; }
 }
-#tapes { border: 1px solid currentColor; }
+#tapes, #dos { border: 1px solid currentColor; }
+#pc { width:100%; height:100%; border:0; }
 #station.devices { grid-template-rows: auto minmax(0,1fr) auto auto; }
 .devices #console-view { padding-top: .35em; }
 .flight-deck, .monitor { display: grid; grid-template-columns: 1.22fr 1fr; gap: .55em; height: 100%; }
@@ -204,7 +205,7 @@
     #fleet .monitor pre { padding:.25em .55em; }
     #fleet .monitor .video { min-height:8.5em; }
     #fleet #vclock { display:none; }
-    #tapes { margin-left:auto; }
+    #dos { margin-left:auto; }
 }
 @container (max-width: 370px) {
     #fleet #masthead { gap:.16em; }
@@ -213,6 +214,11 @@
     #fleet .stamp { font-size:.8em; }
 }
 @container (max-width: 308px) {
-    #masthead strong { font-size:1em; padding-inline:.12em; }
+    #masthead strong { display:none; }
     #fleet #masthead button { font-size:.91em; padding-inline:.2em; white-space:nowrap; }
+}
+@container (max-width: 460px) {
+    #masthead strong { font-size:1em; padding-inline:.12em; }
+    #fleet #masthead button { padding-inline:.24em; min-height:40px; white-space:nowrap; }
+    #fleet #masthead { gap:.2em; }
 }

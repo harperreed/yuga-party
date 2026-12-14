@@ -1,0 +1,16 @@
+VCF / 386 runs the DOSBox backend of js-dos emulators 8.5.3.
+Alexander Guryanov and the DOSBox Team provide the emulator.
+DOSBox copyright (C) 2002-2020 The DOSBox Team.
+The emulator comes with no warranty. See LICENSE.txt for the GNU General Public License, version 2.
+
+Download the corresponding sources and build scripts from source.tar.gz in this directory.
+The archive contains the engine, port, TypeScript client and build files for the DOSBox backend.
+It omits test games and unrelated backends' submodules.
+
+We copied dist/emulators.js, dist/wdosbox.js and dist/wdosbox.wasm unchanged from npm emulators@8.5.3.
+The upstream build uses Emscripten 5.0.2, Node 22, CMake, Ninja and Yarn.
+For the full upstream build, check out the first revision below with all its submodules.
+Install dependencies with yarn. Activate Emscripten and run yarn run gulp production.
+
+https://github.com/caiiiycuk/emulators/tree/e6f4e5449a5b17ae3ea0fdccfd453c8d299e9ea5
+https://github.com/js-dos/dosbox/tree/528578d5a6f76afd4d5ef4e722b5670826f1183a

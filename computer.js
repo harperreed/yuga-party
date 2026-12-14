@@ -115,7 +115,11 @@ get('power').onclick = () => {
     }
 };
 document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') home();
+    if (event.key === 'Escape') {
+        const pc = get('pc');
+        if (pc) pc.dispatchEvent(new Event('escape'));
+        else home();
+    }
     if (event.key === '`' && !event.repeat && !desktop.hidden) startFleet();
 });
 

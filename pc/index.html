@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- ABOUTME: Give the PC its own display, keyboard and temporary DOS disk. -->
+<!-- ABOUTME: Eject the frame to retire the emulator and all its resources. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>VCF / 386</title>
+<link rel="stylesheet" href="pc.css">
+<header><b>VCF / 386</b><span>CONSTRUCTOR FLEET · PC ADAPTER</span><button id="back">◀ EXIT DOS</button></header>
+<main>
+    <div id="display">
+        <canvas tabindex="0" aria-label="DOS screen. Type a command or use the keys alongside."></canvas>
+        <span id="boot">READING C: ...</span>
+    </div>
+    <aside>
+        <b>DRIVE C: &nbsp; ▰ RAM</b>
+        <button id="rocket" data-run="rocket">▲ ROCKET</button>
+        <section id="commands">
+            <button data-run="dir /w">DIR</button><button data-run="ships">SHIPS</button>
+            <button data-run="ver">VER</button><button data-run="cls">CLS</button>
+        </section>
+        <section id="flight">
+            <button data-key="ArrowLeft" aria-label="Left">◀</button><button data-key="ArrowRight" aria-label="Right">▶</button>
+            <button data-key="Space">SPACE</button><button data-key="Escape">ESC</button>
+        </section>
+        <div id="mail">
+            <button id="send">SEND POST.TXT</button>
+            <button id="log" title="Send FLIGHT.LOG to the fleet">SEND LOG</button>
+        </div>
+        <small>C: clears on exit · <a href="vendor/NOTICE.txt" target="_blank" rel="noopener">DOSBox</a></small>
+    </aside>
+    <div id="keys" hidden></div>
+</main>
+<footer><output>BOOTING DOS...</output><button id="type" aria-expanded="false">KEYS</button></footer>
+<script src="vendor/emulators.js"></script>
+<script type="module" src="pc.js"></script>
+</html>

@@ -1,0 +1,65 @@
+/* ABOUTME: Pair a four-by-three VGA display with the fleet's phosphor keys. */
+/* ABOUTME: Fit the touch keyboard in the control bank without covering the display. */
+@font-face { font-family: VT; src:url(../fonts/vt323.ttf); }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body {
+    --ink:#85ff99; --glass:#051509;
+    margin:0; height:100dvh; display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+    gap:.4em; font:clamp(19px,min(2.3vw,3.6vh),36px)/1 VT,monospace; color:var(--ink);
+}
+body.amber { --ink:#ffcd65; --glass:#1d1306; }
+header, footer { display:flex; align-items:center; gap:.5em; padding-block:.15em; border-bottom:3px double; }
+footer { border-top:1px solid; border-bottom:none; }
+header button, footer button { margin-left:auto; white-space:nowrap; }
+button,b { background:none; color:inherit; font:inherit; border:1px solid; padding:.22em .4em; }
+button { cursor:pointer; touch-action:manipulation; min-height:44px; }
+b, button:is(:hover,:active,[aria-expanded=true]),#rocket { background:var(--ink); color:var(--glass); }
+button:focus-visible { outline:2px dotted currentColor; outline-offset:-4px; }
+button:disabled { opacity:.45; cursor:default; }
+a { color:inherit; }
+main { display:grid; grid-template-columns:minmax(0,1fr) 10em; gap:.6em; min-height:0; }
+#display { position:relative; background:black; display:grid; place-items:center; container-type:size; }
+canvas { width:min(100cqw,133.333cqh); height:min(75cqw,100cqh); image-rendering:pixelated; outline:none; }
+#boot { position:absolute; text-align:center; }
+aside { display:flex; flex-direction:column; gap:.4em; text-align:center; }
+section { display:grid; grid-template-columns:1fr 1fr; gap:.3em; flex:1; }
+#rocket { font-size:1.35em; min-height:1.9em; }
+#flight button:nth-child(-n+2) { font-size:1.3em; }
+#mail { display:grid; gap:.3em; }
+#keys { display:grid; grid-template-columns:repeat(5,1fr); gap:3px; }
+#keys button { padding:0; min-height:0; }
+#keys button.wide { grid-column:span 2; }
+body[data-mode=flight] :is(#commands,#rocket,#mail,#type) { display:none; }
+body[data-mode=flight] #flight { grid-template-rows:2fr 1fr; }
+@media (max-width:700px) { header span { display:none; } }
+@media (max-width:680px) and (min-height:450px) {
+    main { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; gap:.35em; }
+    aside { gap:.3em; }
+    section { grid-template-columns:repeat(4,1fr); }
+    aside b { display:none; }
+    body[data-mode=dos] canvas { height:min(100cqw,100cqh); }
+    #mail { grid-template-columns:1.35fr 1fr; }
+    #keys { grid-template-columns:repeat(8,1fr); grid-auto-rows:clamp(30px,6vh,48px); }
+    body[data-mode=flight] #flight { grid-template-columns:1fr 1fr; grid-template-rows:5em 3em; }
+}
+@media (max-height:550px) {
+    aside b, header span, aside small { display:none; }
+    body,aside { gap:4px; }
+    button,#rocket { min-height:30px; }
+    #rocket { font-size:1em; }
+    #keys { grid-template-columns:repeat(8,1fr); }
+}
+@media (max-height:390px) {
+    main { grid-template-columns:minmax(0,1fr) min(46vw,15em); }
+    aside { min-height:0; overflow:auto; }
+    #commands { grid-template-columns:repeat(4,1fr); gap:3px; }
+    #mail { grid-template-columns:1.4fr 1fr; }
+    aside button { padding-inline:2px; }
+}
+@media (max-width:440px) and (max-height:449px) {
+    main { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; }
+    #commands,#flight { grid-template-columns:repeat(4,1fr); }
+    #mail { grid-template-columns:1.4fr 1fr; }
+    #keys { grid-auto-rows:24px; }
+}

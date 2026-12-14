@@ -16,7 +16,8 @@ The volume knob and mute key control all five toys.
 ## Fleet OS
 
 Tap Fleet OS or the Vogon 42 badge to boot the 1978 terminal. The backtick key works on the desktop.
-Home, Escape and EXIT return to the toys. The computer's sound controls work throughout.
+Home and EXIT return to the toys. Escape does the same outside DOS.
+The computer's sound controls work throughout.
 
 Use the soft keys to pilot ships, approve projects, read mail, file poetry and move cargo.
 The command line also accepts numbered BASIC statements. Never run them as host code.
@@ -60,6 +61,23 @@ Address 0200 holds assembled code. Address 0400 holds the punch tape. The pixel 
 The 64 × 32 screen starts at 8000. Each byte holds eight pixels, most significant bit first.
 Port 01 prints a character. Port 02 plays a station. Port 03 sends a card. Port 04 yields a frame.
 Try `ASM LDI 41; OUT 01; HLT`, then STEP twice. The teletype prints A.
+
+## DOS PC
+
+Tap DOS on the bridge or type `DOS` in the shell. The PC runs DOSBox in a browser worker.
+Use the hardware keyboard or tap Keys. Try `VER`, `DIR`, `SHIPS` or `TYPE TEA.SYS`.
+The guest takes a snapshot of the fleet's system files at boot. It cannot mount host drives.
+DOSBox provides the DOS prompt and executes real x86 programs. We ship no Microsoft system files.
+
+Run `ROCKET` for Star Courier. Steer with the arrows. Space boosts. Escape lands and updates C:\FLIGHT.LOG.
+Tap Send Log to copy the result to fleet RAM. Each landing replaces the previous result on C:.
+For a letter, try `ECHO TEA PLEASE > POST.TXT` and tap Send Post.txt.
+Both controls copy up to 4 KiB of ASCII text. Each copy takes a free name.
+Exit DOS returns to the last fleet screen. Read the copy with `TYPE POST.TXT` or `TYPE FLIGHT.LOG`.
+
+Closing the PC discards C: and its worker. Fleet RAM lasts until reload.
+Use the case controls to leave for the desktop or switch toys.
+The DOS guest runs silently. See [the PC credits](pc/vendor/NOTICE.txt) for source and license details.
 
 ## Platform
 

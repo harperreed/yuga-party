@@ -1,7 +1,7 @@
 // ABOUTME: Boot a green-screen operating system inside the toy computer.
 // ABOUTME: Soft keys and typed commands share a dispatcher and one private local disk.
 
-import { fleet, sectors, screens, readDisk, execute, advance } from './fleet.js';
+import { fleet, sectors, screens, readDisk, execute, advance, files } from './fleet.js';
 import { drawScope } from './scope.js';
 import { survey } from './survey.js';
 import { createShell } from './shell.js';
@@ -173,6 +173,7 @@ export function terminal(sound, exit) {
         'JOBS    Check flights',
         'TAPE    Punch flight orders',
         'MON     VCF-8 computer',
+        'DOS     Boot 386 PC',
         'MAP     List destinations',
         'DIR     Read disk A:',
         'HELP    Command index',
@@ -289,11 +290,40 @@ export function terminal(sound, exit) {
         if (bar) bar.style.width = (task ? 100*(now-task.start)/(task.end-task.start) : 100) + '%';
     }
 
+    function bootPC() {
+        const pc = node('iframe');
+        pc.id = 'pc';
+        pc.title = 'Vogon DOS computer';
+        pc.src = 'pc/index.html';
+        pc.disk = files(state);
+        pc.amber = state.color === 'amber';
+        pc.postLetter = (text,flight) => {
+            const result = shell.receivePost(text,flight);
+            report(result.message,result.error);
+            if (!result.error) {
+                print(result.message);
+                sound('stamp');
+            }
+            return result.message;
+        };
+        pc.addEventListener('eject',()=>{
+            pc.remove();
+            get('station').hidden = false;
+            refresh();
+            if (matchMedia('(pointer:fine)').matches) field.focus({preventScroll:true});
+        });
+        viewer.close();
+        get('station').hidden = true;
+        root.append(pc);
+        sound('drive');
+    }
+
     function run(line, shortcut=false) {
         if (mount()) refresh();
         tick();
         const before = JSON.stringify(state);
         const op = line.toUpperCase();
+        if (op==='DOS') return bootPC();
         const name=op.split(/\s+/)[0];
         if (name==='SIGNAL' && page==='PASS') {
             const i=Number(op.slice(7))-1;
@@ -339,6 +369,7 @@ export function terminal(sound, exit) {
         run(page==='SHELL' ? 'BRIDGE' : 'SHELL',true);
     }
     get('shell').onclick = toggleShell;
+    get('dos').onclick = bootPC;
     get('tapes').onclick=()=>run(devices.includes(page)?'BRIDGE':'TAPE',true);
     function recall(step) {
         if (cursor===history.length) draft=field.value;
@@ -382,7 +413,7 @@ export function terminal(sound, exit) {
         if (button) run(button.dataset.cmd);
     };
     function keyboard(event) {
-        if (event.isComposing) return;
+        if (event.isComposing || get('pc')) return;
         if (page==='SHELL' && event.target===field && event.ctrlKey && !event.metaKey && !event.altKey) {
             if (event.key==='l') {
                 event.preventDefault();
@@ -441,6 +472,7 @@ export function terminal(sound, exit) {
     }
     get('skip').onclick = start;
     function stop() {
+        get('pc')?.remove();
         if (shell.deck.running) shell.deck.stop();
         if (shell.cpu?.running) shell.cpu.halt();
         viewer.close();

@@ -1,0 +1,18 @@
+#!/bin/sh
+# ABOUTME: Assemble Star Courier for a DOS PC and verify the shipped byte stream.
+# ABOUTME: Run check before publishing changes to the program or its binary.
+set -eu
+cd "$(dirname "$0")/.."
+# Flat COM programs use absolute 16-bit offsets. Keep the image inside the DOS segment.
+case "${1:-}" in
+    build) nasm -f bin -Werror pc/rocket.asm -o pc/rocket.com ;;
+    check)
+        out=$(mktemp)
+        trap 'rm -f "$out"' EXIT
+        nasm -f bin -Werror pc/rocket.asm -o "$out"
+        test "$(wc -c < "$out")" -le 65280
+        cmp "$out" pc/rocket.com
+        echo 'ROCKET.COM matches rocket.asm'
+        ;;
+    *) echo 'Usage: scripts/pc build|check (requires NASM)' >&2; exit 2 ;;
+esac

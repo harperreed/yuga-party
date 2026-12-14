@@ -1,0 +1,3 @@
+# ABOUTME: Preserve the published DOSBox loader byte for byte.
+# ABOUTME: Its generated output has two space-only lines.
+wdosbox.js -whitespace linguist-vendored

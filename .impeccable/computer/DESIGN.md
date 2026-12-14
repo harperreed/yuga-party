@@ -116,6 +116,9 @@ Show the bridge key in the same position as the shell key.
 In Tapes, show the rocket beside its planet. Use the same six globe drawings for controls and passport stamps.
 Mark the active card with inverse video. Show the four device bits as punched holes.
 Keep the machine monitor legible with the clock stopped. Show registers, instructions and memory alongside the pixel display.
+Keep the fleet controls in phosphor around the DOS guest's color VGA display.
+Use 40 columns for the prompt. Move the keypad below the display on phones.
+Use a separate Exit DOS key. Leave Escape to the guest, even after a tap on Mute.
 
 ## Do's and Don'ts
 
