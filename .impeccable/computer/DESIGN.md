@@ -1,0 +1,106 @@
+---
+name: Vogon Universe
+description: A toy computer with a starry desktop
+colors:
+  home: "#69c9de"
+  surprise: "#ffc33d"
+  power: "#ff6446"
+  sky: "#100f45"
+  label: "#fff9e2"
+  legend: "#363433"
+  focus: "#27d9ff"
+typography:
+  body:
+    fontFamily: "Nunito, sans-serif"
+    fontSize: "20px"
+    fontWeight: 800
+    lineHeight: 1.2
+  label:
+    fontFamily: "Nunito, sans-serif"
+    fontSize: "clamp(18px, 3.3cqmin, 36px)"
+    fontWeight: 800
+  headline:
+    fontFamily: "Nunito, sans-serif"
+    fontSize: "clamp(19px, 3.7cqmin, 32px)"
+    fontWeight: 800
+  action:
+    fontFamily: "Chewy, sans-serif"
+    fontSize: "clamp(20px, 5cqmin, 40px)"
+rounded:
+  picture: "16px"
+  action: "18px"
+  round: "50%"
+spacing:
+  action: "8px"
+  status: "10px"
+  keys: "1.3vw"
+components:
+  key-home:
+    backgroundColor: "{colors.home}"
+    textColor: "{colors.legend}"
+  key-surprise:
+    backgroundColor: "{colors.surprise}"
+    textColor: "{colors.legend}"
+  key-power:
+    backgroundColor: "{colors.power}"
+    textColor: "{colors.legend}"
+    rounded: "{rounded.round}"
+  launch:
+    rounded: "{rounded.action}"
+    padding: "0.5em 1em"
+    typography: "{typography.action}"
+  bubble:
+    rounded: "{rounded.round}"
+---
+
+# Design System: Vogon Universe
+
+## Overview
+
+**Creative North Star: "A toy spaceship computer"**
+
+A cream case frames a violet sky. Each toy has a picture and a short name.
+
+Toys fill the glass. The keys stay within reach below it.
+
+**Key Characteristics:**
+- Recessed glass
+- Matte toy pictures
+- Raised keys
+
+## Colors
+
+Use blue for Home, yellow for Surprise and red for power.
+Set warm white labels against the sky. Mark keyboard focus with cyan.
+
+**The Home Rule.** Keep the blue Home key visible while a toy is open.
+
+## Typography
+
+Use Nunito for labels and window titles. Use Chewy for launch actions.
+Keep the desktop title in its illustrated lettering.
+
+## Layout
+
+Size the desktop against the glass. Below a 1.1 aspect ratio, switch from three columns to two.
+At widths up to 720px, hide the badge and speaker vents to keep the keys accessible.
+
+## Elevation & Depth
+
+Use inset shading around the glass. Light the key tops and shade their lower edges.
+Pressing a key lowers it by 2px.
+
+## Shapes
+
+Round the key corners to 22% of their height. Keep power and volume circular.
+
+## Components
+
+Center each toy's name in its window bar. Place Close at the left.
+Show active singers on yellow platforms. Lift the selected brick and outline it in white.
+Honor reduced motion by keeping those cues without bouncing the toys.
+
+## Do's and Don'ts
+
+- Do give each picture button a readable name.
+- Don't rely on sound alone to show which toys are active.
