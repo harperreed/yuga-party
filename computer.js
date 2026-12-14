@@ -10,9 +10,11 @@ const get = id => document.getElementById(id);
 const desktop = get('desktop');
 const panel = get('window');
 const volume = get('volume');
+const radio = get('radio');
 const apps = [...document.querySelectorAll('[data-app]')];
 let previous = 60;
 let audio;
+let stream;
 let lastApp;
 let cleanup;
 const leave = {rocket: rocketLab(sound), band: alienBand(sound), whale: bubbleBay(sound)};
@@ -34,8 +36,61 @@ function silence() {
     applyVolume();
 }
 
+function tuneVolume() {
+    stream.volume = Number(volume.value) / 100;
+    stream.muted = !Number(volume.value);
+}
+
+function radioState(message, busy = false, failed = false) {
+    radio.title = radio.ariaLabel = message;
+    radio.ariaPressed = String(!!stream);
+    radio.ariaBusy = String(busy);
+    radio.classList.toggle('failed', failed);
+}
+
+function stopRadio(failed = false) {
+    const player = stream;
+    stream = null;
+    if (player) {
+        player.pause();
+        player.removeAttribute('src');
+        player.load();
+        player.remove();
+    }
+    radioState(failed ? 'Retry Radio Free Home' : 'Play Radio Free Home', false, failed);
+}
+
+radio.onclick = () => {
+    if (stream) return stopRadio();
+    // Keep late events from a cancelled connection out of the next session.
+    const player = new Audio();
+    stream = player;
+    get('audio').append(player);
+    tuneVolume();
+    const connecting = () => {
+        if (player === stream) radioState('Connecting to Radio Free Home. Tap to cancel', true);
+    };
+    const failed = () => {
+        if (player === stream) stopRadio(true);
+    };
+    player.onplaying = () => {
+        if (player === stream) radioState('Stop Radio Free Home');
+    };
+    player.onwaiting = connecting;
+    player.onpause = () => {
+        if (player === stream) stopRadio(!!player.error || player.ended);
+    };
+    player.onerror = player.onended = failed;
+    connecting();
+    player.src = 'https://radio.yuga.party/radio.mp3';
+    player.play().catch(error => {
+        if (player === stream) stopRadio(error.name !== 'AbortError');
+    });
+};
+
 function applyVolume() {
     const value = Number(volume.value);
+    if (stream) tuneVolume();
     if (value) previous = value;
     get('mute').ariaPressed = String(!value);
     get('knob').style.setProperty('--angle', (value - 50) * 2.7 + 'deg');
@@ -65,6 +120,7 @@ function home() {
     cleanup = null;
     for (const toy of panel.querySelectorAll('section, iframe')) toy.hidden = true;
     panel.hidden = get('wake').hidden = true;
+    radio.disabled = false;
     get('power').ariaPressed = 'true';
     desktop.hidden = false;
     lastApp?.focus({preventScroll: true});
@@ -110,6 +166,8 @@ get('power').onclick = () => {
     const sleep = get('wake').hidden;
     home();
     if (sleep) {
+        stopRadio();
+        radio.disabled = true;
         desktop.hidden = true;
         get('wake').hidden = false;
         get('power').ariaPressed = 'false';

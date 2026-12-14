@@ -6,13 +6,14 @@ import { lapLength } from './race.js';
 const tau=2*Math.PI;
 const sides=[-1,1];
 
-export function circuit(canvas) {
-    const c=canvas.getContext('2d');
-    const racers=['pilot0','pilot1','pilot2','pilot3','turn'].map(name=>{
+export async function circuit(canvas,retry) {
+    const racers=await Promise.all(['pilot0','pilot1','pilot2','pilot3','turn'].map(async name=>{
         const image=new Image();
-        image.src='toys/karts/'+name+'.webp';
+        image.src='toys/karts/'+name+'.webp?grid='+retry;
+        await image.decode();
         return image;
-    });
+    }));
+    const c=canvas.getContext('2d');
     function polygon(color,...coords) {
         c.fillStyle=color;
         c.beginPath();
@@ -102,12 +103,7 @@ export function circuit(canvas) {
         if (turn>0) c.scale(-1,1);
         c.rotate(turn?-.07*Math.abs(turn):0);
         const sprite=racers[index===0 && Math.abs(turn)>.32?4:index];
-        if (sprite.naturalWidth) c.drawImage(sprite,-.5,-.945,1,1);
-        else {
-            oval(['#ff4135','#2b9fff','#9b48fd','#ffb032'][index],0,-.25,.43,.23);
-            oval('#beff69',0,-.54,.22);
-            for(const s of sides) oval('#21163d',s*.34,-.19,.12,.18);
-        }
+        c.drawImage(sprite,-.5,-.945,1,1);
         if (boost) {
             for (const s of sides) {
                 const x=s*.14+(Math.abs(turn)>.32?.15:0),v=.15+.07*Math.sin(48*t+s);

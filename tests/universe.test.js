@@ -25,8 +25,30 @@ async function run() {
     tap('#mute');
     check(get('#volume').value === '0', 'Mute turns the knob down');
     open('kart');
+    home();
+    await new Promise(resolve=>setTimeout(resolve,100));
+    check(get('#kart canvas').hidden && !get('#count').textContent,'Home cancels loading before the countdown');
+    open('kart');
     const track=get('#kart canvas');
     const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
+    async function grid() {
+        for (let i=0;i<100 && track.hidden;i++) await wait(50);
+        check(!track.hidden && get('#count').textContent==='3','Start only with the drivers on the track');
+    }
+    function realDriver() {
+        // The green placeholder has no gold number plate on its back.
+        const {width:w,height:h}=track;
+        const size=Math.min(.33*h,.41*w);
+        const plate=track.getContext('2d').getImageData(w/2-size*.09,h*.84-size*.24,size*.18,size*.1);
+        const pixels=plate.data;
+        for(let i=0;i<pixels.length;i+=4) {
+            if(pixels[i]>210 && pixels[i+1]>125 && pixels[i+2]<85) return true;
+        }
+        return false;
+    }
+    check(track.hidden || realDriver(),'Never show placeholder blobs on the starting grid');
+    await grid();
+    check(realDriver(),'The first frame shows the red kart with its gold plate');
     const key = (event,key) => doc.dispatchEvent(new KeyboardEvent(event,{key,bubbles:true}));
     for (const [w,h] of [[1280,900],[320,568],[390,844]]) {
         frame.width=w;
@@ -37,6 +59,9 @@ async function run() {
             const rect=p.getBoundingClientRect();
             return rect.width>=44 && rect.height>=44 && rect.bottom<=bounds.bottom && rect.left>=bounds.left && rect.right<=bounds.right;
         }),'Both steering keys fit at '+w);
+        const controls=all('#home,#surprise,#radio,#mute,#knob,#power').map(key=>key.getBoundingClientRect());
+        check(controls.length===6 && controls.every((rect,i)=>rect.width>=44 && rect.left>=0 &&
+            rect.right<=w && (!i || controls[i-1].right<=rect.left)),'Radio and physical keys fit at '+w);
     }
     check(track.width>0 && get('#place').textContent==='4th' && get('#lap').textContent==='1/2','Join the starting grid');
     key('keydown','ArrowRight');
@@ -56,6 +81,7 @@ async function run() {
     key('keydown','ArrowRight');
     check(!get('#kart [aria-pressed=true]') && picture()===stopped,'Home releases inputs and stops drawing');
     open('kart');
+    await grid();
     check(get('#lap').textContent==='1/2' && get('#count').textContent==='3','Reopen at the starting lights');
     tap('#close');
     open('rocket');
@@ -115,11 +141,21 @@ async function run() {
     story.querySelector('#start').click();
     story.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'}));
     check(get('#desktop').offsetWidth, 'Escape returns from the story');
+    check(get('#radio').ariaPressed==='false' && !get('#audio audio'),'No radio connection until requested');
+    tap('#radio');
+    const stream=get('#audio audio');
+    check(stream.muted && stream.src==='https://radio.yuga.party/radio.mp3','Play the station with the current mute setting');
+    tap('#radio');
+    check(!stream.isConnected && stream.paused && !stream.hasAttribute('src'),'Disconnect while the radio is starting');
+    tap('#radio');
     tap('#surprise');
+    check(get('#radio').ariaPressed==='true' && get('#audio audio')!==stream,'Another toy keeps the new radio session');
     check(get('#window').offsetWidth, 'The dice opens a toy');
     tap('#power');
+    check(!get('#audio audio') && get('#radio').disabled,'Power off disconnects the feed');
     check(!get('#desktop').offsetWidth && !get('#window').offsetWidth, 'Sleep closes the active app');
     tap('#power');
+    check(!get('#radio').disabled && get('#radio').ariaPressed==='false','Wake with the radio off');
     check(get('#desktop').offsetWidth && get('#volume').value === '0', 'Wake without changing the volume');
     tap('#mute');
     check(Number(get('#volume').value) > 0, 'Restore volume');
@@ -191,9 +227,37 @@ async function run() {
     check(!race().stars,'Start a clean race');
 }
 
+// Chrome requires a real gesture before it accepts a live audio stream.
+const live = document.querySelector('#check-radio');
+live.onclick = async () => {
+    const result = document.querySelector('#radio-result');
+    const doc = frame.contentDocument;
+    const radio = doc.querySelector('#radio');
+    live.disabled = true;
+    result.textContent = 'Connecting…';
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    try {
+        radio.click();
+        const player = doc.querySelector('#audio audio');
+        for (let i=0; i<100 && player.isConnected && !player.currentTime; i++) await wait(100);
+        if (!player.isConnected || !player.currentTime) throw new Error('No live playback');
+        player.pause();
+        for (let i=0; i<20 && player.isConnected; i++) await wait(50);
+        if (player.isConnected || radio.ariaPressed!=='false' || radio.ariaLabel!=='Play Radio Free Home')
+            throw new Error('Device pause left the radio on or reported a connection error');
+        result.textContent = 'PASS Live playback and device pause';
+    } catch (error) {
+        result.textContent = 'FAIL ' + error.message;
+    } finally {
+        if (radio.ariaPressed==='true') radio.click();
+        live.disabled = false;
+    }
+};
+
 window.addEventListener('load', async () => {
     try {
         await run();
+        live.disabled = false;
         results.textContent = checks.length + ' passed\n' + checks.join('\n');
     } catch (error) {
         results.textContent = 'FAIL ' + error.message + '\n' + error.stack;

@@ -131,6 +131,18 @@ h1 img { width: 100%; }
     box-shadow: 0 0 0 2px #524b43,0 1px 1px 3px #fff8;
 }
 #mute { width: 44px; height: 44px; }
+#radio { width:44px; height:44px; border-radius:12px; }
+#radio svg { width:32px; }
+#radio rect { fill:#d2bbff; }
+#radio circle { fill:#fff7e6; }
+#radio:is(:hover,:focus-visible) rect { fill:#b899ff; }
+#radio .waves, #radio .alert { display:none; }
+#radio[aria-pressed=true] rect { fill:#85ef9f; }
+#radio[aria-pressed=true] .waves { display:block; stroke:#145643; }
+#radio[aria-busy=true] rect { fill:#ffca42; }
+#radio.failed rect { fill:#ff8f75; }
+#radio.failed .alert { display:block; stroke:#8e2617; stroke-width:3; }
+#radio:disabled { opacity:.5; }
 #mute[aria-pressed=false] .off, #mute[aria-pressed=true] .on { display: none; }
 #knob {
     position: relative; width: calc(var(--key) * 1.18); aspect-ratio: 1; border-radius: 50%;
@@ -155,6 +167,14 @@ h1 img { width: 100%; }
     #audio { gap: 0; }
     #vents, #badge { display: none; }
 }
+@media (max-width:400px) {
+    #keys button { width:var(--key); }
+    #keys { gap:9px; }
+}
+@media (max-width:350px) {
+    #light { display:none; }
+    #knob { width:44px; }
+}
 /* A window occupies the whole screen, like a cartridge in the console. */
 #window { grid-template-rows: auto minmax(0,1fr); }
 #bar {
@@ -168,6 +188,9 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
 #window section { position: relative; container-type: size; overflow: hidden; }
 #kart { background: #19124e; touch-action: none; }
 #kart canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#kart canvas[hidden] ~ :not(#pit), #kart canvas:not([hidden]) + #pit { display:none; }
+#pit { height:100%; display:grid; place-content:center; justify-items:center; gap:2cqmin; }
+#pit img { width:34cqmin; }
 #race-hud {
     position: absolute; inset: 3% 4% auto; display:flex; align-items:center; justify-content:space-between;
     font: 400 clamp(20px, 6cqmin, 48px)/1 Chewy,sans-serif; pointer-events:none;
@@ -191,12 +214,13 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
 #kart [data-steer="1"] { right:4%; }
 #kart [data-steer] svg { width:65%; stroke-width:4; }
 #kart button:is(:active,[aria-pressed=true]) { transform:translateY(4px); filter:brightness(1.16); box-shadow:0 2px #255480; }
-#kart #again {
+#kart :is(#again,#retry) {
     bottom:47%; left:50%; translate:-50%; width:auto; aspect-ratio:auto; min-height:48px;
     grid-auto-flow:column; gap:.35em; padding:.32em .76em; border-radius:18px;
     font:400 clamp(25px, 7cqmin, 58px)/1 Chewy,sans-serif; background:linear-gradient(#ffec80,#ffb324);
     box-shadow:inset 0 4px 1px #fff9,0 5px #df6726,0 8px 9px #130c40aa;
 }
+#kart #retry { position:static; translate:none; }
 #workshop, #blocks { display: flex; align-items: center; justify-content: space-evenly; flex-direction: column; height: 100%; }
 #workshop .ship { height: min(71cqh, 104cqw); }
 #workshop .ship button { width: 100%; position: relative; }
