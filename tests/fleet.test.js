@@ -25,6 +25,8 @@ async function run() {
         check(find(selector)?.offsetWidth, 'Visible ' + selector);
         find(selector).click();
     };
+    // Start the disposable test disk without any overdue flights from a prior run.
+    localStorage.removeItem('vogon-fleet-v1');
     click('#terminal');
     check(find('#boot').offsetHeight, 'Cold start');
     click('#skip');
