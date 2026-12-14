@@ -30,6 +30,14 @@ async function run() {
     click('#skip');
     check(find('#console-view canvas')?.offsetWidth, 'Bridge shows a hull scan');
     check(!find('#station input')?.offsetWidth && !find('#dos'), 'The bridge has one DOS shell and no simulated prompt');
+    const shell = find('#shell');
+    check(shell.innerText.trim()==='SHELL' && shell.title==='Shell (F9)' && find('#report').innerText.includes('F9 SHELL'),
+        'Introduce only Shell and its shortcut on the bridge');
+    click('[data-cmd="HELP"]');
+    check(!/\bDOS(Box)?\b/i.test(find('#station').innerText),'Let players discover DOS after opening Shell');
+    click('[data-cmd="DISK"]');
+    click('[data-file="README.TXT"]');
+    check(!/\bDOS(Box)?\b/i.test(find('#console-view').innerText),'The fleet disk keeps the surprise');
     const enter = text => {
         check(find('#entry')?.offsetWidth,'Instrument input is visible');
         find('#entry').value=text;
@@ -38,6 +46,8 @@ async function run() {
     click('#tapes');
     enter('ECHO TEA > FILE.TXT');
     check(find('#report').classList.contains('inverse') && find('.track'), 'Tapes reject DOS commands');
+    enter('PLAY | SORT');
+    check(find('#report').innerText.includes('SHELL'),'Point tape operators to Shell for redirection');
     enter('TAPE 3 SCAN');
     enter('SAVE TRIP.TAP');
     check(find('#report').textContent.includes('SAVED'),'Save a typed route');

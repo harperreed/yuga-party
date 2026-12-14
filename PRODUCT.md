@@ -32,7 +32,7 @@ The chart and camera use the same departure and arrival times. Keep camera setti
 
 ## DOS shell
 
-Press F9 or tap DOS Shell to start DOSBox. Type `EXIT` or tap Exit DOS to return to the previous screen.
+Press F9 or tap Shell to start DOSBox. Keep the DOS name off the fleet screens until Shell opens. Type `EXIT` or tap Exit DOS to return to the previous screen.
 While DOS runs, the guest handles function keys. Fleet trips and tapes keep running in the background.
 Use the bridge controls for fleet orders. Only Disk, Tapes and CPU accept typed input outside DOS.
 Keep the host filesystem and shell inaccessible.

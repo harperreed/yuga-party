@@ -159,8 +159,8 @@ function render(page, s, paper, devices, filename) {
                 node('p','F6 DISK   Read files and edit BASIC. RAM files last until reload.\nF10 TAPES   Try TAPE 3 SCAN or SAVE TOUR.TAP. Open CPU for the monitor.'),
                 strip(key('TOWEL'),key('PANIC'))),
                 pane('SYSTEM','REV 4.2',
-                    node('p','F9 DOS SHELL\nDIR /B    List files\nSHIPS     Read the register\nROCKET    Fly Star Courier\nEXIT      Return to the fleet'),
-                    node('p','Send Post.txt copies a letter to A:. Find it in INBOX next time you boot DOS.'),
+                    node('p','F9 SHELL\nDIR /B    List files\nSHIPS     Read the register\nROCKET    Fly Star Courier\nEXIT      Return to the fleet'),
+                    node('p','Send Post.txt copies a letter to A:. Find it in INBOX next time you open Shell.'),
                     strip(key('COLOR ' + (s.color === 'green' ? 'AMBER' : 'GREEN'),'PHOSPHOR'),key('REBOOT'), key('EXIT'))));
         case 'PAPER':
             return node('pre',paper,'paper');
@@ -423,7 +423,7 @@ export function terminal(sound, exit) {
         get('station').hidden = false;
         page = 'BRIDGE';
         refresh();
-        report('VCF/OS 4.2  /  F9 DOS SHELL  /  F10 TAPES');
+        report('VCF/OS 4.2  /  F9 SHELL  /  F10 TAPES');
         tick();
         sound('beep');
         timer = setInterval(()=>tick(true), 120);

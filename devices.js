@@ -19,7 +19,7 @@ export function createDevices() {
     }
     function operate(state,line,now) {
         const [op,...args] = line.trim().toUpperCase().split(/\s+/);
-        if (/[|>]/.test(line)) return fail('USE DOS FOR REDIRECTION');
+        if (/[|>]/.test(line)) return fail('USE SHELL FOR REDIRECTION');
         if (machineCommands.includes(op)) {
             if (!cpu) return fail('VCF-8 OFFLINE');
             return device(state,now,cpu.command(op,args,deck.running));

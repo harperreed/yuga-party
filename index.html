@@ -14,8 +14,9 @@
     <script type="importmap">
         {
             "imports": {
-                "./terminal.js": "./terminal.js?dos",
-                "./fleet.js": "./fleet.js?dos",
+                "./terminal.js": "./terminal.js?shell",
+                "./fleet.js": "./fleet.js?shell",
+                "./devices.js": "./devices.js?shell",
                 "./machine.js": "./machine.js?dos",
                 "./tapes.js": "./tapes.js?dos"
             }
@@ -86,7 +87,7 @@
                         <span>VOGON CONSTRUCTOR FLEET</span>
                         <time id="vclock"></time>
                         <button id="tapes" title="Flight tapes (F10)" aria-keyshortcuts="F10">TAPES</button>
-                        <button id="shell" title="DOS shell (F9)" aria-keyshortcuts="F9">&gt;_ DOS SHELL</button>
+                        <button id="shell" title="Shell (F9)" aria-keyshortcuts="F9">SHELL</button>
                         <button data-cmd="EXIT">[ EXIT ]</button>
                     </div>
                     <nav id="programs" aria-label="Fleet programs"></nav>

@@ -101,7 +101,7 @@ function verse(n) {
 export function files(s) {
     const lines = Object.entries(s.program).map(([n, line]) => n + ' ' + line);
     return {
-        'README.TXT': 'Permanent temporary installation. Installed 1978.\nSHIPS lists the fleet. ROCKET launches Star Courier.\nSent mail appears in INBOX on your next DOS boot.',
+        'README.TXT': 'Permanent temporary installation. Installed 1978.\nSHIPS lists the fleet. ROCKET launches Star Courier.\nOpen Shell again to find sent mail in INBOX.',
         'SHIPS.DAT': s.ships.map((ship, i) => fleet[i] + ' / ' + sectors[ship.at].name + ' / ' + (ship.task?.kind || 'IDLE')).join('\n'),
         'WATCH.LOG': s.log.join('\n'),
         'VERSE.TXT': s.verse || 'PAGE INTENTIONALLY UNBEARABLE. Try COMPOSE.',
