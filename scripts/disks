@@ -3,7 +3,7 @@
 // ABOUTME: Match the browser's import rules and never edit a source ZIP.
 import {execFileSync} from 'node:child_process';
 import {createHash,randomUUID} from 'node:crypto';
-import {lstatSync,mkdirSync,mkdtempDisposableSync,mkdtempSync,readFileSync,readdirSync,utimesSync,writeFileSync} from 'node:fs';
+import {copyFileSync,existsSync,lstatSync,mkdirSync,mkdtempDisposableSync,mkdtempSync,readFileSync,readdirSync,renameSync,utimesSync,writeFileSync} from 'node:fs';
 import {homedir,tmpdir} from 'node:os';
 import {basename,dirname,join,resolve} from 'node:path';
 import {readMedia,configuration,programs} from '../pc/drives.js';
@@ -11,8 +11,9 @@ import {readMedia,configuration,programs} from '../pc/drives.js';
 const help = `Run from the yuga-party checkout with Node 24.4+, Info-ZIP, curl and rsync.
   scripts/disks check [FILE.zip ...]    Inspect files or the main checkout's disks/ folder
   scripts/disks stage NEW_DIR FILE.zip ...    Prepare a fresh library for testing
+  scripts/disks build-pages    Build dist/ from site files and reviewed Internet Archive disks
   scripts/disks publish-private FILE.zip ...    Add to the private Tailscale site
-  scripts/disks publish-public DEST FILE.zip ...    Add publicly downloadable games to yuga.party
+  scripts/disks publish-public DEST FILE.zip ...    Publish via rsync only. For Pages use build-pages.
 DEST must be a mounted directory or SSH rsync path ending in /pc/library.
 Use explicit ZIP paths for every write. Check never publishes anything.`;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -80,6 +81,78 @@ function stage(dir,disks) {
     writeFileSync(join(dir,'index.json'),JSON.stringify(disks.map(d=>d.item),null,2)+'\n',{flag:'wx'});
 }
 
+export function archiveURL({identifier,file,title,program,size,sha256,rights}) {
+    if (![identifier,file,title,program,sha256,rights].every(s=>typeof s==='string' && s.trim()) ||
+        !/^[\w][\w.-]*$/.test(identifier) || !/^[\w][\w .-]*\.zip$/i.test(file) ||
+        !Number.isSafeInteger(size) || size<1 || size>25*1024*1024 || !/^[a-f0-9]{64}$/.test(sha256)) {
+        throw Error('Invalid Archive disk entry: '+title);
+    }
+    return 'https://archive.org/download/'+identifier+'/'+encodeURIComponent(file);
+}
+
+async function download(pin) {
+    let url=new URL(archiveURL(pin));
+    const signal=AbortSignal.timeout(60000);
+    for (let redirects=0;redirects<=5;redirects++) {
+        const response=await fetch(url,{redirect:'manual',signal});
+        if (response.status===200) {
+            const bytes=Buffer.alloc(pin.size);
+            let offset=0;
+            for await (const chunk of response.body) {
+                if (offset+chunk.length>pin.size) throw Error('Unexpected size for '+pin.title);
+                bytes.set(chunk,offset);
+                offset+=chunk.length;
+            }
+            return bytes.subarray(0,offset);
+        }
+        await response.body?.cancel();
+        const location=response.headers.get('location');
+        if (!location || response.status<300 || response.status>=400) throw Error(pin.title+' HTTP '+response.status);
+        url=new URL(location,url);
+        if (url.protocol!=='https:' || url.port || !/(^|\.)archive\.org$/.test(url.hostname)) {
+            throw Error('Unexpected Archive redirect for '+pin.title);
+        }
+    }
+    throw Error('Too many redirects for '+pin.title);
+}
+
+export async function verifyArchive({title,program,size,sha256},bytes) {
+    if (bytes.length!==size) throw Error('Unexpected size for '+title);
+    if (hash(bytes)!==sha256) throw Error('Archive checksum mismatch for '+title);
+    const disk=await readMedia([new File([bytes],'disk.zip')]);
+    configuration({...disk,program});
+    return {item:{title,program,sha256},bytes};
+}
+
+export async function buildPages(target,pins) {
+    if (existsSync(target)) throw Error(target+' already exists. Build in a fresh checkout.');
+    if (!Array.isArray(pins) || !pins.length) throw Error('Empty Archive selection');
+    const disks=[];
+    for (const pin of pins) archiveURL(pin);
+    for (const key of ['title','sha256']) {
+        if (new Set(pins.map(pin=>pin[key])).size!==pins.length) throw Error('Duplicate Archive '+key);
+    }
+    for (const pin of pins) {
+        disks.push(await verifyArchive(pin,await download(pin)));
+        console.log('VERIFIED',pin.title,pin.sha256);
+    }
+    // Never copy a local library, an ignored ZIP or a private checkout into the public site.
+    const paths=execFileSync('git',['ls-files','-z','--',':(glob)*.html',':(glob)*.css',':(glob)*.js',
+        'cpu.wasm','star.svg','art','fonts','toys','pc',':(exclude)pc/library'],{encoding:'utf8'});
+    using temp=mkdtempDisposableSync(join(dirname(target),'.yuga-pages-'));
+    const site=join(temp.path,'site');
+    for (const path of paths.split('\0')) {
+        if (!path || basename(path).startsWith('.')) continue;
+        if (!lstatSync(path).isFile()) throw Error('Expected a regular site file: '+path);
+        const dest=join(site,path);
+        mkdirSync(dirname(dest),{recursive:true});
+        copyFileSync(path,dest);
+    }
+    stage(join(site,'pc/library'),disks);
+    renameSync(site,target);
+    console.log('BUILT',target,disks.length,'Archive disks');
+}
+
 // Send immutable files first. Re-read the live catalog before replacing it.
 export function publish(dir,target,url) {
     const prior = mkdtempSync(join(tmpdir(),'yuga-catalog-'));
@@ -127,6 +200,9 @@ export function publish(dir,target,url) {
 
 async function main([command,...args]) {
     if (!command || command==='--help') return console.log(help);
+    if (command==='build-pages' && !args.length) {
+        return buildPages('dist',JSON.parse(readFileSync('scripts/archive.json')));
+    }
     if (!['check','stage','publish-private','publish-public'].includes(command)) throw Error(help);
     const target = ['stage','publish-public'].includes(command) ? args.shift() : null;
     if (command==='publish-public' && !/^(?:[\w][\w.-]*@?[\w.-]*:)?\/(?:[\w.-]+\/)*pc\/library\/?$/.test(target || '')) {
