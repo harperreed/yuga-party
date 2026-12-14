@@ -1,0 +1,113 @@
+// ABOUTME: Run the picture desktop and physical controls of the Vogon computer.
+// ABOUTME: Send every exit through the same cleanup, including power and Surprise.
+
+import { play } from './music.js';
+import { rocketLab, brickCity, alienBand, bubbleBay } from './toys.js';
+
+const get = id => document.getElementById(id);
+const desktop = get('desktop');
+const panel = get('window');
+const volume = get('volume');
+const apps = [...document.querySelectorAll('[data-app]')];
+let previous = 60;
+let audio;
+let lastApp;
+let cleanup;
+const leave = {rocket: rocketLab(sound), band: alienBand(sound), whale: bubbleBay(sound)};
+brickCity(sound);
+
+function sound(name) {
+    if (!Number(volume.value)) return;
+    try {
+        audio ??= new AudioContext();
+        if (audio.state === 'suspended') audio.resume().catch(silence);
+        play(audio, name, volume.value / 100);
+    } catch {
+        silence();
+    }
+}
+
+function silence() {
+    volume.value = 0;
+    applyVolume();
+}
+
+function applyVolume() {
+    const value = Number(volume.value);
+    if (value) previous = value;
+    get('mute').ariaPressed = String(!value);
+    get('knob').style.setProperty('--angle', (value - 50) * 2.7 + 'deg');
+    if (!value && audio) {
+        audio.close();
+        audio = null;
+    }
+}
+
+volume.oninput = applyVolume;
+volume.onchange = () => sound('bell');
+get('mute').onclick = () => {
+    volume.value = Number(volume.value) ? 0 : previous;
+    applyVolume();
+    sound('bell');
+};
+
+function clock() {
+    const now = new Date();
+    document.querySelector('time').textContent = now.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+    setTimeout(clock, 60000 - now.getSeconds() * 1000);
+}
+clock();
+
+function home() {
+    cleanup?.();
+    cleanup = null;
+    for (const toy of panel.querySelectorAll('section, iframe')) toy.hidden = true;
+    panel.hidden = get('wake').hidden = true;
+    get('power').ariaPressed = 'true';
+    desktop.hidden = false;
+    lastApp?.focus({preventScroll: true});
+}
+
+function openToy(button) {
+    home();
+    lastApp = button;
+    const app = button.dataset.app;
+    desktop.hidden = true;
+    panel.hidden = false;
+    panel.querySelector('h2').textContent = button.textContent;
+    const toy = get(({whale:'whale-room', story:'book'})[app] || app);
+    toy.hidden = false;
+    cleanup = leave[app];
+    sound('bell');
+    get('close').focus({preventScroll: true});
+    if (app === 'story') {
+        toy.src = 'story.html';
+        cleanup = () => toy.removeAttribute('src');
+    }
+}
+
+for (const button of apps) button.onclick = () => openToy(button);
+get('book').addEventListener('note', event => sound(event.detail));
+get('book').addEventListener('exit', home);
+get('home').onclick = get('close').onclick = get('wake').onclick = home;
+get('surprise').onclick = () => {
+    const choices = apps.filter(button => lastApp !== button);
+    openToy(choices[Math.floor(Math.random() * choices.length)]);
+};
+get('power').onclick = () => {
+    const sleep = get('wake').hidden;
+    home();
+    if (sleep) {
+        desktop.hidden = true;
+        get('wake').hidden = false;
+        get('power').ariaPressed = 'false';
+        get('wake').focus();
+    }
+};
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') home();
+});
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !get('band').hidden) leave.band();
+});

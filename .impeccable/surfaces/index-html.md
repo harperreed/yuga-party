@@ -5,16 +5,17 @@ primary_target: "index.html"
 related_targets: []
 ---
 
-# Supernova Yuga
+# Vogon Universe
 ## Direction contract
-THESIS — Play the sounds inside a bilingual bedtime book. A child can join in while a grown-up reads.
 
-OWN-WORLD — Matte midnight gouache, luminous butter yellow and rocket red, big uneven book lettering and rounded controls.
+THESIS — A five-year-old can run a spaceship computer with pictures, sounds, and chunky keys.
 
-STORY — Bring Lulu on a dream flight. Gather three silly sounds and play the Moon's party together.
+OWN-WORLD — A cream plastic case, recessed glass, a hardware volume knob, a green power lamp, blue and yellow keys. Matte clay toys live on a violet desktop.
 
-FIRST VIEWPORT — The rocket shoots up over Chicago on the right. Supernova Yuga fills the sky on the left. A yellow launch button sits beneath the Japanese title. On phones, float the illustration above the words. Touch a sound to send painted sparks flying.
+STORY — Open an app with one tap. Make something, fly it, listen to it, or pop it. Home always works.
 
-FORM — 4. Illustrated two-page musical spread. seed:16d471a06572a378
+FIRST VIEWPORT — A curved starry screen holds four toy icons around a modular rocket. The title sits above it. The bottom case holds the physical keys and speaker. Desktop icons launch full-screen windows. The rocket flies where you touch.
+
+FORM — 6. Toy spaceship computer, “a skeumorphic computer interface”. seed:1b779d28870dd6b3
 
 FINISH — unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

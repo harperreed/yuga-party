@@ -39,7 +39,12 @@ async function run() {
     const pilot = get('#cabin img').src;
     tap('#launch');
     check(get('#flight').offsetWidth && get('#flight img.cabin').src === pilot, 'Fly the assembled rocket');
+    const star = get('#flight .star');
+    check(star?.offsetWidth, 'Fly toward a star');
+    star.click();
+    check(!star.isConnected, 'Collect a star');
     home();
+    check(!get('#flight .star'), 'Landing clears the stars');
     open('rocket');
     check(!get('#flight').offsetWidth && get('#cabin img').src === pilot, 'Home lands the rocket and keeps the pilot');
     tap('#close');
@@ -71,7 +76,11 @@ async function run() {
     open('story');
     await new Promise(resolve => get('#book').addEventListener('load', resolve, { once: true }));
     check(get('#book').contentDocument.querySelector('#start').offsetWidth, 'Open the bedtime book');
-    home();
+    const story = get('#book').contentDocument;
+    check(!story.querySelector('#sound').offsetWidth, 'One volume control in Story Time');
+    story.querySelector('#start').click();
+    story.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'}));
+    check(get('#desktop').offsetWidth, 'Escape returns from the story');
     tap('#surprise');
     check(get('#window').offsetWidth, 'The dice opens a toy');
     tap('#power');

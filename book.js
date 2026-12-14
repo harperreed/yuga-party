@@ -68,6 +68,8 @@ const echo = byId('echo');
 const heading = document.querySelector('h2');
 let page = -1;
 let audio;
+const computer = window.frameElement?.id === 'book' ? window.frameElement : null;
+if (computer) sound.hidden = true;
 let echoTimer;
 let beatTimer;
 const tune = [];
@@ -86,6 +88,10 @@ function unavailable() {
 }
 
 function listen(name) {
+    if (computer) {
+        computer.dispatchEvent(new CustomEvent('note', { detail: name }));
+        return;
+    }
     if (sound.ariaPressed !== 'true') return;
     try {
         audio ??= new AudioContext();
@@ -215,6 +221,7 @@ byId('home').onclick = byId('replay').onclick = () => show(-1);
 byId('next').onclick = () => show(page + 1);
 byId('back').onclick = () => show(page - 1);
 document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') computer?.dispatchEvent(new Event('exit'));
     if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
     if (event.key === 'ArrowLeft' && page >= 0) show(page - 1);
     if (event.key === 'ArrowRight' && page < pages.length - 1) {

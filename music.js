@@ -1,7 +1,7 @@
 // ABOUTME: Make the story sounds locally with short Web Audio envelopes.
 // ABOUTME: Each voice stops itself so overlapping taps can ring out together.
 
-export function play(audio, sound) {
+export function play(audio, sound, gain = 1) {
     const now = audio.currentTime;
     function note(type, pitch, endPitch, delay, length, volume) {
         const voice = audio.createOscillator();
@@ -11,13 +11,25 @@ export function play(audio, sound) {
         voice.frequency.setValueAtTime(pitch, start);
         voice.frequency.exponentialRampToValueAtTime(endPitch, start + length);
         level.gain.setValueAtTime(0, start);
-        level.gain.linearRampToValueAtTime(volume, start + 0.012);
+        level.gain.linearRampToValueAtTime(volume * gain, start + 0.012);
         level.gain.exponentialRampToValueAtTime(0.0001, start + length);
         voice.connect(level).connect(audio.destination);
         voice.start(start);
         voice.stop(start + length);
     }
 
+    const voices = {
+        harp: ['sine', 659, 659, .64], drum: ['sine', 160, 44, .35],
+        whistle: ['sine', 780, 832, .35], mallet: ['triangle', 988, 988, .32],
+        accordion: ['triangle', 330, 330, .68], horn: ['triangle', 392, 440, .41],
+        snap: ['triangle', 800, 150, .09], pop: ['sine', 330, 1440, .18]
+    };
+    if (voices[sound]) {
+        const [type, pitch, endPitch, length] = voices[sound];
+        note(type, pitch, endPitch, 0, length, sound === 'drum' ? .29 : .135);
+        if (sound === 'accordion') note(type, 494, 494, 0, length, .09);
+        return;
+    }
     if (sound === 'bell') {
         for (const delay of [0, .24]) {
             note('sine', 988, 988, delay, .68, .18);
