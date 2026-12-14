@@ -10,9 +10,9 @@ The fleet test writes to the simulated disk on that origin.
 Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.
 Open /tests/fleet.html for fleet.js, terminal.js, scope.js, fleet.css and the desktop controls.
 That page also checks the meshes in rockets.js and the live viewer in projection.js and survey.js.
-It covers shell.js, the command prompt, pipes, temporary files and dispatch from the shell.
+It checks devices.js, the instrument editors, BASIC, the disk viewer and edits in another terminal.
 It runs cpu.wasm through machine.js and checks tapes.js, orbit.js and instruments.js.
-Open /tests/dos.html for the PC in pc/, the fleet controls and the RAM disk in shell.js.
+Open /tests/dos.html for the PC in pc/, both shell controls, the inbox and RAM files in devices.js.
 This runs DOSBox and the actual ROCKET.COM program. Check the DOS prompt with a physical keyboard too.
 Open /tests/drives.html for pc/drives.js, cabinet.js, peripherals.js, pc.js, disk assets and pc/stick.com.
 It writes test copies to IndexedDB. Use a disposable origin.

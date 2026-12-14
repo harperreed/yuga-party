@@ -7,8 +7,8 @@ export const cards = ['1','2','3','4','5','6','SCAN','BUILD','POEM','RADIO'];
 export const limit = 12;
 export const tapeCommands = ['TAPE','PUNCH','CUT','ERASE','PLAY','STOP','HOLD','RESUME','DEMO','PASS','SAVE','LOAD'];
 const demo = ['3','SCAN','RADIO','5','SCAN','POEM'];
-const ok = (text,sound='drive') => ({page:'SHELL',message:text,text,sound});
-const fail = message => ({page:'SHELL',message,error:true,text:'? '+message,sound:'drum'});
+const ok = (text,sound='drive') => ({message:text,text,sound});
+const fail = message => ({message,error:true,text:'? '+message,sound:'drum'});
 const label = token => sectors[Number(token)-1]?.name || token;
 
 export function createDeck(machine) {

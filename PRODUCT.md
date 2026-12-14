@@ -20,24 +20,22 @@ Home and EXIT return to the toys. Escape does the same outside DOS.
 The computer's sound controls work throughout.
 
 Use the soft keys to pilot ships, approve projects, read mail, file poetry and move cargo.
-The command line also accepts numbered BASIC statements. Never run them as host code.
+Open Disk with F6 to edit numbered BASIC statements. Never run them as host code.
 Keep the simulated disk in local storage under `vogon-fleet-v1`. Leave unreadable disks intact and run in memory.
 Store completion times so a ship can finish work while the terminal sleeps.
 
 Open 3D Scope from the bridge. Drag to rotate a ship. Tap a module or use PART to inspect it.
 The arrow keys rotate a focused model. Enter steps through the parts.
 Use WIRE for hidden lines, SPLIT to separate modules, ZOOM to magnify and FIT to reset the camera.
-TEST runs a three-second engine trial at the dock. Outside the shell, GO opens the flight camera.
+TEST runs a three-second engine trial at the dock. GO opens the flight camera.
 The chart and camera use the same departure and arrival times. Keep camera settings off the saved disk.
 
-## Shell
+## DOS shell
 
-Press F9, tap Shell or type SHELL. F9 returns to the bridge. EXIT returns to the desktop.
-Keep orders in the transcript. GO and BUILD work in the background. SCOPE opens the 3D viewer.
-Use Tab for completion and arrow keys for history. Ctrl-C cancels input. Ctrl-L clears the screen.
-Pipe text through FIND or SORT. Use > to write a RAM file and >> to append.
-The Disk viewer shares those files. Keep the 16 RAM files, command history and scrollback in this tab until reload.
-Only accept simulated commands. Keep the host filesystem and shell inaccessible.
+Press F9 or tap DOS Shell to start DOSBox. Type `EXIT` or tap Exit DOS to return to the previous screen.
+While DOS runs, the guest handles function keys. Fleet trips and tapes keep running in the background.
+Use the bridge controls for fleet orders. Only Disk, Tapes and CPU accept typed input outside DOS.
+Keep the host filesystem and shell inaccessible.
 
 ## Flight tapes
 
@@ -46,13 +44,13 @@ Erase clears the loaded tape. Tap planets and action keys to append cards. Tap a
 The reader locks the tape and remembers the pilot at launch. Hold pauses before the next card.
 Stop, Home and reboot cancel future cards. Flights and construction already started still finish.
 
-Use `TAPE 3 SCAN BUILD 5 RADIO` to replace a tape or `PUNCH POEM` to append a card.
+In Tapes, use `TAPE 3 SCAN BUILD 5 RADIO` to replace a tape or `PUNCH POEM` to append a card.
 Use `SAVE TOUR.TAP` and `PLAY TOUR.TAP` for the tab’s RAM disk. A tape holds up to 12 cards.
 SCAN records a stamp on the fleet disk. PASS shows the passport. Tap a stamp to hear its station.
 
 ## VCF-8
 
-Open CPU in Tapes or type MON. The Rust interpreter runs inside an isolated Wasm instance.
+Open CPU in Tapes. The Rust interpreter runs inside an isolated Wasm instance.
 The browser drives the clock and handles display, sound and dispatch. The module imports no host functions.
 Use STEP to run one instruction. EXEC starts the clock. HALT stops it. REG shows the registers.
 Numbers use hexadecimal. OPCODES lists the instruction set. PEEK and POKE move the monitor's memory view.
@@ -64,7 +62,7 @@ Try `ASM LDI 41; OUT 01; HLT`, then STEP twice. The teletype prints A.
 
 ## DOS PC
 
-Tap DOS on the bridge or type `DOS` in the shell. The PC runs DOSBox in a browser worker.
+The PC runs DOSBox in a browser worker.
 Use the hardware keyboard or tap Keys. Try `VER`, `DIR`, `SHIPS` or `TYPE TEA.SYS`.
 The guest takes a snapshot of the fleet's system files at boot. It cannot mount host drives.
 DOSBox provides the DOS prompt and executes real x86 programs. We ship no Microsoft system files.
@@ -73,7 +71,9 @@ Run `ROCKET` for Star Courier. Steer with the arrows. Space boosts. Escape lands
 Tap Send Log to copy the result to fleet RAM. Each landing replaces the previous result on C:.
 For a letter, try `ECHO TEA PLEASE > POST.TXT` and tap Send Post.txt.
 Both controls copy up to 4 KiB of ASCII text. Each copy takes a free name.
-Exit DOS returns to the last fleet screen. Read the copy with `TYPE POST.TXT` or `TYPE FLIGHT.LOG`.
+Read the copies in Disk. Tapes and mail share 16 RAM files until reload. Delete individual RAM files from their viewer.
+The next Fleet DOS boot copies mail into C:\\INBOX. Try `TYPE INBOX\POST.TXT` or `TYPE INBOX\FLIGHT.LOG`.
+The guest starts with a fresh C: drive. Use Disks to save other files before exiting.
 
 The PC starts with a 486, 16 MB of RAM, S3 SVGA, Sound Blaster 16 and OPL3.
 The case knob and mute key control the DOS audio. Press a key or tap inside DOS to enable sound.

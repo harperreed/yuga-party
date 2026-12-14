@@ -1,5 +1,5 @@
 // ABOUTME: Present the flight deck, customs stamps and the live machine monitor.
-// ABOUTME: The keyboard and touch panel send the same operations to the shell.
+// ABOUTME: The keyboard and touch panel send operations to the same devices.
 
 import { sectors, fleet } from './fleet.js';
 import { cards,limit } from './tapes.js';

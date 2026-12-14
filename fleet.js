@@ -101,7 +101,7 @@ function verse(n) {
 export function files(s) {
     const lines = Object.entries(s.program).map(([n, line]) => n + ' ' + line);
     return {
-        'README.TXT': 'Permanent temporary installation. Installed 1978.\nUse HELP for the manual. Try TEA, TOWEL, 42 or PANIC.',
+        'README.TXT': 'Permanent temporary installation. Installed 1978.\nSHIPS lists the fleet. ROCKET launches Star Courier.\nSent mail appears in INBOX on your next DOS boot.',
         'SHIPS.DAT': s.ships.map((ship, i) => fleet[i] + ' / ' + sectors[ship.at].name + ' / ' + (ship.task?.kind || 'IDLE')).join('\n'),
         'WATCH.LOG': s.log.join('\n'),
         'VERSE.TXT': s.verse || 'PAGE INTENTIONALLY UNBEARABLE. Try COMPOSE.',
@@ -137,7 +137,7 @@ export function runBasic(program) {
 
 const fail = message => ({error: true, message});
 const view = (page, message = 'READY') => ({page, message});
-const output = text => ({...view('SHELL'), text});
+const output = text => ({...view('PAPER'), text});
 
 export function execute(s, input, now, pilot=s.active) {
     const line = input.trim();
@@ -182,9 +182,7 @@ export function execute(s, input, now, pilot=s.active) {
             log(s, receipt);
             return view('CRANE', receipt);
         }
-        case '?': return view('HELP');
         case 'EXIT': case 'REBOOT': return view(op);
-        case 'CLS': return view('SHELL');
         case 'SHIP':
             if (!s.ships[index]) return fail('USE SHIP 1 TO 4');
             s.active = index;
@@ -220,16 +218,12 @@ export function execute(s, input, now, pilot=s.active) {
             post(s, 'ARTS COUNCIL', 'Re: stanza ' + s.stanza + '. Your poem made the filing cabinet cry. We have promoted it to a fountain.');
             log(s, 'VERSE ' + s.stanza + ' SENT TO ARTS COUNCIL');
             return view('TELEX', 'REPLY RECEIVED');
-        case 'DIR': return output(Object.keys(files(s)).join('\n'));
-        case 'TYPE':
-            return Object.hasOwn(files(s), arg) ? output(files(s)[arg]) : fail('FILE NOT FOUND / TRY DIR');
-        case 'BASIC': case 'LIST': return output(files(s)['DEMO.BAS']);
-        case 'RUN': return output([...runBasic(s.program), 'READY.'].join('\n'));
+        case 'LIST': return view('DISK');
+        case 'RUN': return {...view('DISK'),text:[...runBasic(s.program), 'READY.'].join('\n')};
         case 'COLOR':
             if (!['GREEN','AMBER'].includes(arg)) return fail('USE COLOR GREEN OR COLOR AMBER');
             s.color = arg.toLowerCase();
             return {message:'PHOSPHOR / ' + arg};
-        case 'TEA': return output(files(s)['TEA.SYS']);
         case 'TOWEL': return output('TOWEL LOCATED.\nIT WAS WEARING YOUR UNIFORM.');
         case 'PANIC': return output("DON’T PANIC.\nPlease panic in alphabetical order.");
         default:
@@ -239,8 +233,8 @@ export function execute(s, input, now, pilot=s.active) {
                     if (!Object.hasOwn(s.program, op) && Object.keys(s.program).length >= 32) return fail('PROGRAM FULL');
                     s.program[op] = line.slice(op.length).trim();
                 } else delete s.program[op];
-                return output(files(s)['DEMO.BAS']);
+                return view('DISK');
             }
-            return fail('UNKNOWN COMMAND / TRY HELP');
+            return fail('UNKNOWN FLEET ORDER');
     }
 }

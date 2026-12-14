@@ -74,28 +74,18 @@
                         <strong>VCF/OS</strong>
                         <span>VOGON CONSTRUCTOR FLEET</span>
                         <time id="vclock"></time>
-                        <button id="dos" title="Boot the 486 PC">DOS</button>
                         <button id="tapes" title="Flight tapes (F10)" aria-keyshortcuts="F10">TAPES</button>
-                        <button id="shell" title="Toggle shell (F9)" aria-keyshortcuts="F9">&gt;_ SHELL</button>
+                        <button id="shell" title="DOS shell (F9)" aria-keyshortcuts="F9">&gt;_ DOS SHELL</button>
                         <button data-cmd="EXIT">[ EXIT ]</button>
                     </div>
                     <nav id="programs" aria-label="Fleet programs"></nav>
                     <div id="console-view" tabindex="-1"></div>
                     <div id="report" role="status"></div>
-                    <form id="prompt">
-                        <label for="command">A:&gt;</label>
-                        <input id="command" maxlength="100" aria-label="Fleet command" autocomplete="off"
-                            autocapitalize="characters" spellcheck="false" placeholder="HELP">
+                    <form id="editor" hidden>
+                        <label for="entry"></label>
+                        <input id="entry" maxlength="100" autocomplete="off" autocapitalize="characters" spellcheck="false">
                         <button>RETURN</button>
                     </form>
-                    <div id="shell-keys" hidden>
-                        <button data-cmd="HELP">HELP</button>
-                        <button data-cmd="FLEET">FLEET</button>
-                        <button data-cmd="DIR">DIR</button>
-                        <button id="complete">TAB</button>
-                        <button id="earlier" aria-label="Previous command">UP</button>
-                        <button id="later" aria-label="Next command">DN</button>
-                    </div>
                 </div>
             </section>
         </div>

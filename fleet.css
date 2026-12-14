@@ -1,4 +1,4 @@
-/* ABOUTME: A phosphor display, soft keys and command line for Fleet OS. */
+/* ABOUTME: A phosphor display, soft keys and instrument editors for Fleet OS. */
 /* ABOUTME: Keep navigation and input fixed while the terminal paper scrolls. */
 @font-face { font-family: 'VT323'; src: url(fonts/vt323.ttf); font-display: swap; }
 #terminal {
@@ -48,7 +48,7 @@
     height: 100%; display: grid; grid-template-columns: minmax(0,1fr);
     grid-template-rows: auto auto minmax(0,1fr) auto auto;
 }
-#masthead, #prompt, #programs, .row { display: flex; align-items: center; }
+#masthead, #editor, #programs, .row { display: flex; align-items: center; }
 #masthead { gap: 1em; border-bottom: 3px double var(--phosphor); padding-bottom: .2em; }
 #masthead strong { font-weight: normal; font-size: 1.28em; background: var(--phosphor); color: var(--off); padding: .04em .32em; }
 #vclock { margin-left: auto; }
@@ -77,14 +77,14 @@
 #fleet .meter { margin: .2em .6em; height: .55em; border: 1px solid var(--line); padding: 2px; }
 #fleet .meter div { height: 100%; background: repeating-linear-gradient(90deg,var(--phosphor) 0 .45em,transparent .45em .52em); }
 #report { border-block: 1px solid var(--line); margin: .35em 0; padding: .2em .35em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#prompt { gap: .35em; font-size: 1.12em; }
-#command {
+#editor { gap: .35em; font-size: 1.12em; }
+#entry {
     color: inherit; font: inherit; text-shadow: inherit; text-transform: inherit; border: none;
     background: transparent; flex: 1; min-width: 0; caret-color: currentColor; outline: none !important;
 }
-#command:focus { box-shadow: inset 0 -1px var(--line); }
-#command::placeholder { color: var(--low); }
-#prompt button { background: var(--tint); border: 1px solid var(--line); }
+#entry:focus { box-shadow: inset 0 -1px var(--line); }
+#entry::placeholder { color: var(--low); }
+#editor button { background: var(--tint); border: 1px solid var(--line); }
 @container (max-width: 800px) {
     #fleet { padding: 14px 12px; }
     #masthead { gap: .4em; }
@@ -93,7 +93,7 @@
     #programs small { display: none; }
     #fleet .split { grid-template-columns: 1fr; height: auto; }
     #fleet .scope { min-height: 9em; }
-    #fleet .row, #fleet .strip button, #programs button, #prompt button { min-height: 39px; }
+    #fleet .row, #fleet .strip button, #programs button, #editor button { min-height: 39px; }
     #report { font-size: .95em; }
 }
 @container (max-width: 540px) {
@@ -138,26 +138,10 @@
 }
 #fleet #shell { background: var(--phosphor); color: var(--off); text-shadow: none; white-space: nowrap; }
 #fleet #shell:hover { background: var(--low); }
-#station.shell { grid-template-rows: auto minmax(0,max-content) auto minmax(1.5em,1fr) auto; }
-.shell #console-view { cursor: text; }
-#fleet .shell .paper { border: 0; line-height: 1.15; padding: .6em 0 0; }
-.shell #report { grid-row: 4; align-self: end; color: var(--low); font-size: .9em; margin: 0; border-bottom: 0; }
-.shell #report.inverse { color: var(--off); }
-.shell #prompt { grid-row: 3; padding: 0; font-size: 1em; }
-.shell #command { caret-shape: block; }
-.shell #command:focus { box-shadow: none; }
-#shell-keys { display: flex; border-top: 1px solid var(--line); padding-top: .3em; gap: .3em; }
-#shell-keys button { flex: 1; padding: .2em .1em; background: var(--tint); }
-#shell-keys button:hover { color: var(--off); background: var(--phosphor); }
 @container (max-width: 800px) {
     #masthead > span { display: none; }
-    #shell-keys button { min-height: 39px; }
 }
-@container (max-width: 370px) {
-    #vclock { display: none; }
-    #shell { margin-left: auto; }
-}
-#tapes, #dos { border: 1px solid currentColor; }
+#tapes { border: 1px solid currentColor; }
 #pc { width:100%; height:100%; border:0; }
 #station.devices { grid-template-rows: auto minmax(0,1fr) auto auto; }
 .devices #console-view { padding-top: .35em; }
@@ -205,12 +189,11 @@
     #fleet .monitor pre { padding:.25em .55em; }
     #fleet .monitor .video { min-height:8.5em; }
     #fleet #vclock { display:none; }
-    #dos { margin-left:auto; }
+    #tapes { margin-left:auto; }
 }
 @container (max-width: 370px) {
     #fleet #masthead { gap:.16em; }
     #fleet #masthead button { padding-inline:.24em; }
-    #fleet #shell { margin-left:0; }
     #fleet .stamp { font-size:.8em; }
 }
 @container (max-width: 308px) {

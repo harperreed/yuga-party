@@ -1,7 +1,6 @@
 // ABOUTME: Test the DOS mail boundary and run real 16-bit programs on the flight computer.
-// ABOUTME: Check their output through fleet commands after ejecting the guest.
-import { createShell } from '../shell.js';
-import { createFleet } from '../fleet.js';
+// ABOUTME: Open DOS from both controls and read returned files on the fleet disk.
+import { createDevices } from '../devices.js';
 
 const frame = document.querySelector('iframe');
 const results = document.querySelector('#results');
@@ -18,35 +17,30 @@ async function until(condition, message) {
 }
 
 async function run() {
-    const shell = createShell();
-    const state = createFleet();
-    const read = line => shell.execute(state,line,Date.now(),[]);
-    read('echo mine > post.txt');
-    check(shell.receivePost('').error,'Reject an empty letter');
-    check(shell.receivePost('x'.repeat(4097)).error,'Reject an oversized letter');
-    check(shell.receivePost('bad\0text').error,'Reject binary mail');
-    check(shell.receivePost('GO 4\r\n> abc').message.includes('POST1.TXT'),'Allocate a free name');
-    check(read('type post.txt').text==='mine' && read('type post1.txt').text==='GO 4\n> abc','Keep both files as text');
-    for (let i=0;i<14;i++) read('echo hi > t'+i);
-    check(shell.receivePost('too many').error,'Respect the RAM disk limit');
+    const devices = createDevices();
+    devices.receivePost('mine');
+    check(devices.receivePost('').error,'Reject an empty letter');
+    check(devices.receivePost('x'.repeat(4097)).error,'Reject an oversized letter');
+    check(devices.receivePost('bad\0text').error,'Reject binary mail');
+    check(devices.receivePost('GO 4\r\n> abc').message.includes('POST1.TXT'),'Allocate a free name');
+    check(devices.ram.get('POST.TXT')==='mine' && devices.ram.get('POST1.TXT')==='GO 4\n> abc','Keep both files as text');
+    for (let i=0;i<14;i++) devices.receivePost('hi');
+    check(devices.receivePost('too many').error,'Respect the RAM disk limit');
 
     const el = id => frame.contentDocument.getElementById(id);
-    const order = line => {
-        el('command').value=line;
-        el('prompt').requestSubmit();
-    };
+    const click=selector=>frame.contentDocument.querySelector(selector).click();
     el('terminal').click();
     el('skip').click();
-    order('shell');
-    order('dos');
-    check(el('pc') && el('station').hidden,'Enter DOS from the shell');
+    el('shell').click();
+    check(el('pc') && el('station').hidden,'The shell button boots DOS directly');
     el('home').click();
     check(!el('pc') && !el('desktop').hidden,'Home cancels boot');
     el('terminal').click();
     el('skip').click();
-    el('dos').click();
+    const f9=()=>frame.contentDocument.dispatchEvent(new KeyboardEvent('keydown',{key:'F9',bubbles:true,cancelable:true}));
+    f9();
     const pc = selector => el('pc')?.contentDocument?.querySelector(selector);
-    await until(()=>pc('body')?.dataset.mode==='dos','DOS prompt ready');
+    await until(()=>pc('body')?.dataset.mode==='dos','F9 boots directly into DOS');
     check(pc('body').scrollWidth<=pc('body').clientWidth,'Fit phone glass');
     frame.width=844;
     frame.height=390;
@@ -57,11 +51,14 @@ async function run() {
     frame.height=844;
     pc('#send').click();
     await until(()=>pc('output').textContent.includes('EMPTY'),'Handle missing post');
-    pc('#type').click();
-    for (const key of [...'ECHO SPACE TEA>POST.TXT','Enter']) {
-        pc('#keys [data-key="'+(key===' '?'Space':key)+'"]').click();
-        await sleep(48);
+    async function type(line) {
+        if (pc('#keys').hidden) pc('#type').click();
+        for (const key of [...line,'Enter']) {
+            pc('#keys [data-key="'+CSS.escape(key===' '?'Space':key)+'"]').click();
+            await sleep(48);
+        }
     }
+    await type('ECHO SPACE TEA>POST.TXT');
     pc('#type').click();
     pc('#rocket').click();
     await until(()=>pc('body').dataset.mode==='flight','Run ROCKET.COM');
@@ -83,22 +80,42 @@ async function run() {
     await until(()=>pc('output').textContent.includes('FLIGHT.LOG'),'Send the flight report');
     pc('#back').click();
     check(!el('pc') && !el('station').hidden,'Eject PC');
-    order('shell');
-    order('type post.txt');
+    const disk=()=>click('[data-cmd="DISK"]');
+    disk();
+    click('[data-file="POST.TXT"]');
     check(el('console-view').textContent.toLowerCase().includes('space tea'),'Landing preserves outgoing mail');
-    order('type flight.log');
+    disk();
+    click('[data-file="FLIGHT.LOG"]');
     check(el('console-view').textContent.includes('STAR COURIER'),'Read DOS output on A:');
-    order('dos');
+    el('shell').click();
     await until(()=>pc('body')?.dataset.mode==='dos','Boot a fresh disk');
     pc('#send').click();
     await until(()=>pc('output').textContent.includes('EMPTY'),'Clear C: between sessions');
-    pc('#type').click();
-    for (const key of ['E','X','I','T','Enter']) {
-        pc('#keys [data-key="'+key+'"]').click();
-        await sleep(48);
-    }
+    await type('TYPE INBOX\\POST.TXT>POST.TXT');
+    pc('#send').click();
+    await until(()=>pc('output').textContent.includes('POST1.TXT'),'Read the last letter through DOS redirection');
+    pc('#disks').click();
+    pc('[data-disk="fleet"]').click();
+    await until(()=>pc('#start'),'Choose the Fleet DOS disk');
+    pc('#start').click();
+    await until(()=>pc('body').dataset.mode==='dos' && !pc('#cabinet').open,'Boot Fleet DOS without leaving the shell');
+    await type('TYPE INBOX\\POST1.TXT>POST.TXT');
+    pc('#send').click();
+    await until(()=>pc('output').textContent.includes('POST2.TXT'),'Refresh INBOX when swapping disks');
+    await type('EXIT');
     await until(()=>!el('pc') && !el('station').hidden,'Typing EXIT returns control to Fleet OS');
-    order('dos');
+    check(frame.contentDocument.activeElement===el('shell'),'Restore keyboard focus on eject');
+    check(el('console-view').textContent.includes('STAR COURIER'),'Return to the previous fleet page');
+    disk();
+    click('[data-file="POST2.TXT"]');
+    check(el('console-view').textContent.toLowerCase().includes('space tea'),'Read the newly sent copy after a disk swap');
+    disk();
+    click('[data-file="POST1.TXT"]');
+    check(el('console-view').textContent.toLowerCase().includes('space tea'),'DOS reads the original text from the inbox');
+    click('#discard');
+    check(!frame.contentDocument.querySelector('[data-file="POST1.TXT"]') && frame.contentDocument.querySelector('[data-file="POST.TXT"]'),
+        'Discard only the selected RAM copy');
+    f9();
     el('power').click();
     check(!el('pc') && !el('wake').hidden,'Power ejects the guest');
     el('wake').click();

@@ -60,7 +60,7 @@ async function run() {
     const host=id=>frame.contentDocument.getElementById(id);
     host('terminal').click();
     host('skip').click();
-    host('dos').click();
+    host('shell').click();
     const pc=sel=>host('pc')?.contentDocument?.querySelector(sel);
     const click=sel=>pc(sel).click();
     const program=()=>pc('#running')?.textContent.trim();
@@ -97,7 +97,7 @@ async function run() {
     await until(()=>pc('#hint').textContent.includes('SAVED'),'Commit a disk to IndexedDB');
     click('#close');
     click('#back');
-    host('dos').click();
+    host('shell').click();
     await until(()=>pc('body')?.dataset.mode==='dos','Power cycle');
     click('#disks');
     click('[data-tab="saves"]');

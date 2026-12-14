@@ -105,14 +105,14 @@ Honor reduced motion by keeping those cues without bouncing the toys.
 Keep the case and hardware keys in place when Fleet OS takes over the glass.
 Use VT323, square controls, fine scan lines and monochrome vector plots.
 Set the phosphor to green by default. Let the operator switch to amber.
-Keep the program keys, status line and command prompt visible while the work area scrolls.
+Keep the program keys and status line visible while the work area scrolls.
 Use two rows of four soft keys on phones. Hide the desktop clock on very narrow screens.
 Use the same shaded model on the bridge and in the inspection scope.
 Light the hull with the active phosphor. Trace visible seams in wire mode.
 Keep the selected module bright and dim its neighbours. Zoom toward the selected part.
 When the operator requests reduced motion, stop idle rotation and show the separated parts immediately.
-In the shell, put the prompt directly below the transcript. Keep the status line and touch keys below it.
-Show the bridge key in the same position as the shell key.
+Give DOS one shell key and one shortcut, F9. Return focus to that key after EXIT.
+Reserve the command prompt for DOS. Label the separate editors for BASIC, tape instructions and CPU operations.
 In Tapes, show the rocket beside its planet. Use the same six globe drawings for controls and passport stamps.
 Mark the active card with inverse video. Show the four device bits as punched holes.
 Keep the machine monitor legible with the clock stopped. Show registers, instructions and memory alongside the pixel display.

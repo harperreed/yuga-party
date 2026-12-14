@@ -16,7 +16,7 @@ export const machineCommands=['MON','ASM','STEP','EXEC','HALT','PEEK','POKE','RO
 export const hex=(value,width=2)=>value.toString(16).toUpperCase().padStart(width,'0');
 const byte=s=>/^[0-9A-F]{1,2}$/.test(s);
 const address=s=>/^[0-9A-F]{1,4}$/.test(s);
-const ok=text=>({page:'SHELL',text,message:text.split('\n')[0]});
+const ok=text=>({text,message:text.split('\n')[0]});
 const fail=message=>({...ok('? '+message),error:true});
 
 // Sixteen original 64 × 32 one-bit frames at 1000–1FFF, eight pixels per byte.

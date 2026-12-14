@@ -33,7 +33,8 @@ export async function supplied(id) {
     }));
     if (id==='fleet' || id==='rocket') {
         const encoder=new TextEncoder();
-        for (const [path,text] of Object.entries({...window.frameElement?.disk,'SHIPS.BAT':'@type SHIPS.DAT'})) {
+        const fleet = window.frameElement?.fleetFiles?.(id==='fleet');
+        for (const [path,text] of Object.entries({...fleet,'SHIPS.BAT':'@type SHIPS.DAT'})) {
             files.push({path,contents:encoder.encode(text.replaceAll('\n','\r\n')+'\r\n')});
         }
     }

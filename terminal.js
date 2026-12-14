@@ -1,10 +1,10 @@
 // ABOUTME: Boot a green-screen operating system inside the toy computer.
-// ABOUTME: Soft keys and typed commands share a dispatcher and one private local disk.
+// ABOUTME: Keep DOS inside its own PC and limit text entry to the active instrument.
 
 import { fleet, sectors, screens, readDisk, execute, advance, files } from './fleet.js';
 import { drawScope } from './scope.js';
 import { survey } from './survey.js';
-import { createShell } from './shell.js';
+import { createDevices } from './devices.js';
 import { instruments, updateMonitor } from './instruments.js';
 import { orbitCamera } from './orbit.js';
 import { tapeCommands } from './tapes.js';
@@ -62,7 +62,7 @@ function roster(s) {
     });
     return list;
 }
-function render(page, s, paper, shell) {
+function render(page, s, paper, devices, filename) {
     const ship = s.ships[s.active];
     const active = fleet[s.active];
     const site = sectors[ship.at];
@@ -74,7 +74,7 @@ function render(page, s, paper, shell) {
     meter.append(node('div'));
     switch (page) {
         case 'TAPE': case 'PASS': case 'MON':
-            return instruments(page,s,shell,{node,key,strip,pane});
+            return instruments(page,s,devices,{node,key,strip,pane});
         case 'CRANE':
             return pair(pane('FREIGHT LIFT', 'BAY ' + (s.crane + 1), scope('crane'),
                 strip(key('LEFT','< LEFT'),key('DROP','DROP','inverse'),key('RIGHT','RIGHT >'))),
@@ -134,56 +134,55 @@ function render(page, s, paper, shell) {
                 strip(key('COMPOSE','COMPOSE'),key('SEND','SEND TO COUNCIL')));
         case 'DISK': {
             const directory = pane('DRIVE A:', 'DIRECTORY');
-            for (const name of shell.names(s)) directory.append(key('TYPE ' + name,name,'row'));
+            const diskFiles = files(s);
+            for (const name of [...Object.keys(diskFiles), ...devices.ram.keys()]) {
+                const button = node('button',name,'row');
+                button.dataset.file = name;
+                directory.append(button);
+            }
             return pair(directory,pane('VOGON BASIC','1.0',
-                node('p','Type a line number and a statement. A bare number removes that line.\n\n10 PRINT "TEA"\n20 PRINT 6*7\n30 END\n\nAlso accepts GOTO, + and -.'),
-                strip(key('LIST'),key('RUN'))));
+                node('p','Enter a numbered line. A bare number removes it. Try 10 PRINT "TEA".'),
+                node('p',paper || diskFiles['DEMO.BAS']),strip(key('LIST'),key('RUN'))));
+        }
+        case 'FILE': {
+            const bar = strip(key('DISK','< DISK'));
+            if (devices.ram.has(filename)) {
+                const discard = node('button','DELETE RAM FILE');
+                discard.id = 'discard';
+                bar.append(discard);
+            }
+            return pane(filename,'A:',node('p',devices.ram.get(filename) ?? files(s)[filename]),bar);
         }
         case 'HELP':
             return pair(pane('FIELD MANUAL','1978',
-                node('p','SCOPE 3   Inspect ship 3\nWIRE / SPLIT / PART / ZOOM / FIT\nTEST      Fire engines at dock'),
-                node('p','SHIP 2   Select a ship\nGO 3     Fly to sector 3\nSTAMP    Approve local job\nBUILD    Start construction\nREAD 1   Open latest telex\nCOMPOSE  Write verse\nSEND     Post it to Council'),
-                strip(key('CHART'),key('WORKS'),key('TELEX'))),
+                node('p','BRIDGE   Pick a ship. Open 3D Scope to inspect it.\nCHART    Pick a destination to fly.\nWORKS    Stamp a permit and build.\nVERSE    Send poetry to the Council.'),
+                node('p','F6 DISK   Read files and edit BASIC. RAM files last until reload.\nF10 TAPES   Try TAPE 3 SCAN or SAVE TOUR.TAP. Open CPU for the monitor.'),
+                strip(key('TOWEL'),key('PANIC'))),
                 pane('SYSTEM','REV 4.2',
-                    node('p','DIR / TYPE WATCH.LOG\nBASIC / LIST / RUN\nCLS clears paper.\nUp and down recall commands.\nF1-F8 open programs.\nF9 opens the shell.\nTry TOWEL or 42.'),
+                    node('p','F9 DOS SHELL\nDIR /B    List files\nSHIPS     Read the register\nROCKET    Fly Star Courier\nEXIT      Return to the fleet'),
+                    node('p','Send Post.txt copies a letter to A:. Find it in INBOX next time you boot DOS.'),
                     strip(key('COLOR ' + (s.color === 'green' ? 'AMBER' : 'GREEN'),'PHOSPHOR'),key('REBOOT'), key('EXIT'))));
-        case 'SHELL':
+        case 'PAPER':
             return node('pre',paper,'paper');
-        default:
-            return node('pre', paper || 'VCF COMMAND PROCESSOR 4.2\nHELP FOR INDEX.','paper');
     }
 }
 
 export function terminal(sound, exit) {
     const root = get('fleet');
     const view = get('console-view');
-    const field = get('command');
+    const field = get('entry');
+    const editor = get('editor');
+    const editors = {
+        TAPE: ['TAPE','TAPE 3 SCAN',tapeCommands],
+        MON: ['CPU','ASM LDI 41; OUT 01; HLT',machineCommands],
+        DISK: ['BASIC','10 PRINT 6*7',['LIST','RUN']]
+    };
     const nav = get('programs');
-    const history = [];
     const viewer = survey(sound);
-    const shell = createShell();
+    const devices = createDevices();
     const orbit = orbitCamera();
-    const devices=['TAPE','MON','PASS'];
-    let draft = '';
-    let transcript = [
-        'VCF/OS   COMMAND SHELL    4.2',
-        '03 MAY 1978      STATION 042',
-        '',
-        'FLEET   List ships',
-        'JOBS    Check flights',
-        'TAPE    Punch flight orders',
-        'MON     VCF-8 computer',
-        'DOS     Boot 486 PC',
-        'MAP     List destinations',
-        'DIR     Read disk A:',
-        'HELP    Command index',
-        '',
-        'RAM FILES CLEAR ON RELOAD.'
-    ].join('\n');
-    function print(text) {
-        transcript = (transcript + (transcript ? '\n' : '') + text).slice(-16000);
-    }
-    let state, page, timer, bootTimer, cursor = 0, paper = '';
+    const instrumentPages = ['TAPE','MON','PASS'];
+    let state, page, timer, bootTimer, filename, paper = '';
     screens.forEach((name,i) => {
         const button = key(name,name);
         button.prepend(node('small','F' + (i+1)));
@@ -220,35 +219,41 @@ export function terminal(sound, exit) {
     function diskChanged(event) {
         if (event.key !== disk && event.key !== null) return;
         if (mount() && get('boot').hidden) {
+            if (page==='DISK') paper = '';
             refresh();
             report('DISK UPDATED BY ANOTHER TERMINAL');
         }
     }
     function report(message, error = false) {
-        const prefix=page==='SHELL' && message==='READY' ? fleet[state.active]+' / ' : '';
-        get('report').textContent = (state.readOnly ? 'RAM ONLY / ' : '') + prefix + message;
+        get('report').textContent = (state.readOnly ? 'RAM ONLY / ' : '') + message;
         get('report').classList.toggle('inverse',error);
     }
     function refresh() {
+        if (get('pc')) return;
         root.dataset.color = state.color;
-        const active = page === 'SHELL';
-        get('station').classList.toggle('shell',active);
-        get('station').classList.toggle('devices',devices.includes(page));
-        get('tapes').textContent = devices.includes(page) ? 'BRIDGE' : 'TAPES';
-        get('shell').textContent = active ? '< BRIDGE' : '>_ SHELL';
-        get('shell-keys').hidden = !active;
-        nav.hidden = active || devices.includes(page);
-        field.placeholder = active ? '' : 'HELP';
+        const instrument = instrumentPages.includes(page);
+        get('station').classList.toggle('devices',instrument);
+        get('tapes').textContent = instrument ? 'BRIDGE' : 'TAPES';
+        nav.hidden = instrument;
+        editor.hidden = !editors[page];
+        if (view.dataset.page!==page) field.value = '';
+        if (!editor.hidden) {
+            const [label,hint] = editors[page];
+            editor.querySelector('label').textContent = label;
+            field.placeholder = hint;
+        }
         for (const button of nav.children) button.ariaPressed = String(button.dataset.cmd === page);
         const focused = view.contains(document.activeElement) && document.activeElement;
-        const scroll=devices.includes(page) && view.dataset.page===page ? view.scrollTop : 0;
+        const scroll=instrument && view.dataset.page===page ? view.scrollTop : 0;
         view.dataset.page=page;
-        view.replaceChildren(render(page,state,active ? transcript : paper,shell));
+        view.replaceChildren(render(page,state,paper,devices,filename));
         viewer.attach(view.querySelector('[data-plot=hull]'),state,reduced,page==='SCOPE');
-        view.scrollTop = active || page==='PAPER' ? view.scrollHeight : scroll;
+        view.scrollTop = scroll;
         if (focused) {
             const replacement = focused.matches('canvas') ? view.querySelector('canvas') :
-                [...view.querySelectorAll('button')].find(b => b.dataset.cmd === focused.dataset.cmd);
+                [...view.querySelectorAll('button')].find(b =>
+                    (focused.dataset.cmd && b.dataset.cmd === focused.dataset.cmd) ||
+                    (focused.dataset.file && b.dataset.file === focused.dataset.file));
             replacement?.focus({preventScroll:true});
         }
     }
@@ -257,33 +262,32 @@ export function terminal(sound, exit) {
         const receipts = advance(state, now);
         if (receipts.length) {
             const notice=save() ? receipts.join(' / ') : 'DISK CHANGED / RESCANNING';
-            if (page==='SHELL') print('*** '+notice);
             report(notice);
             refresh();
             sound('beep');
         }
-        if (clock && (shell.deck.running || shell.cpu?.running)) {
+        if (clock && (devices.deck.running || devices.cpu?.running)) {
             if (mount()) refresh();
             const before=JSON.stringify(state);
-            const event=shell.tick(state,now);
+            const event=devices.tick(state,now);
             if (event) {
                 if (before!==JSON.stringify(state) && !save()) {
-                    shell.deck.stop();
-                    shell.cpu.halt();
+                    devices.deck.stop();
+                    devices.cpu.halt();
                     report('DISK CHANGED / READER STOPPED',true);
                     refresh();
                 } else {
-                    if (page==='SHELL') print('*** '+event.text);
                     report(event.message,event.error);
-                    if (page!=='MON' && (page==='SHELL' || page==='TAPE' || before!==JSON.stringify(state))) refresh();
+                    if (page!=='MON' && (page==='TAPE' || before!==JSON.stringify(state))) refresh();
                     if (event.sound) sound(event.sound);
                 }
             }
         }
         get('vclock').textContent = new Date(now).toTimeString().slice(0,8);
         const display = view.querySelector('canvas');
-        if (page==='MON') updateMonitor(view,shell.cpu,state.color==='amber');
-        if (page==='TAPE') orbit(display,state,shell.deck,now,!reduced.matches);
+        if (get('pc')) return;
+        if (page==='MON') updateMonitor(view,devices.cpu,state.color==='amber');
+        if (page==='TAPE') orbit(display,state,devices.deck,now,!reduced.matches);
         if (display && ['chart','crane'].includes(display.dataset.plot)) drawScope(display,state,now,!reduced.matches);
         const bar = view.querySelector('.meter div');
         const task = state.ships[state.active].task;
@@ -291,26 +295,34 @@ export function terminal(sound, exit) {
     }
 
     function bootPC() {
+        if (get('pc')) return;
+        mount();
+        tick();
         const pc = node('iframe');
         pc.id = 'pc';
         pc.title = 'Vogon DOS computer';
         pc.src = 'pc/index.html';
-        pc.disk = files(state);
+        pc.fleetFiles = includeMail => {
+            const snapshot = files(state);
+            if (includeMail) {
+                for (const [name,text] of devices.ram) {
+                    if (!name.endsWith('.TAP')) snapshot['INBOX/'+name] = text;
+                }
+            }
+            return snapshot;
+        };
         pc.amber = state.color === 'amber';
         pc.postLetter = (text,flight) => {
-            const result = shell.receivePost(text,flight);
+            const result = devices.receivePost(text,flight);
             report(result.message,result.error);
-            if (!result.error) {
-                print(result.message);
-                sound('stamp');
-            }
+            if (!result.error) sound('stamp');
             return result.message;
         };
         pc.addEventListener('eject',()=>{
             pc.remove();
             get('station').hidden = false;
             refresh();
-            if (matchMedia('(pointer:fine)').matches) field.focus({preventScroll:true});
+            get('shell').focus({preventScroll:true});
         });
         viewer.close();
         get('station').hidden = true;
@@ -318,12 +330,11 @@ export function terminal(sound, exit) {
         sound('drive');
     }
 
-    function run(line, shortcut=false) {
+    function run(line) {
         if (mount()) refresh();
         tick();
         const before = JSON.stringify(state);
         const op = line.toUpperCase();
-        if (op==='DOS') return bootPC();
         const name=op.split(/\s+/)[0];
         if (name==='SIGNAL' && page==='PASS') {
             const i=Number(op.slice(7))-1;
@@ -335,28 +346,20 @@ export function terminal(sound, exit) {
             sound('radio'+i);
             return;
         }
-        const interactive = page==='SHELL' && !shortcut;
-        const device=tapeCommands.includes(name) || machineCommands.includes(name) || name==='SCAN';
-        const result = interactive || device || /^(SHELL|DIR|TYPE)(\s|$)/.test(op) ? shell.execute(state,line,Date.now(),history) :
-            execute(state,line,Date.now());
+        const device = tapeCommands.includes(name) || machineCommands.includes(name);
+        const result = device ? devices.operate(state,line,Date.now()) : execute(state,line,Date.now());
         if (before !== JSON.stringify(state) && !save()) {
             report('DISK CHANGED / RETRY COMMAND', true);
             return refresh();
         }
         if (result.page === 'EXIT') return exit();
         if (result.page === 'REBOOT') return boot();
-        if (interactive && result.clear) transcript='';
-        else if (interactive && op!=='SHELL') print('A:> '+line+(result.text ? '\n'+result.text : ''));
-        if (device && !interactive && result.page==='SHELL' && name!=='OPCODES') {
-            if (!devices.includes(page)) page=machineCommands.includes(name) && shell.cpu ? 'MON' : 'TAPE';
-        } else if (result.page) page = result.page==='SHELL' && !interactive && op!=='SHELL' ? 'PAPER' : result.page;
+        if (name==='OPCODES' && !result.error) page = 'PAPER';
+        else if (name!=='SCAN' && result.page) page = result.page;
         if (result.control && page==='SCOPE') viewer.control(state.active,result.control);
-        if (!interactive && result.text !== undefined && page==='PAPER') {
-            paper = (paper + '\nA:> ' + line + '\n' + result.text + '\n').slice(-6000);
-        } else if (page==='PAPER' && result.page) paper = '';
-        report(result.message,result.error);
+        paper = result.text || '';
+        report(name==='SCAN' && !result.error ? result.text : result.message,result.error);
         refresh();
-        if (page==='SHELL') field.focus({preventScroll:true});
         if (page==='CRANE' && op==='DROP') view.querySelector('canvas').dataset.drop = Date.now();
         tick();
         if (result.sound) sound(result.sound);
@@ -365,70 +368,36 @@ export function terminal(sound, exit) {
         else sound(result.error || line.toUpperCase() === 'DROP' ? 'drum' : 'drive');
     }
 
-    function toggleShell() {
-        run(page==='SHELL' ? 'BRIDGE' : 'SHELL',true);
-    }
-    get('shell').onclick = toggleShell;
-    get('dos').onclick = bootPC;
-    get('tapes').onclick=()=>run(devices.includes(page)?'BRIDGE':'TAPE',true);
-    function recall(step) {
-        if (cursor===history.length) draft=field.value;
-        cursor=Math.max(0,Math.min(history.length,cursor+step));
-        field.value=history[cursor] ?? draft;
-        field.focus({preventScroll:true});
-    }
-    let completed;
-    field.oninput=()=>{completed=undefined;};
-    function complete() {
-        const matches=shell.complete(state,field.value);
-        if (matches.length===1) {
-            field.value=field.value.replace(/[^\s|]*$/,matches[0]);
-            report('READY');
-        } else if (matches.length) {
-            print(matches.join('  '));
-            refresh();
-        } else report('NO MATCH',true);
-        completed=field.value;
-        field.focus({preventScroll:true});
-    }
-    get('complete').onclick=complete;
-    get('earlier').onclick=()=>recall(-1);
-    get('later').onclick=()=>recall(1);
-    view.onclick=()=>{
-        if (page==='SHELL' && window.getSelection().isCollapsed) field.focus({preventScroll:true});
-    };
-    get('prompt').onsubmit = event => {
+    get('shell').onclick = bootPC;
+    get('tapes').onclick = () => run(instrumentPages.includes(page) ? 'BRIDGE' : 'TAPE');
+    editor.onsubmit = event => {
         event.preventDefault();
         const line = field.value.trim();
-        if (!line) return;
+        if (!line || editor.hidden) return;
+        const op = line.toUpperCase().split(/\s+/)[0];
+        const numbered = page==='DISK' && /^[1-9]\d{0,3}$/.test(op);
+        if (!numbered && !editors[page][2].includes(op)) {
+            report('TRY ' + field.placeholder,true);
+            return;
+        }
         field.value = '';
-        draft = '';
-        if (history.at(-1) !== line) history.push(line);
-        if (history.length > 40) history.shift();
-        cursor = history.length;
         run(line);
     };
     root.onclick = event => {
-        const button = event.target.closest('[data-cmd]');
-        if (button) run(button.dataset.cmd);
+        const button = event.target.closest('button');
+        if (button?.dataset.file) {
+            filename = button.dataset.file;
+            page = 'FILE';
+            report(filename);
+            refresh();
+            view.querySelector('[data-cmd="DISK"]').focus({preventScroll:true});
+        } else if (button?.id==='discard') {
+            devices.ram.delete(filename);
+            run('DISK');
+        } else if (button?.dataset.cmd) run(button.dataset.cmd);
     };
     function keyboard(event) {
-        if (event.isComposing || get('pc')) return;
-        if (page==='SHELL' && event.target===field && event.ctrlKey && !event.metaKey && !event.altKey) {
-            if (event.key==='l') {
-                event.preventDefault();
-                run('CLS');
-            } else if (event.key==='c' && field.selectionStart===field.selectionEnd && window.getSelection().isCollapsed) {
-                event.preventDefault();
-                print('A:> '+field.value+'^C');
-                field.value=draft='';
-                cursor=history.length;
-                refresh();
-                report('BREAK');
-            }
-            return;
-        }
-        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.isComposing || get('pc') || event.ctrlKey || event.metaKey || event.altKey) return;
         if (!get('boot').hidden) {
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
@@ -441,20 +410,10 @@ export function terminal(sound, exit) {
             if (!event.repeat) get('tapes').click();
         } else if (event.key==='F9') {
             event.preventDefault();
-            if (!event.repeat) toggleShell();
-        } else if (page==='SHELL' && event.key==='Tab' && !event.shiftKey && event.target===field &&
-            field.value.trim() && field.value!==completed) {
-            event.preventDefault();
-            complete();
-        } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-            if (event.target !== field) return;
-            event.preventDefault();
-            recall(event.key === 'ArrowUp' ? -1 : 1);
+            if (!event.repeat) bootPC();
         } else if (/^F[1-8]$/.test(event.key)) {
             event.preventDefault();
-            run(screens[Number(event.key.slice(1))-1],true);
-        } else if (event.target !== field && event.key.length === 1 && event.key !== ' ') {
-            field.focus();
+            run(screens[Number(event.key.slice(1))-1]);
         }
     }
     function start() {
@@ -464,17 +423,17 @@ export function terminal(sound, exit) {
         get('station').hidden = false;
         page = 'BRIDGE';
         refresh();
-        report('VCF/OS 4.2  (C) 1978  /  HELP FOR MANUAL');
+        report('VCF/OS 4.2  /  F9 DOS SHELL  /  F10 TAPES');
         tick();
         sound('beep');
         timer = setInterval(()=>tick(true), 120);
-        if (matchMedia('(pointer:fine)').matches) field.focus({preventScroll:true});
+        get('shell').focus({preventScroll:true});
     }
     get('skip').onclick = start;
     function stop() {
         get('pc')?.remove();
-        if (shell.deck.running) shell.deck.stop();
-        if (shell.cpu?.running) shell.cpu.halt();
+        if (devices.deck.running) devices.deck.stop();
+        if (devices.cpu?.running) devices.cpu.halt();
         viewer.close();
         clearInterval(timer);
         clearTimeout(bootTimer);
