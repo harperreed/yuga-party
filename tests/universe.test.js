@@ -20,10 +20,44 @@ async function run() {
     }
     const open = app => tap('[data-app="' + app + '"]');
     const home = () => tap('#home');
-    check(all('[data-app]').length === 5, 'Desktop offers five toys');
+    check(all('[data-app]').length === 6, 'Desktop offers six toys');
     check(all('[data-app]').every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44), 'Large phone targets');
     tap('#mute');
     check(get('#volume').value === '0', 'Mute turns the knob down');
+    open('kart');
+    const track=get('#kart canvas');
+    const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
+    const key = (event,key) => doc.dispatchEvent(new KeyboardEvent(event,{key,bubbles:true}));
+    for (const [w,h] of [[1280,900],[320,568],[390,844]]) {
+        frame.width=w;
+        frame.height=h;
+        const bounds=get('#kart').getBoundingClientRect();
+        const pads=all('#kart [data-steer]');
+        check(pads.length===2 && pads.every(p=>{
+            const rect=p.getBoundingClientRect();
+            return rect.width>=44 && rect.height>=44 && rect.bottom<=bounds.bottom && rect.left>=bounds.left && rect.right<=bounds.right;
+        }),'Both steering keys fit at '+w);
+    }
+    check(track.width>0 && get('#place').textContent==='4th' && get('#lap').textContent==='1/2','Join the starting grid');
+    key('keydown','ArrowRight');
+    check(get('[data-steer="1"]').ariaPressed==='true','Keyboard lights the matching steering key');
+    key('keyup','ArrowRight');
+    check(!get('#kart [aria-pressed=true]'),'Release the wheel');
+    await wait(2600);
+    const picture = () => track.toDataURL();
+    const start = picture();
+    tap('[data-steer="-1"]');
+    await wait(180);
+    check(picture()!==start && get('#again').hidden,'Start driving without a gas key');
+    key('keydown','ArrowLeft');
+    home();
+    const stopped = picture();
+    await wait(110);
+    key('keydown','ArrowRight');
+    check(!get('#kart [aria-pressed=true]') && picture()===stopped,'Home releases inputs and stops drawing');
+    open('kart');
+    check(get('#lap').textContent==='1/2' && get('#count').textContent==='3','Reopen at the starting lights');
+    tap('#close');
     open('rocket');
     for (const part of ['nose', 'cabin', 'engine']) {
         const button = get('#' + part);
@@ -89,6 +123,72 @@ async function run() {
     check(get('#desktop').offsetWidth && get('#volume').value === '0', 'Wake without changing the volume');
     tap('#mute');
     check(Number(get('#volume').value) > 0, 'Restore volume');
+    const {race,advance,lapLength} = await import('../race.js');
+    const example=race(42);
+    check(example.course,'Each race owns a course');
+    const {items,bend}=example.course;
+    const shape = course => JSON.stringify(Array.from({length:lapLength/10},(_,i)=>course.bend(i*10)));
+    const repeat=race(42).course;
+    check(shape(repeat)===shape(example.course) && JSON.stringify(repeat.items)===JSON.stringify(items),
+        'A seed recreates the same road and pickups');
+    const seeds=Array.from({length:32},(_,i)=>Math.imul(i,2654435761));
+    const roads=new Set(), pickups=new Set();
+    for (const seed of seeds) {
+        const course=race(seed).course;
+        roads.add(shape(course));
+        pickups.add(JSON.stringify(course.items));
+        for(let m=0;m<lapLength;m++) {
+            const curve=course.bend(m);
+            if (!(Math.abs(curve)<=1.15 && Math.abs(curve-course.bend(m+1))<.09 &&
+                Math.abs(curve-course.bend(m+lapLength))<1e-8)) throw Error('Unsafe bend on seed '+seed+' at '+m);
+        }
+        if (course.items.length!==21 || course.items.some((o,i)=>o.at<25 || o.at>lapLength-25 ||
+            Math.abs(o.x)>.65 || (i && o.at-course.items[i-1].at<12))) throw Error('Unreachable pickup on seed '+seed);
+    }
+    check(roads.size===seeds.length && bend(0)===0 && bend(lapLength)===0,'Distinct routes join smoothly at the line');
+    check(pickups.size===seeds.length,'Stars and boosts move with each route');
+    const run = (s,n,steer=0) => { for(let i=0;i<n;i++) advance(s,1/60,steer); };
+    const left=race(42),right=race(42);
+    run(left,20,-1);
+    run(right,20,1);
+    check(left.x<0 && right.x>0 && right.distance>0,'Auto acceleration and steering in both directions');
+    run(left,180,-1);
+    check(left.x>=-1 && left.speed>0,'The rail keeps the kart moving on the track');
+    for (const item of items.slice(0,2)) {
+        const hit=race(42),miss=race(42);
+        Object.assign(hit,{distance:item.at-.1,x:item.x,speed:25});
+        Object.assign(miss,{distance:item.at-.1,x:item.x>0?-.7:.7,speed:25});
+        run(hit,7);
+        run(miss,7);
+        check(hit.speed>miss.speed && hit.boost>0 && !miss.boost,'Steer onto a '+item.kind+' for a burst');
+        check(hit.stars===(item.kind==='star'?1:0) && !miss.stars,'Count a pickup once');
+    }
+    const triple=race(42);
+    // Use the last star so the kart cannot trigger another comet during cooldown.
+    const pickup=items.findLast(item=>item.kind==='star');
+    Object.assign(triple,{distance:lapLength+pickup.at-.1,x:pickup.x,speed:25,stars:2});
+    run(triple,1);
+    check(triple.stars===3 && triple.comet>1.7,'Every third star lights the comet trail');
+    run(triple,120);
+    check(!triple.comet,'The comet trail burns out');
+    const driver=race(42);
+    run(driver,60*60);
+    check(driver.distance>=lapLength*2 && driver.done && driver.place>1 && driver.place<=4,'Coasting finishes two laps but steering wins');
+    const final=JSON.stringify(driver);
+    run(driver,30,1);
+    check(JSON.stringify(driver)===final,'Keep the result until a new race');
+    for (const seed of seeds) {
+        const leader=race(seed);
+        let pads=0;
+        for (let i=0;i<60*60 && !leader.done;i++) {
+            const next=leader.course.items.find(item=>item.at>leader.distance%lapLength);
+            const delta=(next?.x??0)-leader.x;
+            if (advance(leader,1/60,Math.abs(delta)<.16?0:Math.sign(delta))==='whistle') pads++;
+        }
+        check(leader.done && leader.place===1 && leader.stars===30 && pads===12,
+            'Steer through every pickup and finish first on seed '+seed);
+    }
+    check(!race().stars,'Start a clean race');
 }
 
 window.addEventListener('load', async () => {

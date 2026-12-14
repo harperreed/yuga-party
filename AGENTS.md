@@ -8,6 +8,10 @@ Keep the art, fonts and audio local. Leave old browser saves untouched.
 Run the five browser checks against a dedicated local origin.
 The fleet test writes to the simulated disk on that origin.
 Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.
+It checks race.js for steering, rail contact, boosts, star counts, passing and the finish.
+It drives 32 seeded courses in race.js. Check that both laps match and every star and boost pad stays reachable.
+It runs kart.js and circuit.js in the real window and checks key release and exit.
+Race through the night lap. Inspect toys/karts at 390 and 1280 pixels. Tap Again to check a fresh start.
 Open /tests/fleet.html for fleet.js, terminal.js, scope.js, fleet.css and the desktop controls.
 This resets the test fleet and drive disks. Use a disposable origin.
 It checks drive.js for upgrades, idle earnings, milestone rewards and recovery.
