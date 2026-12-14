@@ -20,10 +20,44 @@ async function run() {
     }
     const open = app => tap('[data-app="' + app + '"]');
     const home = () => tap('#home');
-    check(all('[data-app]').length === 5, 'Desktop offers five toys');
+    check(all('[data-app]').length === 6, 'Desktop offers six toys');
     check(all('[data-app]').every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44), 'Large phone targets');
     tap('#mute');
     check(get('#volume').value === '0', 'Mute turns the knob down');
+    open('kart');
+    const track=get('#kart canvas');
+    const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
+    const key = (event,key) => doc.dispatchEvent(new KeyboardEvent(event,{key,bubbles:true}));
+    for (const [w,h] of [[1280,900],[320,568],[390,844]]) {
+        frame.width=w;
+        frame.height=h;
+        const bounds=get('#kart').getBoundingClientRect();
+        const pads=all('#kart [data-steer]');
+        check(pads.length===2 && pads.every(p=>{
+            const rect=p.getBoundingClientRect();
+            return rect.width>=44 && rect.height>=44 && rect.bottom<=bounds.bottom && rect.left>=bounds.left && rect.right<=bounds.right;
+        }),'Both steering keys fit at '+w);
+    }
+    check(track.width>0 && get('#place').textContent==='4th' && get('#lap').textContent==='1/2','Join the starting grid');
+    key('keydown','ArrowRight');
+    check(get('[data-steer="1"]').ariaPressed==='true','Keyboard lights the matching steering key');
+    key('keyup','ArrowRight');
+    check(!get('#kart [aria-pressed=true]'),'Release the wheel');
+    await wait(2600);
+    const picture = () => track.toDataURL();
+    const start = picture();
+    tap('[data-steer="-1"]');
+    await wait(180);
+    check(picture()!==start && get('#again').hidden,'Start driving without a gas key');
+    key('keydown','ArrowLeft');
+    home();
+    const stopped = picture();
+    await wait(110);
+    key('keydown','ArrowRight');
+    check(!get('#kart [aria-pressed=true]') && picture()===stopped,'Home releases inputs and stops drawing');
+    open('kart');
+    check(get('#lap').textContent==='1/2' && get('#count').textContent==='3','Reopen at the starting lights');
+    tap('#close');
     open('rocket');
     for (const part of ['nose', 'cabin', 'engine']) {
         const button = get('#' + part);
@@ -89,6 +123,44 @@ async function run() {
     check(get('#desktop').offsetWidth && get('#volume').value === '0', 'Wake without changing the volume');
     tap('#mute');
     check(Number(get('#volume').value) > 0, 'Restore volume');
+    const {race,advance,lapLength,items} = await import('../race.js');
+    const run = (s,n,steer=0) => { for(let i=0;i<n;i++) advance(s,1/60,steer); };
+    const left=race(),right=race();
+    run(left,20,-1);
+    run(right,20,1);
+    check(left.x<0 && right.x>0 && right.distance>0,'Auto acceleration and steering in both directions');
+    run(left,180,-1);
+    check(left.x>=-1 && left.speed>0,'The rail keeps the kart moving on the track');
+    for (const item of items.slice(0,2)) {
+        const hit=race(),miss=race();
+        Object.assign(hit,{distance:item.at-.1,x:item.x,speed:25});
+        Object.assign(miss,{distance:item.at-.1,x:item.x>0?-.7:.7,speed:25});
+        run(hit,7);
+        run(miss,7);
+        check(hit.speed>miss.speed && hit.boost>0 && !miss.boost,'Steer onto a '+item.kind+' for a burst');
+        check(hit.stars===(item.kind==='star'?1:0) && !miss.stars,'Count a pickup once');
+    }
+    const triple=race();
+    const pickup=items.find(item=>item.kind==='star');
+    Object.assign(triple,{distance:pickup.at-.1,x:pickup.x,speed:25,stars:2});
+    run(triple,1);
+    check(triple.stars===3 && triple.comet>1.7,'Every third star lights the comet trail');
+    run(triple,120);
+    check(!triple.comet,'The comet trail burns out');
+    const driver=race();
+    run(driver,60*60);
+    check(driver.distance>=lapLength*2 && driver.done && driver.place>1 && driver.place<=4,'Coasting finishes two laps but steering wins');
+    const final=JSON.stringify(driver);
+    run(driver,30,1);
+    check(JSON.stringify(driver)===final,'Keep the result until a new race');
+    const leader=race();
+    for (let i=0;i<60*60 && !leader.done;i++) {
+        const next=items.find(item=>item.at>leader.distance%lapLength);
+        const delta=(next?.x??0)-leader.x;
+        advance(leader,1/60,Math.abs(delta)<.16?0:Math.sign(delta));
+    }
+    check(leader.done && leader.place===1 && leader.stars>driver.stars && !race().stars,
+        'Steer for boosts, cross first and start a clean race');
 }
 
 window.addEventListener('load', async () => {

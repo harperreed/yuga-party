@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- ABOUTME: The Vogon computer puts five toys behind picture buttons. -->
+<!-- ABOUTME: The Vogon computer puts six toys behind picture buttons. -->
 <!-- ABOUTME: Its case keeps Home, Surprise, power and volume within reach. -->
 <html lang="en">
 <head>
@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#e5ddca">
     <title>Vogon Universe · yuga.party</title>
     <link rel="icon" href="star.svg">
-    <link rel="stylesheet" href="computer.css">
+    <link rel="stylesheet" href="computer.css?karts">
     <link rel="stylesheet" href="fleet.css?plume">
     <!-- Load matching fleet modules even when the browser still has the transcript UI cached. -->
     <script type="importmap">
@@ -28,7 +28,7 @@
             }
         }
     </script>
-    <script type="module" src="computer.js"></script>
+    <script type="module" src="computer.js?karts"></script>
 </head>
 <body>
 <main id="computer">
@@ -46,6 +46,7 @@
                     <button data-app="blocks"><img src="toys/blocks.webp" alt="">Brick City</button>
                     <button data-app="band"><img src="toys/band.webp" alt="">Alien Band</button>
                     <button data-app="rocket"><span class="ship"></span>Rocket Lab</button>
+                    <button data-app="kart"><img src="toys/karts/kart.webp" alt="">Comet Karts</button>
                     <button data-app="whale"><img src="toys/whale.webp" alt="">Bubble Bay</button>
                     <button data-app="story"><img src="toys/story.webp" alt="">Story Time</button>
                 </div>
@@ -68,6 +69,18 @@
                         <div class="ship"></div>
                         <button id="land" aria-label="Land rocket"><svg viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 21h16"/></svg></button>
                     </div>
+                </section>
+                <section id="kart" hidden aria-label="Comet Karts. Steer with the arrow keys or drag on the track.">
+                    <canvas aria-label="Race for two laps. Drive over stars and arrows to go faster."></canvas>
+                    <div id="race-hud">
+                        <span aria-label="Position"><svg viewBox="0 0 32 32"><path d="M8 4H3Q3 16 12 16M24 4H29Q29 16 20 16M16 17V26M10 28H22"/><path fill="currentColor" d="M8 3H24Q24 19 16 19Q8 19 8 3"/></svg><b id="place"></b></span>
+                        <span aria-label="Stars"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M16 2L20 11 30 12 22 19 25 29 16 24 7 29 10 19 2 12 12 11Z"/></svg><b id="points"></b></span>
+                        <span aria-label="Lap"><svg viewBox="0 0 32 32"><path d="M4 29V3H28V19H4"/><path fill="currentColor" stroke="none" d="M4 3h8v8H4zM20 3h8v8h-8zM12 11h8v8h-8z"/></svg><b id="lap"></b></span>
+                    </div>
+                    <output id="count"></output>
+                    <button data-steer="-1" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M19 12H5L12 5M5 12L12 19"/></svg></button>
+                    <button data-steer="1" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M5 12H19L12 5M19 12L12 19"/></svg></button>
+                    <button id="again" hidden><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>Again!</button>
                 </section>
                 <section id="blocks" hidden aria-label="Brick builder">
                     <div id="board"></div>

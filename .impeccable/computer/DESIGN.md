@@ -82,7 +82,8 @@ Keep the desktop title in its illustrated lettering.
 
 ## Layout
 
-Size the desktop against the glass. Below a 1.1 aspect ratio, switch from three columns to two.
+Size the desktop against the glass. Flank the title with two toys and place four below it.
+Below a 1.1 aspect ratio, put the title above three rows of two toys.
 At widths up to 720px, hide the badge and speaker vents to keep the keys accessible.
 
 ## Elevation & Depth
@@ -99,6 +100,8 @@ Round the key corners to 22% of their height. Keep power and volume circular.
 Center each toy's name in its window bar. Place Close at the left.
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
 Honor reduced motion by keeping those cues without bouncing the toys.
+Keep the kart above the steering keys. Pair the position with a trophy and the lap with a checkered flag.
+Use warm skies for the first lap and blue for the second. Keep the road and controls in place.
 
 ## Constructor Fleet terminal
 
