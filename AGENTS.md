@@ -23,7 +23,10 @@ The fixture tests/media.zip contains an ISO, a DOS floppy and a ZIP with one STA
 Run `node tests/disks.mjs` for scripts/disks and pc/drives.js. This uses temporary local libraries.
 Test the published cabinet on a local copy with a staged sample in pc/library/. Launch START.BAT and send POST.TXT.
 Check that Disk shows TRANSFER. Check the long floppy label at both widths.
-Preserve the target's pc/library/ on later site deployments. Keep public and private libraries separate.
+Run `node tests/pages.mjs` for the Pages build in scripts/disks and the downloads in scripts/archive.json.
+Use the Node version in .node-version. The test contacts the Internet Archive.
+Build with `node scripts/disks build-pages` in a fresh checkout. Serve dist/ and boot each downloaded disk through Shell.
+Pages regenerates the public library from the manifest. Preserve the private target's pc/library/ across Tailscale deployments.
 Open /tests/party.html for story.html, book.css, book.js and music.js.
 The audio tests render music.js into real samples.
 Check the art, navigation and sound controls at 1280 and 390 pixels.

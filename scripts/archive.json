@@ -1,0 +1,20 @@
+[
+  {
+    "title": "Flippit",
+    "identifier": "flippit",
+    "file": "flippit.zip",
+    "program": "FLIPPIT.EXE",
+    "size": 23727,
+    "sha256": "c74e943791b9010c7ffd5ef86de879b7f654183166befe1e1e315861e4d9244c",
+    "rights": "Jim Arnold permits free copying with FLIPPIT.DOC. See Conditions in FLIPPIT.DOC."
+  },
+  {
+    "title": "Mathtest",
+    "identifier": "mathts36",
+    "file": "mathts36.zip",
+    "program": "MATHTEST.EXE",
+    "size": 136690,
+    "sha256": "79ab1d0ebeecb2f40b1f835959d2d7ee6adb044bdb7ff026552a7de7b0184dfe",
+    "rights": "Kenneth Perrine allows free distribution of the complete unmodified version 3.60. See MATHTEST.TXT."
+  }
+]
