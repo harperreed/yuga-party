@@ -2,16 +2,47 @@
 // ABOUTME: The camera and the wheel use the same bend and pickup positions.
 
 export const lapLength=540;
-export const bend = d => .85*Math.sin(d*4*Math.PI/lapLength)+.32*Math.sin(d*6*Math.PI/lapLength);
-export const items = [
-    [34,.5,'pad'],[68,-.46],[81,-.46],[94,-.46],[128,.28,'pad'],
-    [166,.58],[179,.58],[192,.58],[222,-.55,'pad'],[257,0],[270,0],[283,0],
-    [310,.5,'pad'],[350,-.54],[363,-.54],[376,-.54],[408,.12,'pad'],
-    [448,.6],[461,.6],[474,.6],[504,-.32,'pad']
-].map(([at,x,kind='star'])=>({at,x,kind}));
+function course(seed) {
+    // Draw all choices up front so steering and rendering agree at every frame rate.
+    function random() {
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        return seed/2**32;
+    }
+    const pairs=2+Math.floor(random()*3);
+    const length=lapLength/pairs;
+    const sections=Array.from({length:pairs},()=>({
+        split:length*(.43+random()*.14),
+        straight:5+random()*10,
+        strength:(random()<.5?-1:1)*(.68+random()*.4)
+    }));
+    function bend(distance) {
+        const d=(distance%lapLength+lapLength)%lapLength;
+        const {split,straight,strength}=sections[Math.floor(d/length)];
+        const x=d%length;
+        const first=x<split;
+        const offset=first?x:length-x;
+        const span=first?split:length-split;
+        // Enter and leave each turn with zero slope, including across the finish.
+        if (offset<=straight) return 0;
+        return (first?strength:-strength)*Math.sin(Math.PI*(offset-straight)/(span-straight))**2;
+    }
+    const items=[];
+    for (let i=0;i<6;i++) {
+        const at=30+i*90+Math.floor(random()*6);
+        // Reward steering into the bend instead of drifting toward the outside rail.
+        const x=(bend(at-20)<0?-1:1)*(.38+random()*.17);
+        items.push({at,x,kind:'pad'});
+        if (i===5) break;
+        // Group stars in threes and leave room to switch lanes at full speed.
+        const start=at+31+Math.floor(random()*5);
+        const lane=(bend(start-14)<0?-1:1)*(.49+random()*.11);
+        for (let j=0;j<3;j++) items.push({at:start+12*j,x:lane,kind:'star'});
+    }
+    return {bend,items};
+}
 
-export function race() {
-    return {distance:0,speed:0,x:0,turn:0,stars:0,boost:0,comet:0,place:4,done:false,
+export function race(seed=Math.floor(Math.random()*2**32)) {
+    return {course:course(seed),distance:0,speed:0,x:0,turn:0,stars:0,boost:0,comet:0,place:4,done:false,
         rivals:[-.54,.48,-.12].map((x,i)=>({x,lane:x,distance:5+i*6,speed:0}))};
 }
 
@@ -23,7 +54,7 @@ export function advance(s,dt,steer) {
     s.turn+=(steer-s.turn)*Math.min(1,dt*11);
     const target=s.comet ? 47 : s.boost ? 43 : 26;
     s.speed+=(target-s.speed)*dt*3;
-    s.x+=(s.turn*1.84-bend(before)*.39-s.x*.33)*dt;
+    s.x+=(s.turn*1.84-s.course.bend(before)*.39-s.x*.33)*dt;
     if (Math.abs(s.x)>.94) {
         s.x=Math.sign(s.x)*.88;
         s.turn=0;
@@ -32,7 +63,7 @@ export function advance(s,dt,steer) {
     s.distance+=s.speed*dt;
     const lap=Math.floor(before/lapLength);
     let sound;
-    for (const item of items) {
+    for (const item of s.course.items) {
         const at=lap*lapLength+item.at;
         if (at<=before || at>s.distance) continue;
         if (item.kind==='pad' && Math.abs(s.x-item.x)<.34) {

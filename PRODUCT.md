@@ -16,9 +16,10 @@ The volume knob and mute key control all six toys.
 ## Comet Karts
 
 Open the red kart to race three aliens from sunset into night. The kart accelerates after the countdown.
+Each race generates a 540-metre course. Learn the turns, stars and boost pads on lap one. They repeat on lap two.
 Tap or hold the steering keys, drag on the track or use the arrow keys. The rails keep everyone on course.
 Drive over orange arrows or stars for speed. Every third star leaves a rainbow trail and gives a bigger boost.
-After two laps, tap Again to race from the start. Home and power stop the race. No race data goes to disk.
+After two laps, tap Again for a new course. Home and power stop the race. No race data goes to disk.
 
 ## Fleet OS
 

@@ -1,7 +1,7 @@
 // ABOUTME: Project the orbital road and its drivers from a low chase camera.
 // ABOUTME: Draw distant track strips first so near bends and karts cover them.
 
-import { lapLength, items, bend } from './race.js';
+import { lapLength } from './race.js';
 
 const tau=2*Math.PI;
 const sides=[-1,1];
@@ -129,6 +129,7 @@ export function circuit(canvas) {
         c.setTransform(ratio,0,0,ratio,0,0);
         const t=reduced?0:time;
         const d=s.distance;
+        const {bend,items}=s.course;
         const horizon=h*(.34+(reduced?0:.018*Math.sin(tau*d/180)));
         const half=Math.min(w*.62,h*.73);
         const feet=h*.84;
@@ -178,7 +179,7 @@ export function circuit(canvas) {
                     oval('#fafff2',x,y-height*r,r*.026);
                     if(i%3===0) {
                         const u=side*r*.23;
-                        polygon(i%2?'#ff547b':'#ffcf34',x,y-.38*r,x+u,y-.31*r,x,y-.24*r);
+                        polygon(i%2?'#ff547b':'#58f1ff',x,y-.38*r,x+u,y-.31*r,x,y-.24*r);
                     }
                 }
             }});
