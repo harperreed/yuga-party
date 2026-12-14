@@ -20,8 +20,11 @@ Home and EXIT return to the toys. Escape does the same outside DOS.
 The computer's sound controls work throughout.
 
 Tap GO or the ship on the bridge to fire the improbability drive. Drag the ship to turn it.
-Boost doubles the stars per jump. Auto brews stars each second, including up to eight hours away.
-Lifetime stars unlock six pictures twice. Each stop doubles jump power. The first whale arrives at 42.
+Boost adds one unit of jump power. Each of six pictures doubles every unit. The whale arrives at 42 stars.
+Auto brews the square of its level in stars per second. A sleep earns up to eight hours of tea.
+After six pictures, fly a 42-jump tour. Every seven jumps light a planet and play its signal.
+The last planet plays a fanfare. The next jump starts a tour from a different planet.
+Only pilot taps and key presses move the tour. Spending stars never moves the ship backward.
 Save stars and upgrades under `vogon-drive-v1`. Use RAM if the drive cannot read or save.
 Open Ships for the register and watch log. Pick a ship to return to the bridge.
 

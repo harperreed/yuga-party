@@ -1,21 +1,37 @@
 // ABOUTME: Power the bridge's improbability drive with jumps and automatic tea.
 // ABOUTME: Use a separate star counter so tapping never writes the fleet disk.
 
+import { planetIcon } from './orbit.js';
+import { sectors } from './fleet.js';
+
 const disk = 'vogon-drive-v1';
 const limit = 10 ** 15 - 1;
-const goals = Array.from({length:12}, (_,i) => 42 * 5 ** i);
+const trip = 42;
+const leg = trip / sectors.length;
+// Leave the completed route lit until the pilot makes the next jump.
+const lap = jumps => Math.floor(Math.max(0,jumps-1)/trip);
+const destination = (jumps,stop) => (lap(jumps)+stop)%sectors.length;
+const goals = [42,210,1050,5250,26250,131250];
 const rank = s => goals.filter(goal => s.total >= goal).length;
-const rate = s => s.auto ? 2 ** (s.auto - 1) : 0;
-const price = (s,item) => (item === 'boost' ? 5 : 10) * 3 ** s[item];
-export const power = s => 2 ** (s.boost + rank(s));
+const rate = s => s.auto ** 2;
+const multiplier = s => 2 ** rank(s);
+export const power = s => (s.boost + 1) * multiplier(s);
+
+function price(s,item) {
+    const n = s[item];
+    // Scale costs with the expected picture bonus, never with the pilot's live balance.
+    const cost = n < 2 ? 5+10*n : (n+1) * (8+n) * 2 ** Math.min(n-1,goals.length);
+    return item === 'boost' ? cost : 2*cost;
+}
 
 export function readDrive(raw,now) {
-    const blank = {stars:0,total:0,boost:0,auto:0,at:now};
+    const blank = {stars:0,total:0,boost:0,auto:0,at:now,jumps:0};
     if (raw === null) return blank;
     try {
         const s = JSON.parse(raw);
+        if (s.jumps === undefined) s.jumps=0;
         if (Object.keys(blank).every(key => Number.isSafeInteger(s[key]) && s[key] >= 0) &&
-            s.stars <= s.total && s.total <= limit && s.boost <= 30 && s.auto <= 30) return s;
+            s.stars <= s.total && s.total <= limit && s.boost <= 30 && s.auto <= 30 && s.jumps <= limit) return s;
     } catch {
         // Keep unreadable media untouched.
     }
@@ -42,7 +58,6 @@ export function buy(s,item) {
     return true;
 }
 
-// The second trip through the Guide revisits the same six souvenirs.
 const guide = [
     ['Whale','M1 8h2v1h2V8h2v3h2V7h2V6h7v1h2v2h1v4h-2v2h-3v1H9v-1H6v-2H4v-2H1z M16 9v2h2V9z M11 1h2v2h-2zM17 1h2v2h-2zM13 3h4v2h-4z'],
     ['Petunias','M5 10h12v2H5zM7 13h8v4H7zM10 9V6H8V4h2V2h2v2h2v2h-2v3zM3 5h2V3h2v2h1v2H7v2H5V7H3zM14 5h2V3h2v2h2v2h-2v2h-2V7h-2z'],
@@ -65,36 +80,68 @@ const compact = new Intl.NumberFormat('en',{notation:'compact',maximumFractionDi
 const number = n => n < 100000 ? String(n) : compact.format(n);
 
 export function improbabilityDrive(sound,fire) {
-    let state, snapshot, lastPaint, lastSave;
+    let state, snapshot, lastPaint, lastSave, chart;
     const jump = document.createElement('button');
     jump.id = 'jump';
     jump.innerHTML = icon(icons.jump)+' GO <span></span>'+star;
     const panel = document.createElement('article');
     panel.id = 'improbability';
     panel.innerHTML = '<h2>Improbability drive<span></span></h2>'+
-        '<div class="balance">'+star+'<output id="stars"></output></div>'+
-        '<div class="guide">'+guide.map(([name,path]) =>
-            '<span class="souvenir" title="'+name+'">'+icon(path)+'</span>').join('')+'</div>'+
-        '<div class="course"><div class="distance"><div></div></div><span></span></div>'+
+        '<div class="balance"><span class="bank">'+star+'<output id="stars"></output></span>'+
+            '<span class="counter" hidden>'+icon(icons.jump)+'<output id="hops"></output></span></div>'+
+        '<div class="guide"></div>'+
+        '<div class="course"><div class="distance"><div></div></div><span class="target"></span></div>'+
         '<div class="upgrades">'+['boost','auto'].map(item =>
             '<button id="'+item+'">'+icon(icons[item])+'<span>'+item+'</span><span class="price">'+star+'<span></span></span></button>'
         ).join('')+'</div>';
     const find = selector => panel.querySelector(selector);
-    const gifts = [...panel.querySelectorAll('.souvenir')];
+    const bank = find('.bank');
+    const heading = find('h2').firstChild;
+    function route(touring,amber) {
+        const mode = touring ? (amber ? 'amber' : 'green')+destination(state.jumps,0) : 'guide';
+        if (mode === chart) return;
+        chart = mode;
+        find('.counter').hidden = !touring;
+        find('.target').hidden = touring;
+        if (touring) find('.course').append(bank);
+        else find('.balance').prepend(bank);
+        const row = find('.guide');
+        row.replaceChildren();
+        for (const [i,[name,path]] of guide.entries()) {
+            const id = destination(state.jumps,i);
+            const gift = document.createElement('span');
+            gift.className = 'souvenir';
+            gift.title = touring ? sectors[id].name : name;
+            if (touring) gift.append(planetIcon(id,amber));
+            else gift.innerHTML = icon(path);
+            row.append(gift);
+        }
+    }
 
     function paint() {
         const level = rank(state);
         const next = goals[level];
         const start = goals[level-1] || 0;
-        const strength = power(state);
-        jump.querySelector('span').textContent = '+'+number(strength);
-        jump.ariaLabel = 'Go! Earn '+strength+' stars';
-        find('#stars').textContent = number(state.stars);
+        const touring = !next;
+        const hops = state.jumps - lap(state.jumps)*trip;
+        const strength = Math.min(power(state),limit-state.stars);
+        route(touring,panel.closest('#fleet').dataset.color==='amber');
+        jump.querySelector('span').textContent = strength ? '+'+number(strength) : '';
+        jump.lastElementChild.style.display = strength ? '' : 'none';
+        jump.ariaLabel = strength ? 'Go! Earn '+strength+' stars' : 'Go! Star bank full';
+        find('#stars').textContent = state.stars===limit ? 'MAX' : number(state.stars);
         find('#stars').ariaLabel = state.stars+' stars';
-        find('h2 span').textContent = state.readOnly ? 'RAM' : '+'+number(rate(state))+'/s';
-        gifts.forEach((gift,i) => gift.classList.toggle('unlocked',level>i));
-        find('.distance div').style.width = (next ? 100*(state.total-start)/(next-start) : 100)+'%';
-        find('.course span').textContent = next ? number(state.total)+' / '+number(next) : '42!';
+        heading.data = touring ? 'Tour '+number(1+lap(state.jumps)) : 'Improbability drive';
+        find('h2 span').textContent = state.readOnly ? 'RAM' : '+'+number(Math.min(rate(state),limit-state.stars))+'/s';
+        if (touring) find('#hops').textContent = hops+' / '+trip;
+        const stops = touring ? Math.floor(hops/leg) : level;
+        find('.guide').querySelectorAll('.souvenir').forEach((gift,i) => {
+            gift.classList.toggle('unlocked',i<stops);
+            gift.classList.toggle('next',touring && i===stops);
+        });
+        const progress = touring ? hops/trip : (state.total-start)/(next-start);
+        find('.distance div').style.width = 100*progress+'%';
+        if (next) find('.target').textContent = number(state.total)+' / '+number(next);
         for (const item of ['boost','auto']) {
             const button = find('#'+item);
             const cost = price(state,item);
@@ -102,7 +149,7 @@ export function improbabilityDrive(sound,fire) {
             button.disabled = max || state.stars < cost;
             const close = state.stars < cost && number(cost) === number(state.stars);
             button.querySelector('.price span').textContent = max ? 'MAX' : close ? '+'+number(cost-state.stars) : number(cost);
-            const reward = item==='boost' ? 2*strength+' per jump' : 2**state.auto+' per second';
+            const reward = item==='boost' ? (power(state)+multiplier(state))+' per jump' : (state.auto+1)**2+' per second';
             button.ariaLabel = max ? item+' max' : item+', '+cost+' stars for '+reward;
         }
     }
@@ -137,10 +184,11 @@ export function improbabilityDrive(sound,fire) {
         const before = rank(state);
         earn(state,now);
         if (action === 'jump') {
-            const gain = power(state);
+            const gain = Math.min(power(state),limit-state.stars);
+            if (rank(state)===goals.length) state.jumps++;
             collect(state,gain);
             fire();
-            flash('+'+number(gain)+star,'gain');
+            if (gain) flash('+'+number(gain)+star,'gain');
             sound('pop');
         } else if (action && buy(state,action)) {
             if (action==='auto' && state.auto===1) state.at=now;
@@ -157,9 +205,14 @@ export function improbabilityDrive(sound,fire) {
         }
         const level = rank(state);
         if (level > before) {
-            const [name,path] = guide[(level-1)%guide.length];
+            const [name,path] = guide[level-1];
             flash(icon(path)+name+' ×'+(2 ** (level-before)),'bonus');
             sound('launch');
+        } else if (action==='jump' && state.jumps && state.jumps%leg===0) {
+            const stop = destination(state.jumps,state.jumps/leg-1);
+            const finish = state.jumps%trip===0;
+            flash(icon(guide[stop][1])+(finish ? '42!' : sectors[stop].name),'bonus');
+            sound(finish ? 'launch' : 'radio'+stop);
         }
         paint();
         if (action && action !== 'jump') jump.focus({preventScroll:true});

@@ -159,7 +159,7 @@ function render(page, s, paper, devices, filename, drive) {
         }
         case 'HELP':
             return pair(pane('FIELD MANUAL','1978',
-                node('p','GO   Jump for stars. BOOST doubles each jump. AUTO brews stars every second.\nSHIPS   Pick a ship. Open 3D Scope to inspect it.\nCHART   Pick a destination to fly.\nWORKS   Stamp a permit and build.\nVERSE   Send poetry to the Council.'),
+                node('p','GO   Jump for stars. BOOST adds power. AUTO brews stars every second.\nTOUR   Collect six pictures. Jump seven times per planet.\nSHIPS   Pick a ship. Open 3D Scope to inspect it.\nCHART   Pick a destination to fly.\nWORKS   Stamp a permit and build.\nVERSE   Send poetry to the Council.'),
                 node('p','F6 DISK   Read files and edit BASIC. RAM files last until reload.\nF10 TAPES   Try TAPE 3 SCAN or SAVE TOUR.TAP. Open CPU for the monitor.'),
                 strip(key('TOWEL'),key('PANIC'))),
                 pane('SYSTEM','REV 4.2',

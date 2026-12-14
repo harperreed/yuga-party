@@ -162,9 +162,16 @@
     gap:.2em; margin-block:auto;
 }
 #fleet .balance svg { width:.72em; }
+.bank,.counter { display:flex; align-items:center; gap:.2em; white-space:nowrap; }
+.counter svg { transform:rotate(42deg); }
+#fleet .course .bank svg { width:.75em; }
 .guide { justify-content:space-around; margin:0 .45em; }
 .souvenir { font-size:clamp(33px,min(5.2cqw,9cqh),84px); color:var(--tint); }
 .souvenir.unlocked { color:var(--phosphor); }
+#fleet .souvenir canvas { position:static; display:block; width:1em; height:auto; opacity:.28; }
+#fleet .souvenir.unlocked canvas { opacity:1; }
+#fleet .souvenir.next canvas { opacity:.68; }
+.souvenir.next { box-shadow:0 2px var(--phosphor); }
 .course { margin:.55em .65em; gap:.6em; }
 .distance { border:1px solid var(--line); padding:2px; flex:1; height:.78em; }
 .distance div { height:100%; background:repeating-linear-gradient(90deg,var(--phosphor) 0 8px,transparent 8px 10px); }

@@ -98,8 +98,55 @@ async function run() {
         'Show all five power doublings after a long sleep');
     localStorage.setItem(driveKey,JSON.stringify({stars:10900,total:11000,at:Date.now(),boost:7,auto:0}));
     click('[data-cmd="BRIDGE"]');
+    check(!find('#boost').disabled && find('#boost .price span').textContent==='7680',
+        'Offer the cheaper level eight Boost to an existing pilot with 10900 stars');
+    localStorage.setItem(driveKey,JSON.stringify({stars:7679,total:11000,at:Date.now(),boost:7,auto:0}));
+    click('[data-cmd="BRIDGE"]');
     check(find('#boost').disabled && find('#boost .price span').textContent!==find('#stars').textContent,
-        'Keep 10900 stars distinct from a 10935 star price');
+        'Keep 7679 stars distinct from a 7680 star price');
+    localStorage.setItem(driveKey,JSON.stringify(readDrive(null,Date.now())));
+    click('[data-cmd="BRIDGE"]');
+    for (let i=0;i<107;i++) {
+        find('#jump').click();
+        find('#boost').click();
+    }
+    const savedDrive=()=>JSON.parse(localStorage.getItem(driveKey));
+    check(savedDrive().total>1050 && savedDrive().total<5250,
+        '107 jumps with every Boost reach the third picture without racing into billions');
+    const rich={stars:2400000000,total:5400000000,at:Date.now(),boost:19,auto:0};
+    localStorage.setItem(driveKey,JSON.stringify(rich));
+    click('[data-cmd="BRIDGE"]');
+    check(find('#stars').textContent==='2.4B' && find('#hops').textContent==='0 / 42' &&
+        !find('#boost').disabled && !find('#auto').disabled,'Keep the billion-star bank and give it a new route');
+    for(let i=0;i<7;i++) find('#jump').click();
+    check(find('#hops').textContent==='7 / 42' && findAllStops()===1 &&
+        savedDrive().stars===rich.stars+7*power(rich),'Light a planet on the seventh jump');
+    function findAllStops() { return doc.querySelectorAll('.guide .unlocked').length; }
+    click('#boost');
+    check(savedDrive().boost===20 && savedDrive().jumps===7 && savedDrive().stars<rich.stars,'Spend stars without losing a stop');
+    click('#home');
+    click('#terminal');
+    click('#skip');
+    check(find('#hops').textContent==='7 / 42','Resume the tour when the bridge reopens');
+    for(let i=7;i<42;i++) find('#jump').click();
+    check(find('#hops').textContent==='42 / 42' && findAllStops()===6 &&
+        find('.warp.bonus').textContent.includes('42'),'Celebrate with all six planets lit');
+    const firstPlanet=find('.souvenir').title;
+    click('#jump');
+    check(find('#hops').textContent==='1 / 42' && findAllStops()===0 &&
+        find('#improbability h2').textContent.includes('2') && find('.souvenir').title!==firstPlanet,
+        'The next jump starts a new tour from another planet');
+    const touring={...rich,jumps:41,auto:5,at:Date.now()-86400000};
+    localStorage.setItem(driveKey,JSON.stringify(touring));
+    click('[data-cmd="BRIDGE"]');
+    check(savedDrive().stars>rich.stars && find('#hops').textContent==='41 / 42','Tea earns stars but leaves the last jump for the pilot');
+    const full={...rich,total:999999999999999,stars:999999999999999,boost:30,auto:30,jumps:41};
+    localStorage.setItem(driveKey,JSON.stringify(full));
+    click('[data-cmd="BRIDGE"]');
+    click('#jump');
+    check(find('#boost').disabled && find('#auto').disabled && savedDrive().jumps===42 &&
+        !find('.warp.gain') && !find('#jump').textContent.includes('+'),'A full bank keeps flying without phantom payouts');
+    check(readDrive(JSON.stringify({...rich,jumps:-1}),0).readOnly,'Protect a broken tour counter');
     localStorage.setItem(driveKey,JSON.stringify({stars:123400000000,total:123400000000,at:Date.now(),boost:22,auto:23}));
     click('#jump');
     frame.width=320;
