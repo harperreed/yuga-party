@@ -16,5 +16,14 @@
     "size": 136690,
     "sha256": "79ab1d0ebeecb2f40b1f835959d2d7ee6adb044bdb7ff026552a7de7b0184dfe",
     "rights": "Kenneth Perrine allows free distribution of the complete unmodified version 3.60. See MATHTEST.TXT."
+  },
+  {
+    "title": "Bio Menace",
+    "identifier": "bmfreew",
+    "file": "bmfreew.zip",
+    "program": "BMENACE1.EXE",
+    "size": 1624021,
+    "sha256": "09a889331ef0bb259dd9b60ce58033fed8d2eef94d1ff21474c6a53c2fe86d6d",
+    "rights": "Apogee allows free sharing of the complete December 2005 release. See readme.txt sections 5 and 6."
   }
 ]
