@@ -11,6 +11,15 @@ function check(value, label) {
 
 async function run() {
     const doc = frame.contentDocument;
+    // The frame loads its own Wasm instance. Its load event can precede compilation.
+    await new Promise((resolve,reject)=>{
+        const ready = doc.createElement('script');
+        ready.type = 'module';
+        ready.textContent = "import {machineReady} from './machine.js'; machineReady.then(()=>document.dispatchEvent(new Event('cpu-ready')));";
+        ready.onerror = () => reject(Error('Cannot load the frame CPU'));
+        doc.addEventListener('cpu-ready',resolve,{once:true});
+        doc.head.append(ready);
+    });
     const find = selector => doc.querySelector(selector);
     const click = selector => {
         check(find(selector)?.offsetWidth, 'Visible ' + selector);
