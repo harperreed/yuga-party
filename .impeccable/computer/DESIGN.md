@@ -122,7 +122,8 @@ Use a separate Exit DOS key. Leave Escape to the guest, even after a tap on Mute
 Open Disks over the paused guest. Use six built-in floppies with distinct pixel drawings.
 Give published games yellow floppies with short initials. Let rows grow for long labels and scroll the shelf.
 Keep the selected tab in inverse video. Put Import and Saves beside Games.
-Show the selected program, speed and input before restarting the PC.
+Launch a floppy from Games with one tap. Keep the save reminder visible beside Setup.
+Show program, speed and input for Setup, imports and saves. Label the idle PC process SHELL.
 In games, keep the directional pad separate from the on-screen keyboard.
 
 ## Do's and Don'ts

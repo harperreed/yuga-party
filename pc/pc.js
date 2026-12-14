@@ -96,8 +96,9 @@ async function boot(next,activeRequest=()=>true) {
             return get('back').click();
         }
         if (cabinet.open) return;
-        const name=await active.getRunningProgram();
-        if (pc===active) get('running').textContent=name.trim().toUpperCase() || 'DOS';
+        const name=(await active.getRunningProgram()).trim().toUpperCase();
+        // The emulator reports its own name while the guest is at the prompt.
+        if (pc===active) get('running').textContent=!name || name==='DOSBOX'?'SHELL':name;
     },250);
     screen.focus();
 }

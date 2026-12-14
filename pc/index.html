@@ -4,7 +4,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <title>VCF / 486</title>
-<link rel="stylesheet" href="pc.css?credits">
+<link rel="stylesheet" href="pc.css?launch">
 <header><b id="model">VCF / 486</b><span id="label">FLEET DOS</span>
     <button id="disks">▣ DISKS</button><button id="back">◀ EXIT DOS</button></header>
 <main>
@@ -42,11 +42,14 @@
         <button data-tab="system">SYSTEM</button>
         <button id="close" aria-label="Close cabinet">✕</button></nav>
     <div id="shelf"></div>
-    <div id="hint" role="status"></div>
+    <div id="disk-status">
+        <div id="hint" role="status"></div>
+        <button id="setup" aria-pressed="false" hidden>SETUP</button>
+    </div>
 </dialog>
 <script src="vendor/emulators.js"></script>
 <script type="importmap">
-    {"imports":{"./cabinet.js":"./cabinet.js?credits","./drives.js":"./drives.js?archive"}}
+    {"imports":{"./cabinet.js":"./cabinet.js?launch","./drives.js":"./drives.js?archive"}}
 </script>
-<script type="module" src="pc.js"></script>
+<script type="module" src="pc.js?launch"></script>
 </html>
