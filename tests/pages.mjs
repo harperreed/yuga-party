@@ -3,16 +3,18 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {existsSync,mkdtempDisposableSync,readFileSync,readdirSync} from 'node:fs';
+import {existsSync,mkdtempDisposableSync,readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {buildPages,archiveURL,verifyArchive} from '../scripts/disks';
+import {readMedia} from '../pc/drives.js';
 
 const sample=execFileSync('unzip',['-p','tests/media.zip','games.zip']);
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const pin={title:'Sample',identifier:'sample',file:'games.zip',program:'START.BAT',
-    size:sample.length,sha256:digest(sample),rights:'Test fixture'};
+    size:sample.length,sha256:digest(sample)};
 assert.equal(archiveURL(pin),'https://archive.org/download/sample/games.zip');
+assert.equal(archiveURL({...pin,rights:'Test fixture'}),archiveURL(pin));
 assert.equal(archiveURL({...pin,program:'GAME/START.BAT'}),archiveURL(pin));
 for (const bad of [{identifier:'..'},{file:'../private.zip'},{file:'https://example.org/a.zip'},
     {program:'../BAD.EXE'},{program:'README.TXT'},{program:'game.exe'},{program:'NUL.EXE'},
@@ -29,6 +31,16 @@ const invalid=Buffer.from('invalid');
 await assert.rejects(verifyArchive({...pin,size:invalid.length,sha256:digest(invalid)},invalid),/ZIP/);
 
 using temp=mkdtempDisposableSync(join(tmpdir(),'yuga-pages-'));
+const names=['START.BAT','DOSGAME.BA1','Math Blaster Plus! (1987).ba1','sq1vga.conf','sq1vga.conf.bak'];
+for (const name of names) writeFileSync(join(temp.path,name),'@echo off');
+const zip=(...paths)=>execFileSync('zip',['-q','-',...paths],{cwd:temp.path});
+const original=zip(...names);
+const mixed=await verifyArchive({...pin,size:original.length,sha256:digest(original)},original);
+assert.deepEqual(mixed.bytes,original,'Keep the original Archive download intact');
+const mounted=await readMedia([new File([mixed.bytes],'disk.zip')]);
+assert.deepEqual(mounted.files.map(f=>f.path),['START.BAT','DOSGAME.BA1']);
+writeFileSync(join(temp.path,'Other long name.txt'),'test');
+await assert.rejects(readMedia([new File([zip(...names,'Other long name.txt')],'disk.zip')]),/8\.3/);
 const site=join(temp.path,'site');
 const approved=JSON.parse(readFileSync('scripts/archive.json'));
 for (const selection of [[],[pin,pin],[pin,{...pin,title:'Other'}]]) {

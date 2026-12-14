@@ -151,10 +151,17 @@ export async function readMedia(input) {
     const first=list[0];
     if (!first) invalid('CHOOSE A DISK');
     const title=first.name.slice(0,48);
-    let files=[];
+    let files=[],omittedSettings=false;
     if (list.length===1 && /\.zip$/i.test(first.name)) {
         try { files=await unpack(await first.arrayBuffer()); }
         catch (error) { invalid(error.message.includes('ZIP')?error.message:'BAD ZIP / TRY LOOSE FILES'); }
+        // Check the entire ZIP first. Only omit host settings that DOS cannot name.
+        files=files.filter(({path})=>{
+            const name=path.split('/').pop().toUpperCase();
+            if (component.test(name) || !/\.(BA1|CONF|CONF\.BAK)$/.test(name)) return true;
+            omittedSettings=true;
+            return false;
+        });
     } else if (list.length===1 && /\.(iso|img|ima)$/i.test(first.name)) {
         const contents=new Uint8Array(await first.arrayBuffer());
         const iso=/\.iso$/i.test(first.name);
@@ -171,7 +178,7 @@ export async function readMedia(input) {
         for (const file of files) file.path=file.path.slice(prefix.length);
     }
     validate(files);
-    return {title,files,program:programs(files)[0] || ''};
+    return {title,files,omittedSettings,program:programs(files)[0] || ''};
 }
 
 export async function snapshot(pc,stick) {

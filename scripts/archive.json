@@ -25,5 +25,69 @@
     "size": 1624021,
     "sha256": "09a889331ef0bb259dd9b60ce58033fed8d2eef94d1ff21474c6a53c2fe86d6d",
     "rights": "Apogee allows free sharing of the complete December 2005 release. See readme.txt sections 5 and 6."
+  },
+  {
+    "title": "Commander Keen 4",
+    "identifier": "Keen4e-sw",
+    "file": "keen4.zip",
+    "program": "KEEN4E.EXE",
+    "size": 631332,
+    "sha256": "d7834a9b3265a997951743b58282886966e555bc6bf71d92df4de17b6129c36b"
+  },
+  {
+    "title": "Lemmings",
+    "identifier": "lemmings_original_ms-dos_201705",
+    "file": "lemmings.zip",
+    "program": "LEMMINGS.BAT",
+    "size": 684288,
+    "sha256": "07d9c457d61406812391f8d6ba7c5965ec095e4fbf673e4e3e94831765ef2476"
+  },
+  {
+    "title": "Math Blaster Plus",
+    "identifier": "msdos_Math_Blaster_Plus_1987",
+    "file": "Math_Blaster_Plus_1987.zip",
+    "program": "MATH.EXE",
+    "size": 209279,
+    "sha256": "bca3ac14a193602147d68b419a60d8b2954e7eb17e0b731f78692511fa8a2e47"
+  },
+  {
+    "title": "Microsoft Space Simulator",
+    "identifier": "msdos_Microsoft_Space_Simulator_1994",
+    "file": "Microsoft_Space_Simulator_1994.zip",
+    "program": "SPACESIM/SPACESIM.EXE",
+    "size": 8569436,
+    "sha256": "0262e997552c112932b58a66a1febeb09d0bd36a7bb98b46c353573517460951"
+  },
+  {
+    "title": "Prince of Persia",
+    "identifier": "PERSIA_VGA",
+    "file": "PERSIA.zip",
+    "program": "PRINCE.EXE",
+    "size": 353211,
+    "sha256": "99973555d3a2db46d0a7be1dcf17f4834e85d0b4d0bca2adb6bad48ac333db40"
+  },
+  {
+    "title": "SimCity 2000",
+    "identifier": "SimCity-2",
+    "file": "simcity2000.zip",
+    "program": "SC2000.EXE",
+    "size": 5501408,
+    "sha256": "ba64e0314abd21f58249373fbb812bd25074e5efe9d6a039eb0014fdd7468043"
+  },
+  {
+    "title": "Space Quest I VGA",
+    "identifier": "msdos_Space_Quest_I_-_The_Sarien_Encounter_VGA_1991",
+    "file": "Space_Quest_I_-_The_Sarien_Encounter_VGA_1991.zip",
+    "program": "SCIDHUV.EXE",
+    "size": 5621929,
+    "sha256": "415be6d5dfe7353c78031fa208353170b8545630d20f1101a9020452e6a67bb7"
+  },
+  {
+    "title": "Wolfenstein 3D",
+    "identifier": "wolfenstein-3d",
+    "file": "WOLF3D.zip",
+    "program": "WOLF3D.EXE",
+    "size": 1120128,
+    "sha256": "f6c61362d53bfb536e9134d0b2338f6a02e9d295030818c57240fe155115599a"
   }
 ]
