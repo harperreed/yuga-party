@@ -20,6 +20,20 @@ async function run() {
     check(find('#boot').offsetHeight, 'Cold start');
     click('#skip');
     check(find('#console-view canvas')?.offsetWidth, 'Bridge shows a hull scan');
+    const scan = () => find('canvas[data-plot="hull"]');
+    click('[data-cmd="SCOPE"]');
+    check(scan()?.tabIndex === 0, 'Keyboard operators can turn the model');
+    const shot = () => scan().toDataURL();
+    const original = shot();
+    click('[data-cmd="WIRE"]');
+    check(find('[data-cmd="WIRE"]').ariaPressed === 'true' && shot() !== original, 'Wire mode changes the scan');
+    click('[data-cmd="SPLIT"]');
+    check(find('[data-cmd="SPLIT"]').ariaPressed === 'true', 'Separate the ship into modules');
+    click('[data-cmd="FIT"]');
+    check(find('[data-cmd="SPLIT"]').ariaPressed === 'false', 'Fit reassembles the ship');
+    click('[data-cmd="TEST"]');
+    check(find('#console-view').textContent.includes('TEST FIRE'), 'Fire the engines on the stand');
+    click('[data-cmd="BRIDGE"]');
     find('#command').value = '10 PRINT "PLEASE WAIT"';
     find('#prompt').requestSubmit();
     const other = frame.cloneNode();
@@ -74,6 +88,14 @@ async function run() {
     const { createFleet, execute, advance, runBasic, readDisk } = await import('../fleet.js');
     const state = createFleet();
     const cmd = line => execute(state, line, 1000);
+    check(cmd('scope').page === 'SCOPE' && !state.ships[0].task, 'Open inspection without dispatch');
+    const { models, telemetry } = await import('../rockets.js');
+    check(models.length === state.ships.length && new Set(models.map(m => m.faces.length)).size === 4,
+        'Each registered ship has a distinct mesh');
+    for (const model of models) {
+        check(model.points.every(p => p.slice(0,3).every(Number.isFinite)) && model.engines.length,
+            model.name + ' has finite geometry and engine mounts');
+    }
     cmd('RIGHT');
     const bay = state.crane;
     cmd('DROP');
@@ -97,7 +119,12 @@ async function run() {
     check(cmd('go 3').error, 'A busy ship cannot depart');
     cmd('ship 2');
     check(state.active === 1, 'Switch ships');
-    cmd('GO 3');
+    check(cmd('GO 3').page === 'SCOPE', 'Departure opens the flight camera');
+    check(cmd('TEST').error, 'No engine tests while underway');
+    const journey = state.ships[1].task;
+    const mid = telemetry(journey, (journey.start + journey.end)/2);
+    check(mid.progress === .5 && mid.power > 0, 'Flight instruments follow the ship clock');
+    check(telemetry(journey, journey.end).power === 0, 'Cut power on arrival');
     const restored = readDisk(JSON.stringify(state));
     check(restored.ships[1].task?.to === 2, 'Resume a journey from disk');
     advance(restored, 61000);
