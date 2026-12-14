@@ -113,6 +113,7 @@ Light affordable upgrades in inverse video. Keep the controls in reach as scores
 When Auto runs, light the cup and show a short plume. Keep the plume still under reduced motion.
 Match the three Crew ID stamps to Boost, Auto and the star counter. Light a gold heart when all three fill.
 On boarding, switch the case to brass and the glass to deep blue with cyan and ivory keys.
+Keep the running-shoe hull white under both phosphors. Hide the gold box inside until the pilot splits the ship.
 Keep the controls in place. Replace the heart with a soda and show one bubble per double jump.
 After six souvenirs, show the jump count above six worlds. Move the star balance beside the progress bar.
 Underline the next planet. Light each stop through the last jump.

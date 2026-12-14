@@ -29,6 +29,8 @@ Only pilot taps and key presses move the tour. Spending stars never moves the sh
 You hitched a ride and stole a constructor tug. Pass as crew by filling three stamps on the Crew ID.
 Buy Boost and Auto once each. Earn 42 stars across all jumps and tea, including stars you already spent.
 Tap the ID for a hint. When all three stamps light up, tap the heart to board the Heart of Gold.
+The white ship follows the running-shoe description in chapter four of Douglas Adams’s novel.
+In 3D Scope, tap Split to find the gold box that houses the Infinite Improbability Drive.
 The ship borrows your active registration. Keep all cargo and orders on the fleet disk.
 Tap the Gargle Blaster for a lemon soda. Each bubble doubles one manual jump. Refill for free after three.
 Open Ships and tap Go Undercover to put the disguise back on. Keep unused bubbles for the next boarding.

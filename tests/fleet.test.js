@@ -147,6 +147,13 @@ async function run() {
     click('[data-cmd="SCOPE"]');
     check(find('.caption').textContent==='Heart of Gold','Inspect the acquired ship');
     check(!hasPlume() && find('.thrust').textContent==='THRUST 0%','Leave the docked test stand cold');
+    const scope = find('canvas[data-plot=hull]');
+    const photo = scope.getContext('2d').getImageData(0,0,scope.width,scope.height).data;
+    let white = 0;
+    for (let p=0;p<photo.length;p+=4) {
+        if (photo[p]>185 && photo[p+2]>=photo[p] && photo[p+3]===255) white++;
+    }
+    check(white>scope.width*scope.height*.03,'The Heart of Gold has a white hull in the ship viewer');
     click('[data-cmd="PART"]');
     check(find('.caption').textContent==='Probability keel','Select the gold ship’s own parts');
     click('[data-cmd="BRIDGE"]');
@@ -478,6 +485,27 @@ async function run() {
     const cmd = line => execute(state, line, 1000);
     check(cmd('scope').page === 'SCOPE' && !state.ships[0].task, 'Open inspection without dispatch');
     const { models, heart, telemetry } = await import('../rockets.js');
+    const { projector } = await import('../projection.js');
+    const lens = projector();
+    const plate = document.createElement('canvas');
+    plate.width=360;
+    plate.height=200;
+    const ctx = plate.getContext('2d');
+    function goldPixels(split,yaw) {
+        lens.render(ctx,heart,{yaw,pitch:.3,split,zoom:1,selected:-1},true,0,0);
+        const rgba = ctx.getImageData(0,0,plate.width,plate.height).data;
+        let gold = 0;
+        for (let p=0;p<rgba.length;p+=4) {
+            if (rgba[p]>175 && rgba[p+1]>100 && rgba[p+2]<120) gold++;
+        }
+        return gold;
+    }
+    for (const yaw of [0,.6,Math.PI/2,Math.PI]) {
+        check(!goldPixels(0,yaw) && goldPixels(1,yaw)>20,'Split reveals the hidden gold box at '+yaw);
+    }
+    const height = x => Math.max(...heart.points.filter(p=>Math.abs(p[0]-x)<1).map(p=>p[1]));
+    check(height(-3)>height(3)+1 && Math.max(...heart.points.map(p=>Math.abs(p[2])))<2,
+        'The shoe has a raised heel, a low toe and a narrow body');
     check(models.length === state.ships.length && new Set(models.map(m => m.faces.length)).size === 4,
         'Each registered ship has a distinct mesh');
     for (const model of [...models,heart]) {

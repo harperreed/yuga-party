@@ -10,6 +10,7 @@ function ship(name, assemble) {
     function module(label, x, y, z, spin = 0) {
         part = modules.length;
         modules.push({label, offset:[x,y,z], spin});
+        return modules[part];
     }
     function vertex(x,y,z) {
         return points.push([x,y,z,part])-1;
@@ -83,7 +84,7 @@ function ship(name, assemble) {
         panel([[x,.1,z],[x-.45,h,z],[x+.15,h,z],[x+1.85,.1,z]],2,.12,paint);
         panel([[x-.38,h-.22,z],[x-.45,h,z],[x+.15,h,z],[x+.38,h-.22,z]],2,.14,carbon);
     }
-    assemble({module,box,panel,lathe,motor,cabin,tank,keel});
+    assemble({module,box,panel,lathe,motor,cabin,tank,keel,vertex,skin,faces});
     return {name,points,faces,modules,engines};
 }
 
@@ -187,27 +188,73 @@ export const models = [
     })
 ];
 
-export const heart = ship('Heart of Gold', ({module,box,panel,lathe,motor}) => {
-    module('Probability keel',0,0,0);
-    lathe(0,0,[[-3.6,.43,steel,.82],[-2.9,.64,paint,1.1],[-1,.88,paint,1.5],
-        [1.8,.76,paint,1.12],[3.7,.44,paint,.66],[4.8,.09,lamp,.12]],32);
-    module('Sky lounge',.82,1.3,0);
-    lathe(.62,0,[[-1,.18,steel,.46],[.1,.56,glass,.87],[.32,.58,steel,.88],
-        [.36,.59,lamp,.88],[.4,.58,steel,.88],[1.4,.5,glass,.7],[2.95,.01,glass]],24);
-    for (const side of sides) {
-        module(side>0?'Sun sail':'Moon sail',0,.4,side*2);
-        panel([[3,0,side*.42],[-3.9,.48,side*4.3],[-2.55,0,side*.6]],1,.19,paint);
-        panel([[1.5,.13,side*1.1],[-3.65,.62,side*4.12],[-1.7,.14,side*1.5]],1,.06,carbon);
-        panel([[.85,.19,side*1.65],[-3.8,.69,side*4.24],[-1.7,.22,side*2.4]],1,.04,lamp);
-        lathe(.46,side*4.08,[[-4.17,.14,lamp],[-3.66,.22,steel],[-2.1,.02,paint]],12);
-        module('Starlight gallery',.2,-.72,side*1.1);
-        for(let i=0;i<10;i++) box(-1.6+i*.34,.32,side*(1.36-i*.035),.17,.14,.16,lamp);
-        module('Aurora ring',-.7,0,side*1.3);
-        lathe(0,side*1.7,[[-2.48,.74,carbon],[-2.48,.94,paint],[-2.2,1,lamp],
-            [-2,1,paint],[-1.8,.9,steel],[-1.8,.74,paint],[-2.48,.74,glass]],32);
-        motor(-3.07,0,side*1.7,.51);
+export const heart = ship('Heart of Gold', ({module,box,panel,motor,vertex,skin,faces}) => {
+    // Each station runs from the sole to the roof, with a half-width and toe lift.
+    const stations = [
+        [-4.6,1.35,.61,.15],[-4.45,1.87,1.04,.06],[-4,1.94,1.27,0],
+        [-3.4,1.24,1.31,0],[-2.7,1.11,1.26,.02],[-2.1,1.29,1.2,.08],
+        [-1.52,2.08,1.14,.16],[-1.23,2.13,1.13,.19],[.12,1.24,1.14,.21],
+        [1.42,.47,1.35,.1],[2.4,.32,1.52,.02],[3.62,.27,1.48,.05],
+        [4.46,.22,1.19,.13],[5,.12,.83,.26],[5.36,-.08,.35,.52],[5.45,-.15,.06,.65]
+    ];
+    // Mirror each half profile around the centreline and join successive frames.
+    function shell(profile,tone) {
+        let previous;
+        for (const [x,roof,width,lift] of stations) {
+            const half = profile(roof,width,lift);
+            const mirror = half.map(([y,z])=>[y,-z]).reverse();
+            const ring = [...half,...mirror].map(([y,z])=>vertex(x,y,z));
+            if (previous) skin(previous,ring,tone);
+            else faces.push([tone,...ring]);
+            previous=ring;
+        }
+        faces.push([tone,...previous]);
     }
-    motor(-4.48,0,0,.75);
+    module('Probability keel',0,-1.1,0);
+    shell((h,w,l)=>[[-1.44+l,w*.68],[-1.35+l,w*.94],[-1.14+l,w*1.02],[-.98+l,w]],paint);
+    shell((h,w,l)=>[[-1+l,w*.96],[-.86+l,w*.98]],carbon);
+    for (let i=0;i<14;i++) {
+        const x=-3.95+i*.62;
+        box(x,Math.abs(x)<1.75?-1.27:-1.42,0,.36,.11,1.65,steel);
+    }
+
+    module('White hull',0,0,0);
+    shell((h,w,l)=>{
+        const b=-.87+l;
+        const mid=(h+b)/2;
+        return [[b,w*.91],[b+.05,w],[mid,w*.98],[h*.78+b*.22,w*.91],
+            [h*.94+b*.06,w*.71],[h,w*.39]];
+    },paint);
+    for (const s of sides) {
+        for (let i=0;i<17;i++) {
+            const x=-3.82+i*.47;
+            const j=stations.findIndex(([end])=>end>x);
+            const [start,,w,l]=stations[j-1], [end,,width,lift]=stations[j];
+            const t=(x-start)/(end-start);
+            box(x,-.46+l+(lift-l)*t,s*(w+(width-w)*t)*.97,.24,.14,.12,glass);
+        }
+    }
+    module('Observation collar',-.8,1.32,0);
+    // Rolled white lip around the dark, recessed flight deck.
+    const rim = (r,drop) => Array.from({length:36},(_,i)=>{
+        const a=i*tau/36;
+        return vertex(-2.88+1.39*r*Math.cos(a),2.04-.51*Math.sin(a)**2+.08*Math.cos(a)-drop,
+            .96*r*Math.sin(a));
+    });
+    const edge=rim(1,0), inner=rim(.83,.04),well=rim(.73,.23);
+    skin(rim(1.11,.8),edge,paint);
+    skin(edge,inner,lamp);
+    skin(inner,well,carbon);
+    faces.push([glass,...well]);
+    module('Bridge canopy',.6,1.1,0);
+    panel([[-1.48,2.07,0],[-1.19,2.14,0],[1.55,.53,0],[1.31,.17,0],[-1.47,1.6,0]],2,1.72,glass);
+    for (let i=0;i<5;i++) {
+        const x=-.98+i*.49,y=2.02-i*.29;
+        panel([[x-.14,y,0],[x+.04,y+.08,0],[x+.15,y-.08,0],[x-.06,y-.22,0]],2,1.94+.06*i,paint);
+    }
+    module('Infinite Improbability Drive',0,4.6,0).gold=true;
+    box(0,.04,0,.88,.58,.66);
+    for (const side of sides) motor(-5.08,.02,side*.61,.66);
 });
 
 export function telemetry(task, now) {
