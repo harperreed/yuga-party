@@ -6,7 +6,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {copyFileSync,existsSync,lstatSync,mkdirSync,mkdtempDisposableSync,mkdtempSync,readFileSync,readdirSync,renameSync,utimesSync,writeFileSync} from 'node:fs';
 import {homedir,tmpdir} from 'node:os';
 import {basename,dirname,join,resolve} from 'node:path';
-import {readMedia,configuration,programs} from '../pc/drives.js';
+import {readMedia,configuration,programs,validProgram} from '../pc/drives.js';
 
 const help = `Run from the yuga-party checkout with Node 24.4+, Info-ZIP, curl and rsync.
   scripts/disks check [FILE.zip ...]    Inspect files or the main checkout's disks/ folder
@@ -84,11 +84,13 @@ function stage(dir,disks) {
 export function archiveURL({identifier,file,title,program,size,sha256,rights}) {
     if (![identifier,file,title,program,sha256,rights].every(s=>typeof s==='string' && s.trim()) ||
         !/^[\w][\w.-]*$/.test(identifier) || !/^[\w][\w .-]*\.zip$/i.test(file) ||
-        !Number.isSafeInteger(size) || size<1 || size>25*1024*1024 || !/^[a-f0-9]{64}$/.test(sha256)) {
+        !validProgram(program) || !Number.isSafeInteger(size) || size<1 || size>25*1024*1024 || !/^[a-f0-9]{64}$/.test(sha256)) {
         throw Error('Invalid Archive disk entry: '+title);
     }
     return 'https://archive.org/download/'+identifier+'/'+encodeURIComponent(file);
 }
+
+class ArchiveUnavailable extends Error {}
 
 async function download(pin) {
     let url=new URL(archiveURL(pin));
@@ -106,8 +108,9 @@ async function download(pin) {
             return bytes.subarray(0,offset);
         }
         await response.body?.cancel();
+        if (response.status>=400) throw new ArchiveUnavailable('HTTP '+response.status);
         const location=response.headers.get('location');
-        if (!location || response.status<300 || response.status>=400) throw Error(pin.title+' HTTP '+response.status);
+        if (!location || response.status<300) throw Error(pin.title+' HTTP '+response.status);
         url=new URL(location,url);
         if (url.protocol!=='https:' || url.port || !/(^|\.)archive\.org$/.test(url.hostname)) {
             throw Error('Unexpected Archive redirect for '+pin.title);
@@ -132,8 +135,19 @@ export async function buildPages(target,pins) {
     for (const key of ['title','sha256']) {
         if (new Set(pins.map(pin=>pin[key])).size!==pins.length) throw Error('Duplicate Archive '+key);
     }
+    const skipped=[];
     for (const pin of pins) {
-        disks.push(await verifyArchive(pin,await download(pin)));
+        let bytes;
+        try {
+            bytes=await download(pin);
+        } catch (error) {
+            // Fetch reports transport errors as TypeErrors with a network cause.
+            const network=error instanceof TypeError && error.cause;
+            if (!(error instanceof ArchiveUnavailable || network || error.name==='TimeoutError')) throw error;
+            skipped.push({title:pin.title,reason:network?.code || error.message});
+            continue;
+        }
+        disks.push(await verifyArchive(pin,bytes));
         console.log('VERIFIED',pin.title,pin.sha256);
     }
     // Never copy a local library, an ignored ZIP or a private checkout into the public site.
@@ -150,7 +164,8 @@ export async function buildPages(target,pins) {
     }
     stage(join(site,'pc/library'),disks);
     renameSync(site,target);
-    console.log('BUILT',target,disks.length,'Archive disks');
+    console.log('BUILT',target,disks.length,'Archive disks,',skipped.length,'skipped');
+    return skipped;
 }
 
 // Send immutable files first. Re-read the live catalog before replacing it.
@@ -201,7 +216,9 @@ export function publish(dir,target,url) {
 async function main([command,...args]) {
     if (!command || command==='--help') return console.log(help);
     if (command==='build-pages' && !args.length) {
-        return buildPages('dist',JSON.parse(readFileSync('scripts/archive.json')));
+        const skipped=await buildPages('dist',JSON.parse(readFileSync('scripts/archive.json')));
+        for (const {title,reason} of skipped) console.warn('SKIP',title,reason);
+        return;
     }
     if (!['check','stage','publish-private','publish-public'].includes(command)) throw Error(help);
     const target = ['stage','publish-public'].includes(command) ? args.shift() : null;

@@ -6,6 +6,8 @@ const maxFiles=2048;
 const invalid=message=>{ throw Error(message); };
 const component=/^[A-Z0-9_~!#@{}()-]{1,8}(\.[A-Z0-9_~!#@{}()-]{1,3})?$/;
 const reserved=/^(CON|AUX|NUL|PRN|CLOCK\$|LPT[1-9]|COM[1-9])(\.|$)/;
+const validPath=path=>path.length<=62 && path.split('/').every(s=>component.test(s) && !reserved.test(s));
+export const validProgram=path=>validPath(path) && /\.(BAT|COM|EXE)$/.test(path);
 
 export function settings(profile) {
     if (profile==='classic') return {cycles:3000,cpu:'386'};
@@ -19,7 +21,7 @@ function validate(files) {
     let size=0;
     for (const file of files) {
         const path=file.path.toUpperCase();
-        if (path.length>62 || !path.split('/').every(s=>component.test(s) && !reserved.test(s))) {
+        if (!validPath(path)) {
             invalid('USE DOS 8.3 NAMES / '+file.path.slice(0,42));
         }
         if (names.has(path)) invalid('DUPLICATE / '+path);
@@ -41,7 +43,7 @@ function validate(files) {
 export function programs(files) {
     const rank=path=>/(^|\/)(SIERRA|SCIDHUV|SCIV|AGI|SIERRAHD|SIER|PLAY|START)\./.test(path)?0:
         /(^|\/)(SETUP|INSTALL|CONFIG|HINT|DOS4GW)\./.test(path)?2:1;
-    return files.map(file=>file.path).filter(name=>/\.(BAT|COM|EXE)$/.test(name))
+    return files.map(file=>file.path).filter(validProgram)
         .sort((a,b)=>rank(a)-rank(b) || a.localeCompare(b));
 }
 
