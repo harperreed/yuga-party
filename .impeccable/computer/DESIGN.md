@@ -100,6 +100,14 @@ Center each toy's name in its window bar. Place Close at the left.
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
 Honor reduced motion by keeping those cues without bouncing the toys.
 
+## Constructor Fleet terminal
+
+Keep the case and hardware keys in place when Fleet OS takes over the glass.
+Use VT323, square controls, fine scan lines and monochrome vector plots.
+Set the phosphor to green by default. Let the operator switch to amber.
+Keep the program keys, status line and command prompt visible while the work area scrolls.
+Use two rows of four soft keys on phones. Hide the desktop clock on very narrow screens.
+
 ## Do's and Don'ts
 
 - Do give each picture button a readable name.

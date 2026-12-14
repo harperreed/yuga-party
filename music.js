@@ -19,6 +19,7 @@ export function play(audio, sound, gain = 1) {
     }
 
     const voices = {
+        drive: ['square', 140, 66, .09], beep: ['square', 880, 880, .12],
         harp: ['sine', 659, 659, .64], drum: ['sine', 160, 44, .35],
         whistle: ['sine', 780, 832, .35], mallet: ['triangle', 988, 988, .32],
         accordion: ['triangle', 330, 330, .68], horn: ['triangle', 392, 440, .41],
@@ -26,7 +27,7 @@ export function play(audio, sound, gain = 1) {
     };
     if (voices[sound]) {
         const [type, pitch, endPitch, length] = voices[sound];
-        note(type, pitch, endPitch, 0, length, sound === 'drum' ? .29 : .135);
+        note(type, pitch, endPitch, 0, length, sound === 'drum' ? .29 : type === 'square' ? .035 : .135);
         if (sound === 'accordion') note(type, 494, 494, 0, length, .09);
         return;
     }

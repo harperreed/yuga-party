@@ -1,0 +1,317 @@
+// ABOUTME: Boot a green-screen operating system inside the toy computer.
+// ABOUTME: Soft keys and typed commands share a dispatcher and one private local disk.
+
+import { fleet, sectors, screens, files, readDisk, execute, advance } from './fleet.js';
+import { drawScope } from './scope.js';
+
+const get = id => document.getElementById(id);
+const disk = 'vogon-fleet-v1';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+function node(tag, text = '', style = '') {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    el.className = style;
+    return el;
+}
+function key(cmd, label = cmd, style = '') {
+    const button = node('button',label,style);
+    button.dataset.cmd = cmd;
+    return button;
+}
+function strip(...buttons) {
+    const bar = node('div','','strip');
+    bar.append(...buttons);
+    return bar;
+}
+function pane(title, code, ...items) {
+    const box = node('article');
+    const heading = node('h2',title);
+    heading.append(node('span',code));
+    box.append(heading,...items);
+    return box;
+}
+function scope(plot) {
+    const holder = node('div','','scope');
+    const display = node('canvas');
+    display.dataset.plot = plot;
+    display.setAttribute('aria-label', {chart:'Sector plot', hull:'Constructor hull projection', crane:'Loading crane'}[plot]);
+    holder.append(display);
+    return holder;
+}
+function pair(left,...panels) {
+    const split = node('div','','split');
+    const right = node('div','','right');
+    right.append(...panels);
+    split.append(left,right);
+    return split;
+}
+function roster(s) {
+    const list = pane('VESSEL REGISTER', '04');
+    s.ships.forEach(({at,task}, i) => {
+        const button = key('SHIP ' + (i+1), (i+1) + ' ' + fleet[i].slice(4),'row');
+        button.append(node('span',task?.kind || sectors[at].name));
+        button.ariaPressed = String(i === s.active);
+        list.append(button);
+    });
+    return list;
+}
+function render(page, s, paper) {
+    const ship = s.ships[s.active];
+    const active = fleet[s.active];
+    const site = sectors[ship.at];
+    const job = s.jobs[ship.at];
+    const operation = ship.task;
+    const status = operation ? operation.kind + ' / ' + sectors[operation.to].name : 'DOCKED / ' + site.name;
+    const unread = s.mail.filter(m => !m.read).length;
+    const meter = node('div','','meter');
+    meter.append(node('div'));
+    switch (page) {
+        case 'CRANE':
+            return pair(pane('FREIGHT LIFT', 'BAY ' + (s.crane + 1), scope('crane'),
+                strip(key('LEFT','< LEFT'),key('DROP','DROP','inverse'),key('RIGHT','RIGHT >'))),
+                pane('CARGO',s.loads + ' SHIPPED',
+                    node('p','Stack 4 crates to ship.\n' +
+                        s.bays.map((n,i) => (s.crane === i ? '> ' : '  ') + 'BAY ' + (i+1) + '   ' + '[X]'.repeat(n) + '[ ]'.repeat(4-n)).join('\n')),
+                    strip(key('TELEX','RECEIPTS'))));
+        case 'BRIDGE':
+            return pair(
+                pane('HULL SURVEY', 'VCF-0' + (s.active+1), scope('hull'),
+                    node('p',active + '  //  ' + status), meter,
+                    strip(key('CHART','PLOT COURSE'),key('WORKS','WORK ORDER'))),
+                roster(s),
+                pane('WATCH LOG', 'A:', node('p',s.log.slice(0,3).join('\n')),
+                    strip(key('TELEX', unread + ' NEW TELEX'), key('HELP','MANUAL'))));
+        case 'CHART': {
+            const list = pane('SELECT DESTINATION','GO');
+            sectors.forEach((sector,i) => {
+                const button = key('GO ' + (i+1), (i+1) + '  ' + sector.name, 'row');
+                button.append(node('span', ship.at === i ? 'HERE' : 'GO >'));
+                list.append(button);
+            });
+            list.append(strip(key('WORKS','LOCAL JOB'),key('BRIDGE','SHIPS')));
+            return pair(pane('SECTOR PLOT','X-Y',scope('chart'),node('p',active + '\n' + status),meter),list);
+        }
+        case 'WORKS': {
+            const total = s.jobs.reduce((n, item) => n + item.count, 0);
+            return pair(
+                pane('PUBLIC WORKS', '42-B',
+                    node('p', active + ' / ' + site.name + '\n\n' + site.work + '.'),
+                    node('p', job.stamped ? '[ APPROVED ]' : '[ STAMP REQUIRED ]', 'inverse'),
+                    node('p', operation ? status : 'Local lots complete: ' + job.count), meter,
+                    strip(key('STAMP','STAMP'),key('BUILD','BUILD'),key('CHART','TRAVEL'))),
+                roster(s), pane('COMPLETED',String(total),node('p','One permit per lot. Stamp, then build. Repeating a job adds another floor.')));
+        }
+        case 'TELEX': {
+            const mail = pane('INCOMING TELEX', unread + ' UNREAD');
+            s.mail.forEach((m,i) => mail.append(key('READ ' + (i+1), (m.read ? '- ' : '* ') + (i+1) + '  ' + m.from,'row')));
+            return mail;
+        }
+        case 'VERSE':
+            return pane('DEPT. OF POETRY','V-0H',
+                node('p',s.verse || 'No verse on file.\n\nIssue a fresh stanza. The Arts Council must reply by law.'),
+                strip(key('COMPOSE','COMPOSE'),key('SEND','SEND TO COUNCIL')));
+        case 'DISK': {
+            const directory = pane('DRIVE A:', 'DIRECTORY');
+            for (const name of Object.keys(files(s))) directory.append(key('TYPE ' + name,name,'row'));
+            return pair(directory,pane('VOGON BASIC','1.0',
+                node('p','Type a line number and a statement. A bare number removes that line.\n\n10 PRINT "TEA"\n20 PRINT 6*7\n30 END\n\nAlso accepts GOTO, + and -.'),
+                strip(key('LIST'),key('RUN'))));
+        }
+        case 'HELP':
+            return pair(pane('FIELD MANUAL','1978',
+                node('p','SHIP 2   Select a ship\nGO 3     Fly to sector 3\nSTAMP    Approve local job\nBUILD    Start construction\nREAD 1   Open latest telex\nCOMPOSE  Write verse\nSEND     Post it to Council'),
+                strip(key('CHART'),key('WORKS'),key('TELEX'))),
+                pane('SYSTEM','REV 4.2',
+                    node('p','DIR / TYPE WATCH.LOG\nBASIC / LIST / RUN\nCLS clears paper.\nUp and down recall commands.\nF1-F8 open programs.\nTry TOWEL or 42.'),
+                    strip(key('COLOR ' + (s.color === 'green' ? 'AMBER' : 'GREEN'),'PHOSPHOR'),key('REBOOT'), key('EXIT'))));
+        default:
+            return node('pre', paper || 'VCF COMMAND PROCESSOR 4.2\nHELP FOR INDEX.','paper');
+    }
+}
+
+export function terminal(sound, exit) {
+    const root = get('fleet');
+    const view = get('console-view');
+    const field = get('command');
+    const nav = get('programs');
+    const history = [];
+    let state, page, timer, bootTimer, cursor = 0, paper = '';
+    screens.forEach((name,i) => {
+        const button = key(name,name);
+        button.prepend(node('small','F' + (i+1)));
+        nav.append(button);
+    });
+
+    let snapshot;
+    function mount() {
+        if (state?.readOnly) return false;
+        try {
+            const raw = localStorage.getItem(disk);
+            if (raw === snapshot) return false;
+            snapshot = raw;
+            state = readDisk(raw);
+        } catch {
+            state ??= readDisk(null);
+            state.readOnly = true;
+        }
+        return true;
+    }
+    function save() {
+        if (state.readOnly) return true;
+        const next = JSON.stringify(state);
+        if (next === snapshot) return true;
+        if (mount()) return false;
+        try {
+            localStorage.setItem(disk, next);
+            snapshot = next;
+        } catch {
+            state.readOnly = true;
+        }
+        return true;
+    }
+    function diskChanged(event) {
+        if (event.key !== disk && event.key !== null) return;
+        if (mount() && get('boot').hidden) {
+            refresh();
+            report('DISK UPDATED BY ANOTHER TERMINAL');
+        }
+    }
+    function report(message, error = false) {
+        get('report').textContent = (state.readOnly ? 'RAM ONLY / ' : '') + message;
+        get('report').classList.toggle('inverse',error);
+    }
+    function refresh() {
+        root.dataset.color = state.color;
+        for (const button of nav.children) button.ariaPressed = String(button.dataset.cmd === page);
+        const selected = view.contains(document.activeElement) && document.activeElement.dataset.cmd;
+        view.replaceChildren(render(page,state,paper));
+        view.scrollTop = page === 'SHELL' ? view.scrollHeight : 0;
+        if (selected) [...view.querySelectorAll('button')].find(b => b.dataset.cmd === selected)?.focus({preventScroll:true});
+    }
+    function tick() {
+        const now = Date.now();
+        const receipts = advance(state, now);
+        if (receipts.length) {
+            report(save() ? receipts.join(' / ') : 'DISK CHANGED / RESCANNING');
+            refresh();
+            sound('beep');
+        }
+        get('vclock').textContent = new Date(now).toTimeString().slice(0,8);
+        const display = view.querySelector('canvas');
+        if (display) drawScope(display, state, now, !reduced.matches);
+        const bar = view.querySelector('.meter div');
+        const task = state.ships[state.active].task;
+        if (bar) bar.style.width = (task ? 100*(now-task.start)/(task.end-task.start) : 100) + '%';
+    }
+
+    function run(line) {
+        if (mount()) refresh();
+        tick();
+        const before = JSON.stringify(state);
+        const result = execute(state,line,Date.now());
+        if (before !== JSON.stringify(state) && !save()) {
+            report('DISK CHANGED / RETRY COMMAND', true);
+            return refresh();
+        }
+        if (result.page === 'EXIT') return exit();
+        if (result.page === 'REBOOT') return boot();
+        if (result.page) page = result.page;
+        if (result.text !== undefined) {
+            paper = (paper + '\nA:> ' + line + '\n' + result.text + '\n').slice(-6000);
+        } else if (result.page === 'SHELL') paper = '';
+        report(result.message,result.error);
+        refresh();
+        if (line.toUpperCase() === 'DROP') view.querySelector('canvas').dataset.drop = Date.now();
+        tick();
+        sound(result.error || line.toUpperCase() === 'DROP' ? 'drum' : 'drive');
+    }
+
+    get('prompt').onsubmit = event => {
+        event.preventDefault();
+        const line = field.value.trim();
+        if (!line) return;
+        field.value = '';
+        if (history.at(-1) !== line) history.push(line);
+        if (history.length > 40) history.shift();
+        cursor = history.length;
+        run(line);
+    };
+    root.onclick = event => {
+        const button = event.target.closest('[data-cmd]');
+        if (button) run(button.dataset.cmd);
+    };
+    function keyboard(event) {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (!get('boot').hidden) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                start();
+            }
+            return;
+        }
+        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+            if (event.target !== field) return;
+            event.preventDefault();
+            cursor = Math.max(0,Math.min(history.length, cursor + (event.key === 'ArrowUp' ? -1 : 1)));
+            field.value = history[cursor] || '';
+        } else if (/^F[1-8]$/.test(event.key)) {
+            event.preventDefault();
+            run(screens[Number(event.key.slice(1))-1]);
+        } else if (event.target !== field && event.key.length === 1 && event.key !== ' ') {
+            field.focus();
+        }
+    }
+    function start() {
+        if (get('boot').hidden || root.hidden) return;
+        clearTimeout(bootTimer);
+        get('boot').hidden = true;
+        get('station').hidden = false;
+        page = 'BRIDGE';
+        refresh();
+        report('VCF/OS 4.2  (C) 1978  /  HELP FOR MANUAL');
+        tick();
+        sound('beep');
+        timer = setInterval(tick, 120);
+        if (matchMedia('(pointer:fine)').matches) field.focus({preventScroll:true});
+    }
+    get('skip').onclick = start;
+    function stop() {
+        clearInterval(timer);
+        clearTimeout(bootTimer);
+        document.removeEventListener('keydown',keyboard);
+        window.removeEventListener('storage',diskChanged);
+        root.hidden = true;
+        field.value = '';
+    }
+    function boot() {
+        stop();
+        root.hidden = false;
+        get('station').hidden = true;
+        get('boot').hidden = false;
+        get('skip').focus({preventScroll:true});
+        mount();
+        window.addEventListener('storage',diskChanged);
+        root.dataset.color = state.color;
+        document.addEventListener('keydown',keyboard);
+        const messages = [
+            'VCF-42  /  COLD START', 'VOGON CONSTRUCTOR FLEET', 'ROM REV 4.2   03 MAY 1978',
+            '', 'TESTING 64K ........ OK', '8-INCH DISK A: ..... OK', 'LOADING VCF.SYS',
+            'STARTING LINE PRINTER', 'PAPER JAM .......... OK', '', 'MOUNTING SECTOR 42'
+        ];
+        let index = 0;
+        const bootText = get('boot').querySelector('pre');
+        function read() {
+            if (index === messages.length) return start();
+            bootText.textContent = messages.slice(0, ++index).join('\n');
+            if (messages[index-1]) sound('drive');
+            bootTimer = setTimeout(read, index === messages.length ? 650 : 175);
+        }
+        if (reduced.matches) {
+            bootText.textContent = messages.join('\n');
+            bootTimer = setTimeout(start, 650);
+        } else read();
+        return stop;
+    }
+    return boot;
+}

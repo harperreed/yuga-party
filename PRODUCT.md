@@ -13,6 +13,16 @@ Keep the brick board and rocket intact during app switches. Reset them on reload
 Close the band and the flight loop when their windows close.
 The volume knob and mute key control all five toys.
 
+## Fleet OS
+
+Tap Fleet OS or the Vogon 42 badge to boot the 1978 terminal. The backtick key works on the desktop.
+Home, Escape and EXIT return to the toys. The computer's sound controls work throughout.
+
+Use the soft keys to pilot ships, approve projects, read mail, file poetry and move cargo.
+The command line also accepts numbered BASIC statements. Never run them as host code.
+Keep the simulated disk in local storage under `vogon-fleet-v1`. Leave unreadable disks intact and run in memory.
+Store completion times so a ship can finish work while the terminal sleeps.
+
 ## Platform
 
 Web. Use the existing static HTML, CSS and JavaScript stack.
@@ -30,4 +40,4 @@ The desktop uses original ImageGen toy sheets, lettering and a space backdrop.
 Rocket parts align across all three pilots. Keep the edges transparent.
 The six original WebP paintings come from ImageGen. Each scene uses the cover as its character reference.
 Keep private family descriptions out of file metadata. Use original cartoon astronauts for the white blood cells.
-Chewy and Nunito come from Google Fonts. Their licenses live alongside the font files.
+Chewy, Nunito and VT323 come from Google Fonts. Their licenses live alongside the font files.

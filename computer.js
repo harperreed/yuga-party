@@ -2,6 +2,7 @@
 // ABOUTME: Send every exit through the same cleanup, including power and Surprise.
 
 import { play } from './music.js';
+import { terminal } from './terminal.js';
 import { rocketLab, brickCity, alienBand, bubbleBay } from './toys.js';
 
 const get = id => document.getElementById(id);
@@ -53,7 +54,7 @@ get('mute').onclick = () => {
 
 function clock() {
     const now = new Date();
-    document.querySelector('time').textContent = now.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+    document.querySelector('#status time').textContent = now.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
     setTimeout(clock, 60000 - now.getSeconds() * 1000);
 }
 clock();
@@ -67,6 +68,15 @@ function home() {
     desktop.hidden = false;
     lastApp?.focus({preventScroll: true});
 }
+
+const boot = terminal(sound, home);
+function startFleet() {
+    home();
+    lastApp = get('terminal');
+    desktop.hidden = true;
+    cleanup = boot();
+}
+get('terminal').onclick = get('badge').onclick = startFleet;
 
 function openToy(button) {
     home();
@@ -106,6 +116,7 @@ get('power').onclick = () => {
 };
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape') home();
+    if (event.key === '`' && !event.repeat && !desktop.hidden) startFleet();
 });
 
 document.addEventListener('visibilitychange', () => {
