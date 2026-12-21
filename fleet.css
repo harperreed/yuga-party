@@ -164,6 +164,19 @@
 #fleet #jump svg:last-child { width:.65em; margin-left:-.13em; }
 #fleet #jump:active { transform:translateY(3px); box-shadow:0 1px var(--line); }
 #improbability { justify-content:space-between; }
+#shipyard { justify-content:space-between; }
+#shipyard .part {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-inline:.5em; padding:.22em .45em; font-size:clamp(18px,3.6cqh,40px);
+}
+#shipyard .part:not(.installed,.inverse) { color:var(--low); }
+#shipyard .part.installed { box-shadow:inset 3px 0 var(--line); }
+#shipyard .distance { flex:none; margin-inline:.7em; }
+#shipyard output { text-align:center; padding:.2em; font-size:1.2em; }
+@container (max-width:800px) {
+    #shipyard .part { font-size:1.1em; padding-block:.12em; }
+    #shipyard output { font-size:1em; }
+}
 #improbability .balance, .guide, .course, .upgrades, .price { display:flex; align-items:center; }
 #improbability .balance {
     justify-content:center; font-size:clamp(48px,min(8cqw,15cqh),122px);
@@ -286,6 +299,8 @@
     #fleet [data-page=BRIDGE] .split { grid-template-rows:minmax(188px,1fr) 148px; gap:4px; }
     #fleet [data-page=BRIDGE] .scope { min-height:56px; }
     #fleet [data-page=BRIDGE] .strip { padding:.25em; }
+    #shipyard { font-size:17px; }
+    #shipyard .part { padding-block:0; }
     #fleet #improbability { display:grid; grid-template-columns:1fr 1.4fr; }
     #improbability :is(h2,.course,.upgrades) { grid-column:1/-1; }
     #improbability .balance { font-size:29px; }

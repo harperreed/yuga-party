@@ -9,7 +9,8 @@ function ship(name, assemble) {
     let part;
     function module(label, x, y, z, spin = 0) {
         part = modules.length;
-        modules.push({label, offset:[x,y,z], spin});
+        // The spine goes on first. Side assemblies follow before the cabin and motors.
+        modules.push({label, offset:[x,y,z], spin, stage:part===0 ? 0 : 1});
         return modules[part];
     }
     function vertex(x,y,z) {
@@ -53,7 +54,7 @@ function ship(name, assemble) {
         panel([[a,c,z],[b,c,z],[b,d,z],[a,d,z]],2,w,tone);
     }
     function motor(x,y,z,r) {
-        module('Ion bell ' + (engines.length+1),-1.6,y*.3,z*.3);
+        module('Ion bell ' + (engines.length+1),-1.6,y*.3,z*.3).stage=3;
         engines.push([x,y,z,r,part]);
         lathe(y,z,[[x+.24,.29*r,lamp],[x+.18,.37*r,carbon],[x+.14,.42*r,lamp],
             [x+.07,.52*r,carbon],[x,.59*r,steel],[x,.65*r,lamp],[x,.78*r,carbon],[x+.13,.8*r,paint],
@@ -65,7 +66,7 @@ function ship(name, assemble) {
         }
     }
     function cabin(x,y,z,r) {
-        module('Observation deck',1.9,.38,0);
+        module('Observation deck',1.9,.38,0).stage=2;
         lathe(y,z,[[x,r,carbon],[x+.15,r*1.04,steel],[x+.29,r*1.04,paint],
             [x+.32,r,carbon],[x+.86,r*.86,glass],[x+.92,r*.86,steel],
             [x+1.48,r*.55,paint],[x+1.75,r*.24,steel],[x+1.8,r*.18,carbon]]);

@@ -12,6 +12,11 @@ const leg = trip / sectors.length;
 const lap = jumps => Math.floor(Math.max(0,jumps-1)/trip);
 const destination = (jumps,stop) => (lap(jumps)+stop)%sectors.length;
 const goals = [42,210,1050,5250,26250,131250];
+const weldCosts = [3,5,8,12];
+function yardAction({fitted,welds}) {
+    if (fitted===weldCosts.length) return 'launch';
+    return welds===weldCosts[fitted] ? 'fit' : 'weld';
+}
 const rank = s => goals.filter(goal => s.total >= goal).length;
 const rate = s => s.auto ** 2;
 const multiplier = s => 2 ** rank(s) * (s.hull && s.fizz ? 2 : 1);
@@ -27,12 +32,19 @@ function price(s,item) {
 
 export function readDrive(raw,now) {
     const blank = {stars:0,total:0,boost:0,auto:0,at:now,jumps:0,hull:0,fizz:0};
-    if (raw === null) return blank;
+    // Only a fresh drive starts in the yard. Earlier pilots already have a ship.
+    if (raw === null) return {...blank,yard:{fitted:0,welds:0}};
     try {
         const s = JSON.parse(raw);
         if (s.jumps === undefined) s.jumps=0;
         if (s.hull === undefined) s.hull=0;
         if (s.fizz === undefined) s.fizz=0;
+        if (s.yard !== undefined) {
+            const {fitted,welds} = s.yard;
+            if (!Number.isInteger(fitted) || fitted<0 || fitted>weldCosts.length ||
+                !Number.isInteger(welds) || welds<0 || welds>(weldCosts[fitted] ?? 0) ||
+                s.total || s.auto || s.boost || s.jumps || s.fizz) return {...blank,readOnly:true};
+        }
         if (Object.keys(blank).every(key => Number.isSafeInteger(s[key]) && s[key] >= 0) &&
             s.hull<=fleet.length && s.fizz<=3 && (!s.hull || !missing(s)) &&
             s.stars <= s.total && s.total <= limit && s.boost <= 30 && s.auto <= 30 && s.jumps <= limit) return s;
@@ -50,7 +62,10 @@ function collect(s,n) {
 export function earn(s,now) {
     const seconds = Math.floor((now-s.at)/1000);
     if (seconds <= 0) return;
-    collect(s, Math.min(seconds,8*3600)*rate(s));
+    if (s.yard) {
+        const {fitted,welds} = s.yard;
+        if (fitted || welds) s.yard.welds = Math.min(weldCosts[fitted] ?? 0,welds+seconds);
+    } else collect(s, Math.min(seconds,8*3600)*rate(s));
     s.at += seconds*1000;
 }
 
@@ -99,7 +114,7 @@ export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
     let state, snapshot, lastPaint, lastSave, chart;
     const jump = document.createElement('button');
     jump.id = 'jump';
-    jump.innerHTML = icon(icons.jump)+' GO <span></span>'+star;
+    const go = icon(icons.jump)+' GO <span></span>'+star;
     const antenna = document.createElement('button');
     antenna.id = 'antenna';
     antenna.ariaLabel = antenna.title = 'Next radio station';
@@ -128,6 +143,31 @@ export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
             '<button id="'+item+'">'+icon(icons[item])+'<span>'+item+'</span><span class="price">'+star+'<span></span></span></button>'
         ).join('')+'</div>';
     const find = selector => panel.querySelector(selector);
+    const yard = document.createElement('article');
+    yard.id = 'shipyard';
+    yard.innerHTML = '<h2>SHIPYARD <span></span></h2>'+
+        weldCosts.map(()=>'<div class="part"><span></span><span></span></div>').join('')+
+        '<div class="distance"><div></div></div><output></output>';
+    function paintYard() {
+        const {fitted,welds} = state.yard;
+        const parts = ['HULL',['WINGS','PODS','RINGS','BAYS'][pilot()],'COCKPIT','ENGINES'];
+        const cost = weldCosts[fitted];
+        const ready = yardAction(state.yard)==='fit';
+        const next = parts[fitted];
+        yard.querySelector('h2 span').textContent = fitted+' / '+parts.length+' FITTED';
+        yard.querySelectorAll('.part').forEach((row,i)=>{
+            row.classList.toggle('inverse',i===fitted);
+            row.classList.toggle('installed',i<fitted);
+            row.firstChild.textContent = '0'+(i+1)+'  '+parts[i];
+            row.lastChild.textContent = i<fitted ? '✓ FITTED' : i>fitted ? '—' : ready ? 'READY' : welds+' / '+cost;
+        });
+        yard.querySelector('.distance div').style.width = (cost ? 100*welds/cost : 100)+'%';
+        const tip = !next ? 'ALL SYSTEMS READY' : ready ? 'FIT THE '+next :
+            fitted || welds ? 'AUTO WELDER +1/S' : 'TAP WELD TO START';
+        yard.querySelector('output').textContent = (state.readOnly ? 'RAM / ' : '')+tip;
+        jump.textContent = !next ? '▲ LAUNCH' : ready ? 'FIT '+next : '✦ WELD +1';
+        jump.ariaLabel = !next ? 'Launch ship' : ready ? 'Fit '+next : 'Weld '+next+', '+welds+' of '+cost;
+    }
     const bank = find('.bank');
     const pass = find('#pass');
     function paintPass() {
@@ -175,6 +215,12 @@ export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
     }
 
     function paint() {
+        if (state.yard) {
+            if (panel.isConnected) panel.replaceWith(yard);
+            return paintYard();
+        }
+        if (yard.isConnected) yard.replaceWith(panel);
+        if (!jump.querySelector('span')) jump.innerHTML = go;
         const level = rank(state);
         const next = goals[level];
         const start = goals[level-1] || 0;
@@ -246,7 +292,26 @@ export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
         const before = rank(state);
         const needed = missing(state);
         earn(state,now);
-        if (action==='cover') {
+        if (state.yard) {
+            const {fitted,welds} = state.yard;
+            // A tick or another tab may have finished the work since the last paint.
+            if (action!==yardAction(state.yard)) action=null;
+            if (action==='weld') {
+                if (!fitted && !welds) state.at=now;
+                state.yard.welds++;
+                sound('stamp');
+            } else if (action==='fit') {
+                state.yard={fitted:fitted+1,welds:0};
+                state.at=now;
+                report(fitted+1===weldCosts.length ? 'SHIP COMPLETE / READY FOR LAUNCH' : 'PART FITTED / WELDER ONLINE');
+                sound('bell');
+            } else if (action==='launch') {
+                delete state.yard;
+                report('LIFTOFF / TAP GO FOR STARS');
+                fire();
+                sound('launch');
+            }
+        } else if (action==='cover') {
             if (missing(state)) {
                 const next = hint();
                 flash(icon(next.path),'bulletin');
@@ -308,12 +373,14 @@ export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
         if (needed && !missing(state)) report('ZAPHOD / HEART OF GOLD');
         if (oldHull!==state.hull) changeHull();
         else paint();
-        if (action && action !== 'jump') jump.focus({preventScroll:true});
+        if (action && action !== 'jump' && !state.yard) jump.focus({preventScroll:true});
     }
-    jump.onclick = () => update('jump');
+    jump.onclick = () => update(state.yard ? yardAction(state.yard) : 'jump');
     pass.onclick = () => update(pass.dataset.mode);
     for (const id of ['boost','auto']) find('#'+id).onclick = () => update(id);
-    return {jump,antenna,panel,mount,disk,get hull(){ return state.hull; },
+    return {jump,antenna,mount,disk,get hull(){ return state.hull; },
+        get panel(){ return state.yard ? yard : panel; },
+        get fitted(){ return state.yard?.fitted; },
         get auto(){ return state.auto>0; },
         get ready(){ return !missing(state) && !state.hull; },
         disguise:()=>update('disguise'),tick:()=>update(),open:()=>{ lastPaint=undefined; update(); }};
