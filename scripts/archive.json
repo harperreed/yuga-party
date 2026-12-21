@@ -35,6 +35,23 @@
     "sha256": "d7834a9b3265a997951743b58282886966e555bc6bf71d92df4de17b6129c36b"
   },
   {
+    "title": "Hard Drivin'",
+    "identifier": "msdos_Hard_Drivin_1990",
+    "file": "Hard_Drivin_1990.zip",
+    "program": "HARD.EXE",
+    "size": 139055,
+    "sha256": "34f5187f69a99a1f726c14be213215efd27559bc32b8542266ecf4d73225e942"
+  },
+  {
+    "title": "Jill of the Jungle",
+    "identifier": "msdos_Jill_of_the_Jungle_1992",
+    "file": "Jill_of_the_Jungle_1992.zip",
+    "program": "JILL1.EXE",
+    "size": 271977,
+    "sha256": "ab09c4674f7c43e3ea80b9e22b250da442f471c3877e5d5410c9ba6c1366f837",
+    "rights": "Epic MegaGames encourages sharing the first episode. See JILL.DOC."
+  },
+  {
     "title": "Lemmings",
     "identifier": "lemmings_original_ms-dos_201705",
     "file": "lemmings.zip",
@@ -67,6 +84,23 @@
     "sha256": "99973555d3a2db46d0a7be1dcf17f4834e85d0b4d0bca2adb6bad48ac333db40"
   },
   {
+    "title": "River Run",
+    "identifier": "msdos_River_Run_1996",
+    "file": "River_Run_1996.zip",
+    "program": "RIVER.EXE",
+    "size": 4184490,
+    "sha256": "aa21dcb04b006bf7294c4ca46ff29c9bd39dbb6d9e35586ca687e2d78333cf01"
+  },
+  {
+    "title": "Scorched Earth",
+    "identifier": "msdos_SCORCH15_shareware",
+    "file": "SCORCH15.zip",
+    "program": "SCORCH.EXE",
+    "size": 648032,
+    "sha256": "002117403b50071639e293a9005658e4a51c0b0740965fb157a03db38caca395",
+    "rights": "Wendell Hicken encourages sharing the shareware version. See SCORCH.DOC."
+  },
+  {
     "title": "SimCity 2000",
     "identifier": "SimCity-2",
     "file": "simcity2000.zip",
@@ -81,6 +115,14 @@
     "program": "SCIDHUV.EXE",
     "size": 5621929,
     "sha256": "415be6d5dfe7353c78031fa208353170b8545630d20f1101a9020452e6a67bb7"
+  },
+  {
+    "title": "Stunts",
+    "identifier": "msdos_Stunts_1990",
+    "file": "Stunts_1990.zip",
+    "program": "STUNTS.COM",
+    "size": 1098880,
+    "sha256": "04329e5dea65e87bbec5ef843b4f701f5afea2c7e55d6e2d6e3eea4c0ea8b08f"
   },
   {
     "title": "Wolfenstein 3D",
