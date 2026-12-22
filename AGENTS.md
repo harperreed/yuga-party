@@ -26,6 +26,7 @@ Race through the night lap. Inspect toys/karts at 390 and 1280 pixels. Tap Again
 Open /tests/fleet.html for fleet.js, terminal.js, scope.js, fleet.css and the desktop controls.
 It checks the shipyard in drive.js, terminal.js, survey.js, rockets.js and projection.js.
 It tests idle welding, fitting, first launch and the flight lock in Chart, devices.js and tapes.js.
+It checks each part choice on all four ships and saves the design through launch.
 This resets the test fleet and drive disks. Use a disposable origin.
 It checks drive.js for upgrades, idle earnings, milestone rewards and recovery.
 It replays 107 jumps with Boost and loads billion-star saves. It also checks the tour planets from orbit.js.

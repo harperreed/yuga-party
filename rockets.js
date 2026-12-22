@@ -4,7 +4,7 @@
 const tau = Math.PI * 2;
 const steel = .62, paint = 1, carbon = .22, glass = .08, lamp = 2;
 
-function ship(name, assemble) {
+function ship(name, assemble, [hull,sidesStyle,canopy,nozzle]=[]) {
     const points = [], faces = [], modules = [], engines = [];
     let part;
     function module(label, x, y, z, spin = 0) {
@@ -54,7 +54,20 @@ function ship(name, assemble) {
         panel([[a,c,z],[b,c,z],[b,d,z],[a,d,z]],2,w,tone);
     }
     function motor(x,y,z,r) {
+        if (nozzle===1) {
+            for (const side of sides) bell(x,y+side*r*.45,z,r*.52);
+        } else bell(x,y,z,r);
+    }
+    function bell(x,y,z,r) {
         module('Ion bell ' + (engines.length+1),-1.6,y*.3,z*.3).stage=3;
+        if (nozzle===2) {
+            x-=.85;
+            lathe(y,z,[[x+.46,.32*r,lamp],[x+.35,.5*r,carbon],[x+.13,.72*r,lamp],
+                [x,.82*r,carbon],[x,r,paint],[x+.12,r,paint],[x+.18,r,carbon],[x+.9,.63*r,steel],
+                [x+1.3,.7*r,carbon],[x+1.36,.7*r,lamp],[x+1.85,r,paint]],12);
+            engines.push([x,y,z,r,part]);
+            return;
+        }
         engines.push([x,y,z,r,part]);
         lathe(y,z,[[x+.24,.29*r,lamp],[x+.18,.37*r,carbon],[x+.14,.42*r,lamp],
             [x+.07,.52*r,carbon],[x,.59*r,steel],[x,.65*r,lamp],[x,.78*r,carbon],[x+.13,.8*r,paint],
@@ -67,6 +80,17 @@ function ship(name, assemble) {
     }
     function cabin(x,y,z,r) {
         module('Observation deck',1.9,.38,0).stage=2;
+        if (canopy===1) {
+            lathe(y,z,[[x,r,steel],[x+.28,r,paint],[x+.55,r*1.29,glass],[x+1,r*1.34,glass],
+                [x+1.47,r*1.15,glass],[x+1.8,r*.68,glass],[x+1.95,0,lamp]]);
+            lathe(y,z,[[x+.8,r*1.34,steel],[x+.94,r*1.36,paint]]);
+            return;
+        }
+        if (canopy===2) {
+            lathe(y,z,[[x,r,steel],[x+.4,r,paint],[x+1.4,r*.68,glass],
+                [x+1.53,r*.69,steel],[x+2.75,r*.12,paint],[x+3.2,.04,lamp]],8);
+            return;
+        }
         lathe(y,z,[[x,r,carbon],[x+.15,r*1.04,steel],[x+.29,r*1.04,paint],
             [x+.32,r,carbon],[x+.86,r*.86,glass],[x+.92,r*.86,steel],
             [x+1.48,r*.55,paint],[x+1.75,r*.24,steel],[x+1.8,r*.18,carbon]]);
@@ -85,14 +109,30 @@ function ship(name, assemble) {
         panel([[x,.1,z],[x-.45,h,z],[x+.15,h,z],[x+1.85,.1,z]],2,.12,paint);
         panel([[x-.38,h-.22,z],[x-.45,h,z],[x+.15,h,z],[x+.38,h-.22,z]],2,.14,carbon);
     }
-    assemble({module,box,panel,lathe,motor,cabin,tank,keel,vertex,skin,faces});
-    return {name,points,faces,modules,engines};
+    // Fit equipment directly to the spine, clear of the cabin and any rotating wheels.
+    function dorsal(center,roof,length) {
+        if (hull===1) {
+            for (const x of [center-length,center,center+length]) {
+                box(x,roof-.24,0,length*.91,1.06,2.12,steel);
+                box(x,roof+.33,0,length*.83,.15,1.92,paint);
+                box(x,roof+.42,0,length*.45,.05,.28,carbon);
+            }
+        } else if (hull===2) {
+            box(center,roof+.22,0,.28,1.52,.28,steel);
+            lathe(roof+1.04,0,[[center-.45,.16,steel],[center+.03,.58,paint],
+                [center+.35,.89,paint],[center+.43,.89,carbon]],16);
+            box(center+.77,roof+1.04,0,.75,.09,.09,lamp);
+        }
+    }
+    assemble({module,box,panel,lathe,motor,cabin,tank,keel,vertex,skin,faces,sidesStyle,dorsal});
+    return {name,points,faces,modules,engines,customize:parts=>ship(name,assemble,parts)};
 }
 
 const sides = [-1,1];
 export const models = [
-    ship('Orbital tug', ({module,box,panel,lathe,motor,cabin,tank,keel}) => {
+    ship('Orbital tug', ({module,box,panel,lathe,motor,cabin,tank,keel,sidesStyle,dorsal}) => {
         module('Pressure hull',0,0,0);
+        dorsal(-.55,1.14,.9);
         lathe(0,0,[[-3.9,.94,carbon],[-3.6,1.15,steel],[-3.25,1.15,carbon],
             [-3.1,1.18,paint],[-1.85,1.18],[-1.65,1.15,carbon],[-1.47,1.15,steel],
             [1.2,1.06],[1.4,1.06,carbon],[2.9,.82]]);
@@ -107,13 +147,17 @@ export const models = [
         }
         for (const side of sides) {
             module(side>0?'Starboard wing':'Port wing',0,0,side*1.8);
-            const z=side*3.55;
-            panel([[-3.35,0,side*.5],[-3.7,0,z],[-2.55,0,z],[1.85,0,side*.5]],1,.2,paint);
-            panel([[-3.38,0,z],[-2.97,0,z],[1.1,0,side*.68],[.38,0,side*.68]],1,.22,carbon);
-            keel(z,-3.4,1.12);
-            tank(-3.75,0,z,.19,1.9);
-            box(-2.42,.16,side*2.65,.84,.09,.18,carbon);
-            box(-2.42,.16,side*2.32,.84,.09,.18,carbon);
+            const z=side*(sidesStyle===1 ? 4.9 : 3.55);
+            const tip=sidesStyle===2 ? .45 : -3.7;
+            const edge=sidesStyle===1 ? -3.1 : tip+1.15;
+            panel([[-3.35,0,side*.5],[tip,0,z],[edge,0,z],[1.85,0,side*.5]],1,.2,paint);
+            panel([[tip+.32,0,z],[tip+.73,0,z],[1.1,0,side*.68],[.38,0,side*.68]],1,.22,carbon);
+            keel(z,tip+.3,1.12);
+            tank(tip-.05,0,z,.19,1.9);
+            if (sidesStyle!==2) {
+                box(-2.42,.16,side*2.65,.84,.09,.18,carbon);
+                box(-2.42,.16,side*2.32,.84,.09,.18,carbon);
+            }
             module(side>0?'Starboard pod':'Port pod',-.42,-1,side*1.15);
             tank(-3.9,-.18,side*1.55,.67,4.15);
             motor(-4.87,-.18,side*1.55,.7);
@@ -123,8 +167,9 @@ export const models = [
         motor(-4.83,0,0,1.08);
         cabin(2.87,0,0,.84);
     }),
-    ship('Twin ferry', ({module,box,motor,cabin,tank,keel}) => {
+    ship('Twin ferry', ({module,box,motor,cabin,tank,keel,sidesStyle,dorsal}) => {
         module('Transfer bridge',0,0,0);
+        dorsal(-.55,.77,.9);
         box(-.7,0,0,3.4,.52,4.6,steel);
         for (let i=0;i<6;i++) box(-2+i*.45,.3,0,.24,.14,3.5,i%2?paint:carbon);
         tank(-2.85,0,0,.77,4.18);
@@ -136,21 +181,24 @@ export const models = [
             keel(z,-3.44,2);
             for (let i=0;i<7;i++) box(.24+i*.32,.22,z+side*.895,.2,.29,.09,glass);
             for (let i=0;i<3;i++) box(-2.68+i*.5,.91,z,.37,.18,.46,carbon);
-            tank(-3.44,-.18,side*3.05,.34,3.6);
+            if (sidesStyle===1) box(-.4,0,side*3.15,5,1.45,1.1,steel);
+            else tank(-3.44,-.18,side*3.05,.34,sidesStyle===2 ? 8.8 : 3.6);
             motor(-4.74,0,z,1.13);
         }
     }),
-    ship('Ring surveyor', ({module,box,lathe,motor,cabin,tank}) => {
+    ship('Ring surveyor', ({module,box,lathe,motor,cabin,tank,sidesStyle,dorsal}) => {
         module('Survey mast',0,0,0);
+        dorsal(1,.79,.61);
         tank(-3.7,0,0,.74,5.97);
         for (let i=0;i<7;i++) lathe(0,0,[[i*.27,.79,carbon],[i*.27+.13,.79,steel]]);
         cabin(2,0,0,1);
         module('Signal probe',2.6,0,0);
         tank(3.67,0,0,.155,1.59);
         motor(-4.69,0,0,.99);
-        for (const side of sides) {
+        const wheels=sidesStyle===1 ? [0] : sidesStyle===2 ? [-1,0,1] : sides;
+        for (const side of wheels) {
             const x=-1.45+side*.83;
-            module(side>0?'Fore wheel':'Aft wheel',side*1.2,0,0,side);
+            module(side===0?'Center wheel':side>0?'Fore wheel':'Aft wheel',side*1.2,0,0,side || 1);
             // A closed annulus leaves the centre open around the spindle.
             lathe(0,0,[[x-.24,2.44,steel],[x-.24,2.85,paint],[x-.13,2.98,steel],
                 [x+.08,2.98,carbon],[x+.14,2.99,lamp],[x+.24,2.85,steel],
@@ -163,8 +211,9 @@ export const models = [
             }
         }
     }),
-    ship('Heavy lifter', ({module,box,motor,cabin,tank}) => {
+    ship('Heavy lifter', ({module,box,motor,cabin,tank,sidesStyle,dorsal}) => {
         module('Container spine',0,0,0);
+        dorsal(-.95,.95,.94);
         box(-.35,0,0,7.1,1.62,2.27,steel);
         for (let i=0;i<10;i++) box(-3.38+i*.44,.85,0,.34,.21,1.78,i%3 ? carbon : paint);
         box(1.95,.84,0,1.39,1.49,2.52,paint);
@@ -177,6 +226,12 @@ export const models = [
             module(side>0?'Starboard cradle':'Port cradle',0,-1,side*.6);
             tank(-3.99,-.78,z,.68,6.98);
             motor(-4.94,-.78,z,.84);
+            if (sidesStyle) {
+                module('Cargo hold',0,1,side*1.27);
+                if (sidesStyle===1) tank(-3.65,.65,z,.97,6);
+                else box(-.65,1,z,5.8,2.18,1.65,steel);
+                continue;
+            }
             for (let i=0;i<3;i++) {
                 const x=-2.84+i*1.58;
                 module('Freight bay ' + (i+(side>0?4:1)),0,1,side*1.27);

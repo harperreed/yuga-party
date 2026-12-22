@@ -13,6 +13,27 @@ const lap = jumps => Math.floor(Math.max(0,jumps-1)/trip);
 const destination = (jumps,stop) => (lap(jumps)+stop)%sectors.length;
 const goals = [42,210,1050,5250,26250,131250];
 const weldCosts = [3,5,8,12];
+const classic = [0,0,0,0];
+// Each slot uses the same three indices on disk and in the ship builder.
+const styles = {
+    HULL:['CLASSIC','ARMOR','RADAR'],
+    WINGS:['SWEPT','DELTA','FORWARD'],
+    PODS:['LINER','CARGO','SCOUT'],
+    RINGS:['TWIN','SINGLE','TRIPLE'],
+    BAYS:['FREIGHT','TANKS','BULK'],
+    COCKPIT:['DOME','BUBBLE','NEEDLE'],
+    ENGINES:['ION','TWIN','FLARE']
+};
+const silhouettes = {
+    HULL:['M2 5h28l8 5-8 5H2z','M2 5h5V2h6v3h2V2h6v3h2V2h6v3l9 6-9 5H2z',
+        'M2 10h28l8 4-8 4H2zM13 10V6L9 4 21 0l-4 6v4z'],
+    WINGS:['M1 18L14 2h5l-8 16z','M1 18L14 2h5v16z','M1 2h7l11 16h-6z'],
+    PODS:['M6 2h8v16H6z','M2 4h12v14H2z','M4 6l3-6 2 6v12H4zM11 4h4v14h-4z'],
+    RINGS:['M11 1h5v18h-5zM24 1h5v18h-5z','M17 1h6v18h-6z','M6 1h5v18H6zM18 1h5v18h-5zM30 1h5v18h-5z'],
+    BAYS:['M2 4h11v12H2zM15 4h10v12H15zM27 4h11v12H27z','M8 4h24l6 6-6 6H8l-6-6z','M2 2h36v16H2z'],
+    COCKPIT:['M6 3h12l10 4 4 6-4 4H6z','M8 4h7a9 9 0 1 1 0 12H8z','M2 3h9l28 7-28 7H2z'],
+    ENGINES:['M10 4h20v12H10z','M10 1h20v7H10zM10 12h20v7H10z','M6 1l15 6h12v6H21L6 19z']
+};
 function yardAction({fitted,welds}) {
     if (fitted===weldCosts.length) return 'launch';
     return welds===weldCosts[fitted] ? 'fit' : 'weld';
@@ -39,6 +60,13 @@ export function readDrive(raw,now) {
         if (s.jumps === undefined) s.jumps=0;
         if (s.hull === undefined) s.hull=0;
         if (s.fizz === undefined) s.fizz=0;
+        if (s.design!==undefined) {
+            const {ship,parts}=s.design;
+            if (!Number.isInteger(ship) || !fleet[ship] || !Array.isArray(parts) ||
+                parts.length!==weldCosts.length || !parts.every(n=>Number.isInteger(n) && n>=0 && n<3)) {
+                return {...blank,readOnly:true};
+            }
+        }
         if (s.yard !== undefined) {
             const {fitted,welds} = s.yard;
             if (!Number.isInteger(fitted) || fitted<0 || fitted>weldCosts.length ||
@@ -148,9 +176,31 @@ export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
     yard.innerHTML = '<h2>SHIPYARD <span></span></h2>'+
         weldCosts.map(()=>'<div class="part"><span></span><span></span></div>').join('')+
         '<div class="distance"><div></div></div><output></output>';
+    const choices = document.createElement('div');
+    choices.className = 'choices';
+    choices.setAttribute('role','group');
+    for (let i=0;i<3;i++) {
+        const button=document.createElement('button');
+        button.onclick=()=>update('choose',i);
+        choices.append(button);
+    }
+    function showChoices(row,part,selected) {
+        if (choices.parentNode!==yard || row.nextSibling!==choices) row.after(choices);
+        if (choices.ariaLabel!==part) {
+            choices.ariaLabel=part;
+            const mirror=part==='WINGS' || part==='PODS';
+            styles[part].forEach((name,i)=>{
+                const path='<path d="'+silhouettes[part][i]+'"/>';
+                choices.children[i].innerHTML='<svg aria-hidden="true" viewBox="0 0 40 20">'+path+
+                    (mirror ? '<g transform="translate(40) scale(-1 1)">'+path+'</g>' : '')+'</svg>'+name;
+            });
+        }
+        for (const button of choices.children) button.ariaPressed=String(button===choices.children[selected]);
+    }
     function paintYard() {
         const {fitted,welds} = state.yard;
         const parts = ['HULL',['WINGS','PODS','RINGS','BAYS'][pilot()],'COCKPIT','ENGINES'];
+        const selected=state.design?.parts ?? classic;
         const cost = weldCosts[fitted];
         const ready = yardAction(state.yard)==='fit';
         const next = parts[fitted];
@@ -159,8 +209,10 @@ export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
             row.classList.toggle('inverse',i===fitted);
             row.classList.toggle('installed',i<fitted);
             row.firstChild.textContent = '0'+(i+1)+'  '+parts[i];
-            row.lastChild.textContent = i<fitted ? '✓ FITTED' : i>fitted ? '—' : ready ? 'READY' : welds+' / '+cost;
+            row.lastChild.textContent = i<fitted ? '✓ '+styles[parts[i]][selected[i]] : i>fitted ? '—' : ready ? 'READY' : welds+' / '+cost;
+            if (i===fitted) showChoices(row,next,selected[i]);
         });
+        if (!next) choices.remove();
         yard.querySelector('.distance div').style.width = (cost ? 100*welds/cost : 100)+'%';
         const tip = !next ? 'ALL SYSTEMS READY' : ready ? 'FIT THE '+next :
             fitted || welds ? 'AUTO WELDER +1/S' : 'TAP WELD TO START';
@@ -283,20 +335,27 @@ export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
             state.readOnly = true;
         }
     }
-    function update(action) {
+    function update(action,option) {
         const now = Date.now();
         if (!action && now-lastPaint < 1000 && now >= lastPaint) return;
         lastPaint = now;
         const oldHull = state?.hull;
+        const stage = state?.yard?.fitted;
         mount(now);
+        if (action==='choose' && (stage!==state.yard?.fitted || stage>=weldCosts.length)) action=null;
         const before = rank(state);
         const needed = missing(state);
         earn(state,now);
         if (state.yard) {
             const {fitted,welds} = state.yard;
             // A tick or another tab may have finished the work since the last paint.
-            if (action!==yardAction(state.yard)) action=null;
-            if (action==='weld') {
+            if (action==='choose') {
+                const parts=[...(state.design?.parts ?? classic)];
+                parts[fitted]=option;
+                state.design={ship:pilot(),parts};
+                sound('beep');
+            } else if (action!==yardAction(state.yard)) action=null;
+            else if (action==='weld') {
                 if (!fitted && !welds) state.at=now;
                 state.yard.welds++;
                 sound('stamp');
@@ -306,6 +365,7 @@ export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
                 report(fitted+1===weldCosts.length ? 'SHIP COMPLETE / READY FOR LAUNCH' : 'PART FITTED / WELDER ONLINE');
                 sound('bell');
             } else if (action==='launch') {
+                if (state.design) state.design.ship=pilot();
                 delete state.yard;
                 report('LIFTOFF / TAP GO FOR STARS');
                 fire();
@@ -381,6 +441,7 @@ export function improbabilityDrive(sound,fire,report,pilot,changeHull) {
     return {jump,antenna,mount,disk,get hull(){ return state.hull; },
         get panel(){ return state.yard ? yard : panel; },
         get fitted(){ return state.yard?.fitted; },
+        get design(){ return state.design; },
         get auto(){ return state.auto>0; },
         get ready(){ return !missing(state) && !state.hull; },
         disguise:()=>update('disguise'),tick:()=>update(),open:()=>{ lastPaint=undefined; update(); }};

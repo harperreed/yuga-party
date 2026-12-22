@@ -100,7 +100,7 @@ export function survey(sound,modelFor) {
         }
         display=canvas;
         control(state.active);
-        const model=modelFor(id);
+        let model=modelFor(id);
         const ship=state.ships[id];
         const holder=canvas.parentElement;
         const ctx=canvas.getContext('2d');
@@ -228,7 +228,10 @@ export function survey(sound,modelFor) {
             const end=Number(apart);
             camera.split=motion.matches?end:camera.split+(end-camera.split)*Math.min(1,dt/105);
             if (Math.abs(end-camera.split)<.005) camera.split=end;
-            if (!motion.matches || moving || drive?.auto!==lastAuto || drive?.fitted!==lastFitted ||
+            const nextModel=modelFor(id);
+            const changed=nextModel!==model;
+            model=nextModel;
+            if (changed || !motion.matches || moving || drive?.auto!==lastAuto || drive?.fitted!==lastFitted ||
                 canvas.clientWidth!==lastWidth || canvas.clientHeight!==lastHeight) draw();
         }
         draw();

@@ -4,7 +4,7 @@
 const scope = self.registration.scope;
 const basePath = new URL(scope).pathname;
 const prefix = 'vogon-offline:' + scope + ':';
-const cacheName = prefix + '2';
+const cacheName = prefix + '3';
 const pages = new Map(Object.entries({
     '': 'index.html', index: 'index.html', 'index.html': 'index.html',
     story: 'story.html', 'story.html': 'story.html',

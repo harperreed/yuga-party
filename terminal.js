@@ -171,7 +171,7 @@ function render(page, s, paper, devices, filename, drive) {
         }
         case 'HELP':
             return pair(pane('FIELD MANUAL','1978',
-                node('p','SHIPYARD   Tap Weld to start the auto welder. Fit each part when ready. Launch after the engines.\nHITCHHIKER   Buy Boost and Auto. Earn 42 stars. Tap the gold heart to board.\nFIZZ   One soda doubles three jumps. Use Ships to go undercover.'),
+                node('p','SHIPYARD   Pick a shape. Tap Weld to start the auto welder. Change shapes freely until you tap Fit. Launch after the engines.\nHITCHHIKER   Buy Boost and Auto. Earn 42 stars. Tap the gold heart to board.\nFIZZ   One soda doubles three jumps. Use Ships to go undercover.'),
                 node('p','GO   Jump for stars. BOOST adds power. AUTO brews stars every second.\nTOUR   Collect six pictures. Jump seven times per planet.\nSHIPS   Pick a ship. Open 3D Scope to inspect it.\nCHART   Pick a destination to fly.\nWORKS   Stamp a permit and build.\nVERSE   Send poetry to the Council.'),
                 node('p','F6 DISK   Read files and edit BASIC. RAM files last until reload.\nF10 TAPES   Try TAPE 3 SCAN or SAVE TOUR.TAP. Open CPU for the monitor.'),
                 strip(key('TOWEL'),key('PANIC'))),
@@ -195,7 +195,19 @@ export function terminal(sound, exit) {
         DISK: ['BASIC','10 PRINT 6*7',['LIST','RUN']]
     };
     const nav = get('programs');
-    const modelFor = id => drive.hull===id+1 ? heart : models[id];
+    let custom, blueprint, base;
+    function modelFor(id) {
+        if (drive.hull===id+1) return heart;
+        const design=drive.design;
+        if (!design || id!==(drive.fitted===undefined ? design.ship : state.active)) return models[id];
+        // All displays share the mesh until the pilot changes a part or switches ships.
+        if (blueprint!==design || base!==models[id]) {
+            blueprint=design;
+            base=models[id];
+            custom=base.customize(design.parts);
+        }
+        return custom;
+    }
     const viewer = survey(sound,modelFor);
     const drive = improbabilityDrive(sound, () => viewer.control(state.active,'JUMP'), report,
         () => state.active,changeHull);
