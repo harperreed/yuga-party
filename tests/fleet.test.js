@@ -54,6 +54,14 @@ async function run() {
     }
     check(!hasPlume(),'Cold engines before Auto');
     const yard=()=>JSON.parse(localStorage.getItem(driveKey))?.yard;
+    const emptyBay=()=>{
+        const canvas=find('canvas[data-plot=hull]');
+        const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+        // The sky is translucent. Only installed hardware draws opaque pixels.
+        for (let i=3;i<pixels.length;i+=4) if (pixels[i]===255) return false;
+        return true;
+    };
+    check(emptyBay(),'Start with no ship before the hull is fitted');
     check(!find('#boost') && find('#shipyard').innerText.includes('HULL'),'Start with the hull before upgrades');
     const options=()=>[...doc.querySelectorAll('#shipyard .choices button')];
     const choice=()=>options().find(b=>b.ariaPressed==='true')?.textContent;
@@ -79,9 +87,9 @@ async function run() {
     click('#tapes');
     check(!yard(),'Leave a new drive untouched until the first weld');
     options()[1].click();
-    check(choice()==='ARMOR' && yard().welds===0,'Preview armor without starting the welder');
+    check(choice()==='ARMOR' && yard().welds===0,'Choose armor without starting the welder');
     find('#console-view canvas').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
-    check(yard().welds===1 && !hasPlume(),'Tap the blueprint to weld without flying');
+    check(yard().welds===1 && !hasPlume(),'Tap the bay to weld without flying');
     click('#home');
     const partial=JSON.parse(localStorage.getItem(driveKey));
     partial.at-=10000;
@@ -89,6 +97,7 @@ async function run() {
     click('#terminal');
     click('#skip');
     check(go.textContent.includes('FIT HULL') && choice()==='ARMOR','Resume the chosen hull without fitting it while away');
+    check(emptyBay(),'A completed weld leaves the hull off the ship');
     for (const [i,name] of ['HULL','WINGS','COCKPIT','ENGINES'].entries()) {
         for (let n=0;n<12 && go.textContent.includes('WELD');n++) go.click();
         check(go.textContent.includes('FIT '+name),'Fit '+name+' by hand');
@@ -104,6 +113,17 @@ async function run() {
         go.click();
         check(yard().fitted===i+1 && yard().welds===0 && !hasPlume(),'Install '+name+' without jumping');
         check(find('#shipyard').innerText.includes(variant),'Keep '+variant+' on the fitted list');
+        if (i===0) {
+            click('[data-cmd="SCOPE"]');
+            check(!emptyBay(),'Show the fitted hull in the scope');
+            click('[data-cmd="PART"]');
+            check(find('.caption').textContent==='Pressure hull','Inspect the fitted hull');
+            click('[data-cmd="PART"]');
+            check(find('.caption').textContent==='Orbital tug','Do not inspect unowned wings');
+            click('[data-cmd="TEST"]');
+            check(find('#report').textContent.includes('FIT ENGINES'),'Wait for engines before a test fire');
+            click('[data-cmd="BRIDGE"]');
+        }
     }
     check(go.textContent.includes('LAUNCH') && !find('#boost'),'Wait for the first launch');
     go.click();
@@ -566,12 +586,19 @@ async function run() {
     const ctx = plate.getContext('2d');
     for (const model of models) {
         const camera={yaw:.6,pitch:.48,split:0,zoom:1,selected:-1};
-        const frames=new Set();
+        const steps=[];
         for (let fitted=0;fitted<=4;fitted++) {
-            lens.render(ctx,model,{...camera,fitted},false,0,0);
-            frames.add(plate.toDataURL());
+            const build=model.customize([],fitted);
+            if (model.name==='Ring surveyor') {
+                check(build.modules.some(m=>m.label==='Signal probe')===(fitted>=3),
+                    'Fit the signal probe with the cockpit that supports it');
+            }
+            lens.render(ctx,build,camera,false,0,0);
+            steps.push(plate.toDataURL());
+            check(!!build.modules.length===(fitted>0) && !!build.engines.length===(fitted===4),
+                model.name+' only has fitted hardware at step '+fitted);
         }
-        check(frames.size===5,model.name+' shows each new part on the blueprint');
+        check(new Set(steps).size===5,model.name+' adds visible hardware at each Fit');
         const complete=plate.toDataURL();
         lens.render(ctx,model,camera,false,0,0);
         check(complete===plate.toDataURL(),model.name+' launches with the exact assembled hull');
@@ -580,6 +607,10 @@ async function run() {
             for (const option of [1,2]) {
                 const parts=[0,0,0,0];
                 parts[stage]=option;
+                lens.render(ctx,model.customize(parts,stage),camera,false,0,0);
+                check(plate.toDataURL()===steps[stage],model.name+' hides choice '+option+' before Fit at step '+stage);
+                lens.render(ctx,model.customize(parts,stage+1),camera,false,0,0);
+                check(plate.toDataURL()!==steps[stage+1],model.name+' shows choice '+option+' after Fit at step '+stage);
                 const custom=model.customize(parts);
                 lens.render(ctx,custom,camera,false,0,0);
                 variants.add(plate.toDataURL());

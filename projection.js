@@ -71,12 +71,11 @@ export function projector() {
         depth.fill(-Infinity);
         ids.fill(0);
         const palette=model===heart ? porcelain : amber?yellow:green;
-        const {yaw, pitch, split, zoom, wire, selected, fitted}=camera;
-        // Classify faces once so each visible pixel can use its face ID.
-        const pending = fitted===undefined ? null : model.faces.map(([,vertex])=>{
-            const part=model.points[vertex][3];
-            return model.modules[part].stage-fitted;
-        });
+        if (!model.points.length) {
+            ctx.clearRect(0,0,w,h);
+            return;
+        }
+        const {yaw, pitch, split, zoom, wire, selected}=camera;
         const cos=Math.cos(yaw), sin=Math.sin(yaw);
         const up=Math.cos(pitch), tilt=Math.sin(pitch);
         const spin = model.modules.map(({spin}) => spin && [Math.cos(spin*time/1750),Math.sin(spin*time/1750)]);
@@ -132,17 +131,14 @@ export function projector() {
             else if (model===heart && f[0]>=.8) level=Math.round(117+level*.54);
             if (selected>=0) level=focused ? Math.min(255,level+60) : Math.round(level*.54);
             const finish=gold ? yellow : palette;
-            if (pending?.[i]===0) level=Math.round(24+level*.58);
-            const ink=finish[pending?.[i]>0 ? 14 : wire ? (focused?80:17) : level];
+            const ink=finish[wire ? (focused?80:17) : level];
             for (let j=3;j<f.length;j++) triangle(frame,i+1,ink,a,vertices[f[j-1]],vertices[f[j]]);
         }
         // Trace only visible seams. Internal triangles share a face ID.
         for (let y=1;y<h-1;y++) {
             for (let i=y*w+1;i<(y+1)*w-1;i++) {
                 if (!ids[i]) continue;
-                if (pending?.[ids[i]-1]>=0) {
-                    if (ids[i]!==ids[i+1] || ids[i]!==ids[i+w]) pixels[i]=palette[pending[ids[i]-1] ? 78 : 194];
-                } else if (!ids[i-1] || !ids[i+1] || !ids[i-w] || !ids[i+w]) pixels[i]=palette[210];
+                if (!ids[i-1] || !ids[i+1] || !ids[i-w] || !ids[i+w]) pixels[i]=palette[210];
                 else if (wire && (ids[i]!==ids[i+1] || ids[i]!==ids[i+w])) pixels[i]=palette[173];
                 else if (!wire && (depth[i]-depth[i-1]>scale*.24 || depth[i]-depth[i-w]>scale*.24)) pixels[i]=palette[116];
             }

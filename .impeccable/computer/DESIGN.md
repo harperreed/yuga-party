@@ -113,7 +113,7 @@ Set the phosphor to green by default. Let the operator switch to amber.
 Keep the program keys and status line visible while the work area scrolls.
 Use two rows of four soft keys on phones. Hide the desktop clock on very narrow screens.
 Use the same shaded model on the bridge and in the inspection scope.
-On a fresh drive, draw future parts in wireframe. Highlight the current part and shade fitted parts.
+Start with an empty bay. Show only fitted parts on the bridge, in the scope and in orbit.
 Offer three silhouettes per part. Keep the weld count when changing shapes. Lock each choice on Fit.
 Show the chosen ship on the bridge, in the scope and in orbit.
 Light the current part in inverse video. Keep Weld, Fit and Launch beneath the hull.

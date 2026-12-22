@@ -4,13 +4,13 @@
 const tau = Math.PI * 2;
 const steel = .62, paint = 1, carbon = .22, glass = .08, lamp = 2;
 
-function ship(name, assemble, [hull,sidesStyle,canopy,nozzle]=[]) {
+function ship(name, assemble, [hull,sidesStyle,canopy,nozzle]=[], fitted=4) {
     const points = [], faces = [], modules = [], engines = [];
+    const hasSides=fitted>=2, hasCabin=fitted>=3;
     let part;
     function module(label, x, y, z, spin = 0) {
         part = modules.length;
-        // The spine goes on first. Side assemblies follow before the cabin and motors.
-        modules.push({label, offset:[x,y,z], spin, stage:part===0 ? 0 : 1});
+        modules.push({label, offset:[x,y,z], spin});
         return modules[part];
     }
     function vertex(x,y,z) {
@@ -54,12 +54,13 @@ function ship(name, assemble, [hull,sidesStyle,canopy,nozzle]=[]) {
         panel([[a,c,z],[b,c,z],[b,d,z],[a,d,z]],2,w,tone);
     }
     function motor(x,y,z,r) {
+        if (fitted<4) return;
         if (nozzle===1) {
             for (const side of sides) bell(x,y+side*r*.45,z,r*.52);
         } else bell(x,y,z,r);
     }
     function bell(x,y,z,r) {
-        module('Ion bell ' + (engines.length+1),-1.6,y*.3,z*.3).stage=3;
+        module('Ion bell ' + (engines.length+1),-1.6,y*.3,z*.3);
         if (nozzle===2) {
             x-=.85;
             lathe(y,z,[[x+.46,.32*r,lamp],[x+.35,.5*r,carbon],[x+.13,.72*r,lamp],
@@ -79,7 +80,8 @@ function ship(name, assemble, [hull,sidesStyle,canopy,nozzle]=[]) {
         }
     }
     function cabin(x,y,z,r) {
-        module('Observation deck',1.9,.38,0).stage=2;
+        if (!hasCabin) return;
+        module('Observation deck',1.9,.38,0);
         if (canopy===1) {
             lathe(y,z,[[x,r,steel],[x+.28,r,paint],[x+.55,r*1.29,glass],[x+1,r*1.34,glass],
                 [x+1.47,r*1.15,glass],[x+1.8,r*.68,glass],[x+1.95,0,lamp]]);
@@ -124,13 +126,14 @@ function ship(name, assemble, [hull,sidesStyle,canopy,nozzle]=[]) {
             box(center+.77,roof+1.04,0,.75,.09,.09,lamp);
         }
     }
-    assemble({module,box,panel,lathe,motor,cabin,tank,keel,vertex,skin,faces,sidesStyle,dorsal});
-    return {name,points,faces,modules,engines,customize:parts=>ship(name,assemble,parts)};
+    // Build only installed hardware so every camera and part selector sees the same ship.
+    if (fitted) assemble({module,box,panel,lathe,motor,cabin,tank,keel,vertex,skin,faces,sidesStyle,dorsal,hasSides,hasCabin});
+    return {name,points,faces,modules,engines,customize:(parts,count)=>ship(name,assemble,parts,count)};
 }
 
 const sides = [-1,1];
 export const models = [
-    ship('Orbital tug', ({module,box,panel,lathe,motor,cabin,tank,keel,sidesStyle,dorsal}) => {
+    ship('Orbital tug', ({module,box,panel,lathe,motor,cabin,tank,keel,sidesStyle,dorsal,hasSides}) => {
         module('Pressure hull',0,0,0);
         dorsal(-.55,1.14,.9);
         lathe(0,0,[[-3.9,.94,carbon],[-3.6,1.15,steel],[-3.25,1.15,carbon],
@@ -145,6 +148,7 @@ export const models = [
             for (let i=0;i<6;i++) box(-1.2+i*.37,.28,side*(1.1-i*.012),.24,.26,.12,glass);
             for (let i=0;i<5;i++) box(-3+i*.22,.62,side*1,.125,.22,.08,carbon);
         }
+        if (!hasSides) return;
         for (const side of sides) {
             module(side>0?'Starboard wing':'Port wing',0,0,side*1.8);
             const z=side*(sidesStyle===1 ? 4.9 : 3.55);
@@ -167,13 +171,14 @@ export const models = [
         motor(-4.83,0,0,1.08);
         cabin(2.87,0,0,.84);
     }),
-    ship('Twin ferry', ({module,box,motor,cabin,tank,keel,sidesStyle,dorsal}) => {
+    ship('Twin ferry', ({module,box,motor,cabin,tank,keel,sidesStyle,dorsal,hasSides}) => {
         module('Transfer bridge',0,0,0);
         dorsal(-.55,.77,.9);
         box(-.7,0,0,3.4,.52,4.6,steel);
         for (let i=0;i<6;i++) box(-2+i*.45,.3,0,.24,.14,3.5,i%2?paint:carbon);
         tank(-2.85,0,0,.77,4.18);
         cabin(1.2,0,0,.7);
+        if (!hasSides) return;
         for (const side of sides) {
             const z=side*2.05;
             module(side>0?'Starboard ferry':'Port ferry',.24,0,side*1.5);
@@ -186,14 +191,17 @@ export const models = [
             motor(-4.74,0,z,1.13);
         }
     }),
-    ship('Ring surveyor', ({module,box,lathe,motor,cabin,tank,sidesStyle,dorsal}) => {
+    ship('Ring surveyor', ({module,box,lathe,motor,cabin,tank,sidesStyle,dorsal,hasSides,hasCabin}) => {
         module('Survey mast',0,0,0);
         dorsal(1,.79,.61);
         tank(-3.7,0,0,.74,5.97);
         for (let i=0;i<7;i++) lathe(0,0,[[i*.27,.79,carbon],[i*.27+.13,.79,steel]]);
         cabin(2,0,0,1);
-        module('Signal probe',2.6,0,0);
-        tank(3.67,0,0,.155,1.59);
+        if (!hasSides) return;
+        if (hasCabin) {
+            module('Signal probe',2.6,0,0);
+            tank(3.67,0,0,.155,1.59);
+        }
         motor(-4.69,0,0,.99);
         const wheels=sidesStyle===1 ? [0] : sidesStyle===2 ? [-1,0,1] : sides;
         for (const side of wheels) {
@@ -211,7 +219,7 @@ export const models = [
             }
         }
     }),
-    ship('Heavy lifter', ({module,box,motor,cabin,tank,sidesStyle,dorsal}) => {
+    ship('Heavy lifter', ({module,box,motor,cabin,tank,sidesStyle,dorsal,hasSides}) => {
         module('Container spine',0,0,0);
         dorsal(-.95,.95,.94);
         box(-.35,0,0,7.1,1.62,2.27,steel);
@@ -221,6 +229,7 @@ export const models = [
         for (let i=0;i<7;i++) box(2.73,1.47,(i-3)*.34,.08,.14,.24,lamp);
         cabin(2.98,0,0,.84);
         motor(-4.79,0,0,1);
+        if (!hasSides) return;
         for (const side of sides) {
             const z=side*1.87;
             module(side>0?'Starboard cradle':'Port cradle',0,-1,side*.6);

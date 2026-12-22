@@ -25,6 +25,7 @@ Play Radio Free Home from the case. Check mute, volume and power.
 Race through the night lap. Inspect toys/karts at 390 and 1280 pixels. Tap Again to check a fresh start.
 Open /tests/fleet.html for fleet.js, terminal.js, scope.js, fleet.css and the desktop controls.
 It checks the shipyard in drive.js, terminal.js, survey.js, rockets.js and projection.js.
+It checks the empty bay, each part before and after Fit, and the engine test lock.
 It tests idle welding, fitting, first launch and the flight lock in Chart, devices.js and tapes.js.
 It checks each part choice on all four ships and saves the design through launch.
 This resets the test fleet and drive disks. Use a disposable origin.

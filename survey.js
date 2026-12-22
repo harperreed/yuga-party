@@ -197,12 +197,14 @@ export function survey(sound,modelFor) {
             }
             const thrust=Math.max(lastAuto ? .46 : 0,pulse,trial?Math.min(1,(testUntil-now)/540,(now-testUntil+3000)/425):power);
             const yaw=camera.yaw+(animated && camera.auto ? .22*Math.sin(now/3300) : 0);
-            lens.render(ctx,model,{...camera,yaw,fitted:lastFitted},model===heart || state.color==='amber',thrust,time);
+            lens.render(ctx,model,{...camera,yaw},model===heart || state.color==='amber',thrust,time);
             sky(ctx,w,h,color,time,flight?thrust:pulse,ship.at);
-            const label=model.modules[camera.selected]?.label || model.name;
+            const empty=!model.modules.length;
+            const label=empty ? 'EMPTY BAY' : model.modules[camera.selected]?.label || model.name;
             if (caption.textContent!==label) caption.textContent=label;
             let readout='DRAG / TAP';
-            if (trial) readout='TEST FIRE  '+Math.ceil((testUntil-now)/1000)+' S';
+            if (empty) readout='FIT HULL TO BEGIN';
+            else if (trial) readout='TEST FIRE  '+Math.ceil((testUntil-now)/1000)+' S';
             else if (flight) readout=phase+' / '+sectors[ship.task.to].name+'  '+Math.floor(progress*100)+'%';
             else if (ship.task) readout='BUILD  '+Math.floor(progress*100)+'%';
             else if (!camera.auto) readout='AZ '+((Math.round(yaw*180/Math.PI)%360+360)%360)+' / EL '+Math.round(camera.pitch*180/Math.PI);

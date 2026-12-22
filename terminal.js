@@ -195,16 +195,16 @@ export function terminal(sound, exit) {
         DISK: ['BASIC','10 PRINT 6*7',['LIST','RUN']]
     };
     const nav = get('programs');
-    let custom, blueprint, base;
+    let custom, blueprint, base, installed;
     function modelFor(id) {
         if (drive.hull===id+1) return heart;
-        const design=drive.design;
-        if (!design || id!==(drive.fitted===undefined ? design.ship : state.active)) return models[id];
-        // All displays share the mesh until the pilot changes a part or switches ships.
-        if (blueprint!==design || base!==models[id]) {
+        const {design,fitted}=drive;
+        if (fitted===undefined && id!==design?.ship) return models[id];
+        if (blueprint!==design || base!==models[id] || installed!==fitted) {
             blueprint=design;
             base=models[id];
-            custom=base.customize(design.parts);
+            installed=fitted;
+            custom=base.customize(design?.parts,fitted);
         }
         return custom;
     }
@@ -212,6 +212,9 @@ export function terminal(sound, exit) {
     const drive = improbabilityDrive(sound, () => viewer.control(state.active,'JUMP'), report,
         () => state.active,changeHull);
     function order(diskState,line,now,pilot) {
+        if (/^TEST\b/i.test(line) && !modelFor(diskState.active).engines.length) {
+            return {error:true,message:'FIT ENGINES FIRST / F1 BRIDGE'};
+        }
         if (drive.fitted!==undefined && /^GO\b/i.test(line)) {
             return {error:true,message:'BUILD AND LAUNCH FIRST / F1 BRIDGE'};
         }
