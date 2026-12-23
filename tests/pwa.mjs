@@ -80,6 +80,11 @@ try {
     assert.equal(await evaluate("fetch('/pc/library/index.json', {cache: 'no-store'}).then(() => true, () => false)"), false);
     assert.equal(await evaluate("fetch('/not-a-vogon-page').then(() => true, () => false)"), false);
 
+    await browser('click', '[data-app="sums"]');
+    assert(await evaluate('document.querySelector("#sums img").naturalWidth>0 && document.querySelectorAll("#sums .rock").length===3'));
+    await browser('click', '#zap');
+    await browser('wait','--fn','!document.querySelector("#sum-pause").disabled');
+    await browser('click', '#home');
     await browser('click', '[data-app="kart"]');
     await browser('wait', '--fn', '!document.querySelector("#kart canvas").hidden');
     await browser('click', '#home');
@@ -98,7 +103,7 @@ try {
     assert.equal(await evaluate('JSON.parse(localStorage.getItem("vogon-drive-v1")).stars'), 6);
     await browser('click', '#shell');
     await browser('wait', '--fn', 'document.querySelector("#pc")?.contentDocument?.querySelector("#running")?.textContent === "SHELL"');
-    console.log('Checked the install manifest and offline desktop, Comet Karts, story, and real DOS shell.');
+    console.log('Checked the install manifest and offline desktop, Star Sums, Comet Karts, story, and real DOS shell.');
 } finally {
     server.close();
     await browser('close');
