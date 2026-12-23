@@ -6,11 +6,11 @@ import { createMachine, machineCommands, machineReady } from './machine.js';
 
 const fail = message => ({error:true,message});
 
-export function createDevices() {
+export function createDevices(order) {
     const ram = new Map();
     let cpu = createMachine();
     if (!cpu) machineReady.then(()=>{cpu=createMachine();});
-    const deck = createDeck(()=>cpu);
+    const deck = createDeck(()=>cpu,order);
     function device(state,now,event) {
         if (event?.card===undefined) return event;
         const result=deck.output(state,now,event.card,state.active);

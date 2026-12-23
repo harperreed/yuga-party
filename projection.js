@@ -71,6 +71,10 @@ export function projector() {
         depth.fill(-Infinity);
         ids.fill(0);
         const palette=model===heart ? porcelain : amber?yellow:green;
+        if (!model.points.length) {
+            ctx.clearRect(0,0,w,h);
+            return;
+        }
         const {yaw, pitch, split, zoom, wire, selected}=camera;
         const cos=Math.cos(yaw), sin=Math.sin(yaw);
         const up=Math.cos(pitch), tilt=Math.sin(pitch);

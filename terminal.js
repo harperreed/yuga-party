@@ -171,7 +171,7 @@ function render(page, s, paper, devices, filename, drive) {
         }
         case 'HELP':
             return pair(pane('FIELD MANUAL','1978',
-                node('p','HITCHHIKER   You stole a tug. Act normal. Buy Boost and Auto. Earn 42 stars. Tap the gold heart to board.\nFIZZ   One soda doubles three jumps. Use Ships to go undercover.'),
+                node('p','SHIPYARD   Pick a shape. Tap Weld to start the auto welder. Change shapes freely until you tap Fit. Launch after the engines.\nHITCHHIKER   Buy Boost and Auto. Earn 42 stars. Tap the gold heart to board.\nFIZZ   One soda doubles three jumps. Use Ships to go undercover.'),
                 node('p','GO   Jump for stars. BOOST adds power. AUTO brews stars every second.\nTOUR   Collect six pictures. Jump seven times per planet.\nSHIPS   Pick a ship. Open 3D Scope to inspect it.\nCHART   Pick a destination to fly.\nWORKS   Stamp a permit and build.\nVERSE   Send poetry to the Council.'),
                 node('p','F6 DISK   Read files and edit BASIC. RAM files last until reload.\nF10 TAPES   Try TAPE 3 SCAN or SAVE TOUR.TAP. Open CPU for the monitor.'),
                 strip(key('TOWEL'),key('PANIC'))),
@@ -195,11 +195,32 @@ export function terminal(sound, exit) {
         DISK: ['BASIC','10 PRINT 6*7',['LIST','RUN']]
     };
     const nav = get('programs');
-    const modelFor = id => drive.hull===id+1 ? heart : models[id];
+    let custom, blueprint, base, installed;
+    function modelFor(id) {
+        if (drive.hull===id+1) return heart;
+        const {design,fitted}=drive;
+        if (fitted===undefined && id!==design?.ship) return models[id];
+        if (blueprint!==design || base!==models[id] || installed!==fitted) {
+            blueprint=design;
+            base=models[id];
+            installed=fitted;
+            custom=base.customize(design?.parts,fitted);
+        }
+        return custom;
+    }
     const viewer = survey(sound,modelFor);
     const drive = improbabilityDrive(sound, () => viewer.control(state.active,'JUMP'), report,
         () => state.active,changeHull);
-    const devices = createDevices();
+    function order(diskState,line,now,pilot) {
+        if (/^TEST\b/i.test(line) && !modelFor(diskState.active).engines.length) {
+            return {error:true,message:'FIT ENGINES FIRST / F1 BRIDGE'};
+        }
+        if (drive.fitted!==undefined && /^GO\b/i.test(line)) {
+            return {error:true,message:'BUILD AND LAUNCH FIRST / F1 BRIDGE'};
+        }
+        return execute(diskState,line,now,pilot);
+    }
+    const devices = createDevices(order);
     const orbit = orbitCamera(modelFor);
     const instrumentPages = ['TAPE','MON','PASS'];
     let state, page, timer, bootTimer, filename, paper = '';
@@ -398,7 +419,7 @@ export function terminal(sound, exit) {
             return;
         }
         const device = tapeCommands.includes(name) || machineCommands.includes(name);
-        const result = device ? devices.operate(state,line,Date.now()) : execute(state,line,Date.now());
+        const result = device ? devices.operate(state,line,Date.now()) : order(state,line,Date.now());
         if (before !== JSON.stringify(state) && !save()) {
             report('DISK CHANGED / RETRY COMMAND', true);
             return refresh();
@@ -474,7 +495,7 @@ export function terminal(sound, exit) {
         get('station').hidden = false;
         page = 'BRIDGE';
         refresh();
-        const signal = drive.ready ? 'ZAPHOD / HEART OF GOLD' : drive.hull ? 'HEART OF GOLD' : 'STOLEN TUG';
+        const signal = drive.fitted!==undefined ? 'SHIPYARD' : drive.ready ? 'ZAPHOD / HEART OF GOLD' : drive.hull ? 'HEART OF GOLD' : 'FLIGHT READY';
         report(signal+' / F9 SHELL / F10 TAPES');
         tick();
         sound('beep');
@@ -509,7 +530,8 @@ export function terminal(sound, exit) {
         const messages = drive.hull ? [
             '♥ HEART OF GOLD','WELCOME BACK, HITCHHIKER','STARS ............. ON','GARGLE BLASTER .... COLD'
         ] : [
-            'HITCHHIKER / STOLEN TUG', 'VOGON CONSTRUCTOR FLEET', 'ACT NORMAL. GET A CREW ID.',
+            drive.fitted!==undefined ? 'SHIPYARD / BUILD YOUR SHIP' : 'HITCHHIKER / FLIGHT READY',
+            'VOGON CONSTRUCTOR FLEET', drive.fitted!==undefined ? 'WELD. FIT. LAUNCH.' : 'ACT NORMAL. GET A CREW ID.',
             '', 'TESTING 64K ........ OK', '8-INCH DISK A: ..... OK', 'LOADING VCF.SYS',
             'STARTING LINE PRINTER', 'PAPER JAM .......... OK', '', 'MOUNTING SECTOR 42'
         ];

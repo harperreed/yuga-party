@@ -31,7 +31,7 @@ async function run() {
     localStorage.removeItem(driveKey);
     click('#terminal');
     check(find('#boot').offsetHeight, 'Cold start');
-    check(find('#boot').innerText.includes('HITCHHIKER'),'Boot tells the pilot who stole the tug');
+    check(find('#boot').innerText.includes('SHIPYARD'),'Boot invites a new pilot to build');
     click('#skip');
     check(find('#console-view canvas')?.offsetWidth, 'Bridge shows a hull scan');
     check(!find('#station input')?.offsetWidth && !find('#dos'), 'The bridge has one DOS shell and no simulated prompt');
@@ -39,7 +39,8 @@ async function run() {
     check(shell.innerText.trim()==='SHELL' && shell.title==='Shell (F9)' && find('#report').innerText.includes('F9 SHELL'),
         'Introduce only Shell and its shortcut on the bridge');
     const go = find('#jump');
-    check(go?.offsetHeight >= 54 && doc.activeElement === go, 'Boot straight to a big jump key');
+    check(go?.offsetHeight >= 54 && doc.activeElement === go && go.textContent.includes('WELD'),
+        'Boot straight to a big weld key');
     const stars = () => Number(find('#stars').textContent);
     function hasPlume() {
         const canvas = find('canvas[data-plot=hull]');
@@ -52,8 +53,85 @@ async function run() {
         return bright>canvas.width*canvas.height*.001;
     }
     check(!hasPlume(),'Cold engines before Auto');
+    const yard=()=>JSON.parse(localStorage.getItem(driveKey))?.yard;
+    const emptyBay=()=>{
+        const canvas=find('canvas[data-plot=hull]');
+        const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+        // The sky is translucent. Only installed hardware draws opaque pixels.
+        for (let i=3;i<pixels.length;i+=4) if (pixels[i]===255) return false;
+        return true;
+    };
+    check(emptyBay(),'Start with no ship before the hull is fitted');
+    check(!find('#boost') && find('#shipyard').innerText.includes('HULL'),'Start with the hull before upgrades');
+    const options=()=>[...doc.querySelectorAll('#shipyard .choices button')];
+    const choice=()=>options().find(b=>b.ariaPressed==='true')?.textContent;
+    check(options().length===3 && choice()==='CLASSIC','Offer three hulls with the classic design selected');
+    for (const [w,h] of [[1280,900],[390,844],[375,667],[320,568]]) {
+        frame.width=w;
+        frame.height=h;
+        const view=find('#console-view');
+        check(view.scrollWidth===view.clientWidth && find('#shipyard output').getBoundingClientRect().bottom<=view.getBoundingClientRect().bottom+1,
+            'Fit the weld key and parts list at '+w);
+        check(options().every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth+1),'Fit the three part keys at '+w);
+    }
+    frame.width=390;
+    frame.height=844;
+    click('[data-cmd="CHART"]');
+    click('[data-cmd="GO 2"]');
+    check(find('#report').textContent.includes('LAUNCH') && !localStorage.getItem('vogon-fleet-v1'),
+        'A course cannot fly before launch');
+    click('#tapes');
+    click('[data-cmd="PLAY"]');
+    await new Promise(resolve=>setTimeout(resolve,350));
+    check(find('#report').textContent.includes('LAUNCH'),'A tape cannot fly before launch');
+    click('#tapes');
+    check(!yard(),'Leave a new drive untouched until the first weld');
+    options()[1].click();
+    check(choice()==='ARMOR' && yard().welds===0,'Choose armor without starting the welder');
+    find('#console-view canvas').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+    check(yard().welds===1 && !hasPlume(),'Tap the bay to weld without flying');
+    click('#home');
+    const partial=JSON.parse(localStorage.getItem(driveKey));
+    partial.at-=10000;
+    localStorage.setItem(driveKey,JSON.stringify(partial));
+    click('#terminal');
+    click('#skip');
+    check(go.textContent.includes('FIT HULL') && choice()==='ARMOR','Resume the chosen hull without fitting it while away');
+    check(emptyBay(),'A completed weld leaves the hull off the ship');
+    for (const [i,name] of ['HULL','WINGS','COCKPIT','ENGINES'].entries()) {
+        for (let n=0;n<12 && go.textContent.includes('WELD');n++) go.click();
+        check(go.textContent.includes('FIT '+name),'Fit '+name+' by hand');
+        const welds=[3,5,8,12][i];
+        if (i===1) {
+            check(options().map(b=>b.textContent).join(' ')==='SWEPT DELTA FORWARD','Pick the wing shape');
+            options()[1].click();
+            check(choice()==='DELTA','Preview delta wings');
+        }
+        const variant=['ARMOR','FORWARD','BUBBLE','FLARE'][i];
+        options()[i===0 || i===2 ? 1 : 2].click();
+        check(choice()===variant && yard().welds===welds,'Switch to '+variant+' without losing welds');
+        go.click();
+        check(yard().fitted===i+1 && yard().welds===0 && !hasPlume(),'Install '+name+' without jumping');
+        check(find('#shipyard').innerText.includes(variant),'Keep '+variant+' on the fitted list');
+        if (i===0) {
+            click('[data-cmd="SCOPE"]');
+            check(!emptyBay(),'Show the fitted hull in the scope');
+            click('[data-cmd="PART"]');
+            check(find('.caption').textContent==='Pressure hull','Inspect the fitted hull');
+            click('[data-cmd="PART"]');
+            check(find('.caption').textContent==='Orbital tug','Do not inspect unowned wings');
+            click('[data-cmd="TEST"]');
+            check(find('#report').textContent.includes('FIT ENGINES'),'Wait for engines before a test fire');
+            click('[data-cmd="BRIDGE"]');
+        }
+    }
+    check(go.textContent.includes('LAUNCH') && !find('#boost'),'Wait for the first launch');
+    go.click();
+    const launched=localStorage.getItem(driveKey);
+    check(JSON.parse(launched).design.parts.join() === '1,2,1,2','Launch with all four choices');
+    check(!yard() && go.textContent.includes('GO') && stars()===0,'Launch into the star game once');
     const gold = () => find('#computer').classList.contains('gold');
-    check(!gold() && find('#pass')?.dataset.mode==='cover','The stolen ship starts undercover');
+    check(!gold() && find('#pass')?.dataset.mode==='cover','The assembled ship starts undercover');
     click('#pass');
     check(!gold() && stars()===0 && find('.warp.bulletin'),'A locked ID points to the next stamp for free');
     check(find('#report').textContent.includes('TAP GO'),'Crew ID points to a playable key');
@@ -66,7 +144,7 @@ async function run() {
         check(find('#report').textContent.startsWith(call+' / '),'Receive station '+call);
         pictures.add(find('.warp.bulletin svg path').getAttribute('d'));
     }
-    check(pictures.size===3 && stars()===0 && localStorage.getItem(driveKey)===null,
+    check(pictures.size===3 && stars()===0 && localStorage.getItem(driveKey)===launched,
         'Each station has its own picture without charging a jump or writing a save');
     for (const [w,h] of [[1280,900],[390,844],[375,667],[320,568]]) {
         frame.width=w;
@@ -166,7 +244,22 @@ async function run() {
     const {readDrive, earn, buy, power} = await import('../drive.js');
     check(readDrive(JSON.stringify({...score(),hull:5}),0).readOnly &&
         readDrive(JSON.stringify({...score(),fizz:4}),0).readOnly,'Protect malformed ship and drink saves');
-    const drive=readDrive(null,0);
+    const fresh=readDrive(null,0);
+    earn(fresh,30000);
+    check(fresh.yard.welds===0,'Wait for a pilot before starting the welder');
+    fresh.yard.welds=1;
+    earn(fresh,31999);
+    earn(fresh,31999);
+    check(fresh.yard.welds===2 && !fresh.stars,'Idle work adds one weld per whole second');
+    earn(fresh,100000);
+    check(fresh.yard.welds===3 && !fresh.yard.fitted,'Stop at the cost of one part');
+    for (const parts of [[0,0,0],[3,0,0,0],[0,-1,0,0],[0,0,0,1.5]]) {
+        check(readDrive(JSON.stringify({...fresh,design:{ship:0,parts}}),0).readOnly,'Protect invalid part choices');
+    }
+    for (const yard of [{fitted:5,welds:0},{fitted:4,welds:1},{fitted:0,welds:4},null]) {
+        check(readDrive(JSON.stringify({...fresh,yard}),0).readOnly,'Protect invalid shipyard saves');
+    }
+    const drive=readDrive(launched,0);
     check(!buy(drive,'boost') && drive.stars===0,'Refuse unaffordable upgrades');
     Object.assign(drive,{auto:1,at:1000});
     earn(drive,2500);
@@ -194,7 +287,7 @@ async function run() {
     click('[data-cmd="BRIDGE"]');
     check(find('#boost').disabled && find('#boost .price span').textContent!==find('#stars').textContent,
         'Keep 7679 stars distinct from a 7680 star price');
-    localStorage.setItem(driveKey,JSON.stringify(readDrive(null,Date.now())));
+    localStorage.setItem(driveKey,launched);
     click('[data-cmd="BRIDGE"]');
     for (let i=0;i<107;i++) {
         find('#jump').click();
@@ -491,6 +584,41 @@ async function run() {
     plate.width=360;
     plate.height=200;
     const ctx = plate.getContext('2d');
+    for (const model of models) {
+        const camera={yaw:.6,pitch:.48,split:0,zoom:1,selected:-1};
+        const steps=[];
+        for (let fitted=0;fitted<=4;fitted++) {
+            const build=model.customize([],fitted);
+            if (model.name==='Ring surveyor') {
+                check(build.modules.some(m=>m.label==='Signal probe')===(fitted>=3),
+                    'Fit the signal probe with the cockpit that supports it');
+            }
+            lens.render(ctx,build,camera,false,0,0);
+            steps.push(plate.toDataURL());
+            check(!!build.modules.length===(fitted>0) && !!build.engines.length===(fitted===4),
+                model.name+' only has fitted hardware at step '+fitted);
+        }
+        check(new Set(steps).size===5,model.name+' adds visible hardware at each Fit');
+        const complete=plate.toDataURL();
+        lens.render(ctx,model,camera,false,0,0);
+        check(complete===plate.toDataURL(),model.name+' launches with the exact assembled hull');
+        for (let stage=0;stage<4;stage++) {
+            const variants=new Set([complete]);
+            for (const option of [1,2]) {
+                const parts=[0,0,0,0];
+                parts[stage]=option;
+                lens.render(ctx,model.customize(parts,stage),camera,false,0,0);
+                check(plate.toDataURL()===steps[stage],model.name+' hides choice '+option+' before Fit at step '+stage);
+                lens.render(ctx,model.customize(parts,stage+1),camera,false,0,0);
+                check(plate.toDataURL()!==steps[stage+1],model.name+' shows choice '+option+' after Fit at step '+stage);
+                const custom=model.customize(parts);
+                lens.render(ctx,custom,camera,false,0,0);
+                variants.add(plate.toDataURL());
+                check(custom.points.every(([x,y,z])=>[x,y,z].every(Number.isFinite)),model.name+' has a valid custom mesh');
+            }
+            check(variants.size===3,model.name+' has three visible designs for stage '+stage);
+        }
+    }
     function goldPixels(split,yaw) {
         lens.render(ctx,heart,{yaw,pitch:.3,split,zoom:1,selected:-1},true,0,0);
         const rgba = ctx.getImageData(0,0,plate.width,plate.height).data;

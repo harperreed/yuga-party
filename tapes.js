@@ -11,7 +11,7 @@ const ok = (text,sound='drive') => ({message:text,text,sound});
 const fail = message => ({message,error:true,text:'? '+message,sound:'drum'});
 const label = token => sectors[Number(token)-1]?.name || token;
 
-export function createDeck(machine) {
+export function createDeck(machine,dispatch=execute) {
     let code = [...demo], running=false, held=false, position=0, pilot=0, next=0;
     let status='TEA RUN / DEMO';
     function stop() {
@@ -83,7 +83,7 @@ export function createDeck(machine) {
         const token=cards[value-1];
         if (!token) return fail('INVALID CARD '+value);
         if (ship.task) return fail('SHIP BUSY');
-        const order=line=>execute(state,line,now,pilot);
+        const order=line=>dispatch(state,line,now,pilot);
         let result, sound='beep';
         const number=Number(token);
         if (number) {

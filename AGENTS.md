@@ -5,6 +5,8 @@ Keep the art, fonts and audio local except for the opt-in radio stream. Leave ol
 Update the bundled file list in sw.js when you add or move offline assets. Bump its cache version when the bundle changes.
 Keep the live radio and the downloadable disk library outside the offline cache.
 
+Use the yuga-party team collection on https://artifacts.porpoise-alkaline.ts.net with the label `dana-sigil.disaster`.
+
 ## Checks
 
 Run `node tests/pwa.mjs` with agent-browser to check the install manifest and play the desktop, story, karts and DOS offline.
@@ -22,6 +24,10 @@ After the checks pass, click “Test live radio and device pause” to check pla
 Play Radio Free Home from the case. Check mute, volume and power.
 Race through the night lap. Inspect toys/karts at 390 and 1280 pixels. Tap Again to check a fresh start.
 Open /tests/fleet.html for fleet.js, terminal.js, scope.js, fleet.css and the desktop controls.
+It checks the shipyard in drive.js, terminal.js, survey.js, rockets.js and projection.js.
+It checks the empty bay, each part before and after Fit, and the engine test lock.
+It tests idle welding, fitting, first launch and the flight lock in Chart, devices.js and tapes.js.
+It checks each part choice on all four ships and saves the design through launch.
 This resets the test fleet and drive disks. Use a disposable origin.
 It checks drive.js for upgrades, idle earnings, milestone rewards and recovery.
 It replays 107 jumps with Boost and loads billion-star saves. It also checks the tour planets from orbit.js.

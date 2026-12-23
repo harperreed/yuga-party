@@ -100,7 +100,7 @@ export function survey(sound,modelFor) {
         }
         display=canvas;
         control(state.active);
-        const model=modelFor(id);
+        let model=modelFor(id);
         const ship=state.ships[id];
         const holder=canvas.parentElement;
         const ctx=canvas.getContext('2d');
@@ -112,15 +112,13 @@ export function survey(sound,modelFor) {
         holder.append(caption,info);
         canvas.tabIndex=0;
         const jump = drive && (() => drive.jump.click());
-        const action = jump ? 'Tap or press Enter to jump.' : 'Tap a part or press Enter to inspect.';
-        canvas.setAttribute('aria-label',model.name + '. Drag or use arrow keys to rotate. '+action);
         const color=getComputedStyle(canvas).color;
         const keys=holder.closest('article');
         for (const [cmd,on] of [['SPLIT',apart],['WIRE',camera.wire],['ZOOM',camera.zoom>1]]) {
             const key=keys.querySelector('[data-cmd='+cmd+']');
             if (key) key.ariaPressed=String(on);
         }
-        let drag, last=0, lastWidth, lastHeight, lastAuto;
+        let drag, last=0, lastWidth, lastHeight, lastAuto, lastFitted=null;
         function hold() {
             if (camera.auto && !motion.matches) camera.yaw+=.22*Math.sin(Date.now()/3300);
             camera.auto=false;
@@ -192,14 +190,21 @@ export function survey(sound,modelFor) {
             const {power,progress,phase}=telemetry(ship.task,now);
             const pulse=animated && jump ? Math.max(0,(jumpUntil-now)/560) : 0;
             lastAuto=drive?.auto;
+            if (lastFitted!==drive?.fitted) {
+                lastFitted=drive?.fitted;
+                const action = !jump ? 'inspect' : lastFitted===undefined ? 'jump' : 'build or launch';
+                canvas.ariaLabel=model.name+'. Drag or use arrow keys to rotate. Tap or press Enter to '+action+'.';
+            }
             const thrust=Math.max(lastAuto ? .46 : 0,pulse,trial?Math.min(1,(testUntil-now)/540,(now-testUntil+3000)/425):power);
             const yaw=camera.yaw+(animated && camera.auto ? .22*Math.sin(now/3300) : 0);
             lens.render(ctx,model,{...camera,yaw},model===heart || state.color==='amber',thrust,time);
             sky(ctx,w,h,color,time,flight?thrust:pulse,ship.at);
-            const label=model.modules[camera.selected]?.label || model.name;
+            const empty=!model.modules.length;
+            const label=empty ? 'EMPTY BAY' : model.modules[camera.selected]?.label || model.name;
             if (caption.textContent!==label) caption.textContent=label;
             let readout='DRAG / TAP';
-            if (trial) readout='TEST FIRE  '+Math.ceil((testUntil-now)/1000)+' S';
+            if (empty) readout='FIT HULL TO BEGIN';
+            else if (trial) readout='TEST FIRE  '+Math.ceil((testUntil-now)/1000)+' S';
             else if (flight) readout=phase+' / '+sectors[ship.task.to].name+'  '+Math.floor(progress*100)+'%';
             else if (ship.task) readout='BUILD  '+Math.floor(progress*100)+'%';
             else if (!camera.auto) readout='AZ '+((Math.round(yaw*180/Math.PI)%360+360)%360)+' / EL '+Math.round(camera.pitch*180/Math.PI);
@@ -225,7 +230,10 @@ export function survey(sound,modelFor) {
             const end=Number(apart);
             camera.split=motion.matches?end:camera.split+(end-camera.split)*Math.min(1,dt/105);
             if (Math.abs(end-camera.split)<.005) camera.split=end;
-            if (!motion.matches || moving || drive?.auto!==lastAuto ||
+            const nextModel=modelFor(id);
+            const changed=nextModel!==model;
+            model=nextModel;
+            if (changed || !motion.matches || moving || drive?.auto!==lastAuto || drive?.fitted!==lastFitted ||
                 canvas.clientWidth!==lastWidth || canvas.clientHeight!==lastHeight) draw();
         }
         draw();
