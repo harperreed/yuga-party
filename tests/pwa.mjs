@@ -80,6 +80,12 @@ try {
     assert.equal(await evaluate("fetch('/pc/library/index.json', {cache: 'no-store'}).then(() => true, () => false)"), false);
     assert.equal(await evaluate("fetch('/not-a-vogon-page').then(() => true, () => false)"), false);
 
+    await browser('click', '[data-app="letters"]');
+    assert(await evaluate('document.querySelector("#letters img").naturalWidth>0'));
+    const initial=await evaluate('document.querySelector("#letter-picture").ariaLabel[0]');
+    await browser('press', initial);
+    await browser('wait','--fn','document.querySelector("#letter-score").textContent==="1/5"');
+    await browser('click', '#home');
     await browser('click', '[data-app="sums"]');
     assert(await evaluate('document.querySelector("#sums img").naturalWidth>0 && document.querySelectorAll("#sums .rock").length===3'));
     await browser('click', '#zap');

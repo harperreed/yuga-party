@@ -3,6 +3,7 @@
 
 import { play } from './music.js';
 import { cometKarts } from './kart.js';
+import { letterPatrol } from './letters.js';
 import { starSums } from './sums.js';
 import { terminal } from './terminal.js';
 import { rocketLab, brickCity, alienBand, bubbleBay } from './toys.js';
@@ -95,6 +96,7 @@ function applyVolume() {
     if (value) previous = value;
     get('mute').ariaPressed = String(!value);
     get('knob').style.setProperty('--angle', (value - 50) * 2.7 + 'deg');
+    if (!value) volume.dispatchEvent(new Event('silence'));
     if (!value && audio) {
         audio.close();
         audio = null;
@@ -149,6 +151,7 @@ function openToy(button) {
     sound('bell');
     get('close').focus({preventScroll: true});
     if (app === 'kart') cleanup = cometKarts(toy,sound);
+    if (app === 'letters') cleanup = letterPatrol(toy,sound,volume);
     if (app === 'sums') cleanup = starSums(toy,sound);
     if (app === 'story') {
         toy.src = 'story.html';

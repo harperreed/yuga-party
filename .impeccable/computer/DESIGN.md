@@ -83,8 +83,8 @@ Keep the desktop title in its illustrated lettering.
 
 ## Layout
 
-Size the desktop against the glass. Flank the title with two toys and place five below it.
-Below a 1.1 aspect ratio, put the title above rows of two, three and two toys.
+Size the desktop against the glass. Flank the title with two toys and place six below it.
+Below a 1.1 aspect ratio, put the title above rows of two, three and three toys.
 At widths up to 720px, hide the badge and speaker vents to keep the keys accessible.
 
 ## Elevation & Depth
@@ -107,6 +107,9 @@ Use warm skies for the first lap and blue for the second. Keep the road and cont
 In Star Sums, keep the numbers upright as the rocks turn. Mark the lane the pilot aims at.
 Tapping a rock flies the pilot into its lane before firing. Keep manual steering and Zap available.
 Wait for a flight control before the first wave descends. Keep the steering keys on either side of Zap.
+In Letter Patrol, show a picture and let the owl name it with a local English voice when available.
+Keep the answer hidden until a hit or a hint. Let players type or tap the incoming comets.
+In Spell, fill one blank per hit. In Read, match a whole word to the picture.
 
 ## Constructor Fleet terminal
 

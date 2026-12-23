@@ -10,7 +10,7 @@
     <link rel="icon" href="star.svg">
     <link rel="manifest" href="vogon.webmanifest">
     <link rel="apple-touch-icon" href="icons/vogon-192.png">
-    <link rel="stylesheet" href="computer.css?aim">
+    <link rel="stylesheet" href="computer.css?letters">
     <link rel="stylesheet" href="fleet.css?parts">
     <!-- Load matching fleet modules even when the browser still has the transcript UI cached. -->
     <script type="importmap">
@@ -34,7 +34,7 @@
             }
         }
     </script>
-    <script type="module" src="computer.js?sums"></script>
+    <script type="module" src="computer.js?letters"></script>
     <script type="module" src="pwa.js"></script>
 </head>
 <body>
@@ -54,6 +54,7 @@
                     <button data-app="band"><img src="toys/band.webp" alt="">Alien Band</button>
                     <button data-app="rocket"><span class="ship"></span>Rocket Lab</button>
                     <button data-app="sums"><img src="toys/star.webp" alt="">Star Sums</button>
+                    <button data-app="letters"><img src="toys/owl.webp" alt="">Letter Patrol</button>
                     <button data-app="kart"><img src="toys/karts/kart.webp" alt="">Comet Karts</button>
                     <button data-app="whale"><img src="toys/whale.webp" alt="">Bubble Bay</button>
                     <button data-app="story"><img src="toys/story.webp" alt="">Story Time</button>
@@ -77,6 +78,33 @@
                         <div class="ship"></div>
                         <button id="land" aria-label="Land rocket"><svg viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 21h16"/></svg></button>
                     </div>
+                </section>
+                <section id="letters" hidden aria-label="Letter Patrol. Type or tap a comet before it reaches the shield.">
+                    <div id="letter-hud">
+                        <div role="group" aria-label="Choose a challenge">
+                            <button data-lesson="abc">ABC</button>
+                            <button data-lesson="spell">Spell</button>
+                            <button data-lesson="read">Read</button>
+                        </div>
+                        <span id="shields" aria-label="Shields"></span>
+                        <span>★ <b id="letter-score"></b></span>
+                        <button id="letter-pause" aria-label="Pause">Ⅱ</button>
+                    </div>
+                    <div id="letter-clue">
+                        <button id="letter-listen" aria-label="Hear the clue">
+                            <svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM17 8q4 4 0 8m3-11q6 7 0 14"/></svg>
+                        </button>
+                        <span id="letter-picture" role="img"></span>
+                        <span id="letter-spelling"></span>
+                        <button id="letter-help" aria-label="Show a hint">?</button>
+                    </div>
+                    <div id="letter-field">
+                        <div id="comets"><button></button><button></button><button></button></div>
+                        <div id="owl-shield"></div>
+                        <img src="toys/owl.webp" alt="Owl pilot">
+                        <button id="letter-next" hidden></button>
+                    </div>
+                    <div id="letter-tip" role="status"></div>
                 </section>
                 <section id="sums" hidden aria-label="Star Sums. Tap an asteroid or steer with left and right and press Space to fire.">
                     <div class="sum-hud">
