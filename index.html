@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- ABOUTME: The Vogon computer puts six toys behind picture buttons. -->
+<!-- ABOUTME: The Vogon computer puts its toys behind picture buttons. -->
 <!-- ABOUTME: Its case keeps Home, Surprise, power and volume within reach. -->
 <html lang="en">
 <head>
@@ -10,7 +10,7 @@
     <link rel="icon" href="star.svg">
     <link rel="manifest" href="vogon.webmanifest">
     <link rel="apple-touch-icon" href="icons/vogon-192.png">
-    <link rel="stylesheet" href="computer.css?drivers">
+    <link rel="stylesheet" href="computer.css?aim">
     <link rel="stylesheet" href="fleet.css?parts">
     <!-- Load matching fleet modules even when the browser still has the transcript UI cached. -->
     <script type="importmap">
@@ -18,6 +18,7 @@
             "imports": {
                 "./race.js": "./race.js?courses",
                 "./kart.js": "./kart.js?drivers",
+                "./sums.js": "./sums.js?aim",
                 "./circuit.js": "./circuit.js?drivers",
                 "./terminal.js": "./terminal.js?fitted",
                 "./drive.js": "./drive.js?parts",
@@ -33,7 +34,7 @@
             }
         }
     </script>
-    <script type="module" src="computer.js?radio"></script>
+    <script type="module" src="computer.js?sums"></script>
     <script type="module" src="pwa.js"></script>
 </head>
 <body>
@@ -52,6 +53,7 @@
                     <button data-app="blocks"><img src="toys/blocks.webp" alt="">Brick City</button>
                     <button data-app="band"><img src="toys/band.webp" alt="">Alien Band</button>
                     <button data-app="rocket"><span class="ship"></span>Rocket Lab</button>
+                    <button data-app="sums"><img src="toys/star.webp" alt="">Star Sums</button>
                     <button data-app="kart"><img src="toys/karts/kart.webp" alt="">Comet Karts</button>
                     <button data-app="whale"><img src="toys/whale.webp" alt="">Bubble Bay</button>
                     <button data-app="story"><img src="toys/story.webp" alt="">Story Time</button>
@@ -74,6 +76,33 @@
                     <div id="flight" tabindex="0" role="application" aria-label="Touch or use arrows to fly" hidden>
                         <div class="ship"></div>
                         <button id="land" aria-label="Land rocket"><svg viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 21h16"/></svg></button>
+                    </div>
+                </section>
+                <section id="sums" hidden aria-label="Star Sums. Tap an asteroid or steer with left and right and press Space to fire.">
+                    <div class="sum-hud">
+                        <span id="lives" role="img"></span>
+                        <div role="group" aria-label="Choose a mission">
+                            <button aria-label="Addition">+</button>
+                            <button aria-label="Subtraction">−</button>
+                            <button aria-label="Multiplication">×</button>
+                            <button aria-label="Division">÷</button>
+                        </div>
+                        <span><i aria-hidden="true">★</i> <b id="solved"></b></span>
+                    </div>
+                    <button id="sum-pause" aria-label="Pause" disabled>Ⅱ</button>
+                    <div id="equation" aria-live="polite"></div>
+                    <div id="lanes">
+                        <button class="rock"></button><button class="rock"></button><button class="rock"></button>
+                        <div id="bonus-star" hidden>★</div>
+                        <div id="bolt" hidden></div>
+                        <img src="toys/star.webp" alt="Star pilot">
+                    </div>
+                    <div id="sum-tip" role="status"></div>
+                    <button id="sum-again" hidden>Again!</button>
+                    <div class="sum-keys">
+                        <button data-move="-1" aria-label="Steer left">←</button>
+                        <button id="zap">Zap!</button>
+                        <button data-move="1" aria-label="Steer right">→</button>
                     </div>
                 </section>
                 <section id="kart" hidden aria-label="Comet Karts. Steer with the arrow keys or drag on the track.">

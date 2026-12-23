@@ -83,8 +83,8 @@ Keep the desktop title in its illustrated lettering.
 
 ## Layout
 
-Size the desktop against the glass. Flank the title with two toys and place four below it.
-Below a 1.1 aspect ratio, put the title above three rows of two toys.
+Size the desktop against the glass. Flank the title with two toys and place five below it.
+Below a 1.1 aspect ratio, put the title above rows of two, three and two toys.
 At widths up to 720px, hide the badge and speaker vents to keep the keys accessible.
 
 ## Elevation & Depth
@@ -104,6 +104,9 @@ Honor reduced motion by keeping those cues without bouncing the toys.
 Keep the kart above the steering keys. Pair the position with a trophy and the lap with a checkered flag.
 Show the kart picture while drivers load. Offer a replay arrow if loading fails.
 Use warm skies for the first lap and blue for the second. Keep the road and controls in place.
+In Star Sums, keep the numbers upright as the rocks turn. Mark the lane the pilot aims at.
+Tapping a rock flies the pilot into its lane before firing. Keep manual steering and Zap available.
+Wait for a flight control before the first wave descends. Keep the steering keys on either side of Zap.
 
 ## Constructor Fleet terminal
 

@@ -3,6 +3,7 @@
 
 import { play } from './music.js';
 import { cometKarts } from './kart.js';
+import { starSums } from './sums.js';
 import { terminal } from './terminal.js';
 import { rocketLab, brickCity, alienBand, bubbleBay } from './toys.js';
 
@@ -148,6 +149,7 @@ function openToy(button) {
     sound('bell');
     get('close').focus({preventScroll: true});
     if (app === 'kart') cleanup = cometKarts(toy,sound);
+    if (app === 'sums') cleanup = starSums(toy,sound);
     if (app === 'story') {
         toy.src = 'story.html';
         cleanup = () => toy.removeAttribute('src');

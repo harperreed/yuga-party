@@ -20,10 +20,11 @@ async function run() {
     }
     const open = app => tap('[data-app="' + app + '"]');
     const home = () => tap('#home');
-    check(all('[data-app]').length === 6, 'Desktop offers six toys');
+    check(all('[data-app]').length === 7, 'Desktop offers seven toys including Star Sums');
     check(all('[data-app]').every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44), 'Large phone targets');
     tap('#mute');
     check(get('#volume').value === '0', 'Mute turns the knob down');
+    await starSums(doc);
     open('kart');
     home();
     await new Promise(resolve=>setTimeout(resolve,100));
@@ -225,6 +226,140 @@ async function run() {
             'Steer through every pickup and finish first on seed '+seed);
     }
     check(!race().stars,'Start a clean race');
+}
+
+async function starSums(doc) {
+    const {mission,steer,fire,advance}=await import('../sums.js');
+    const solve=(a,op,b)=>({'+':a+b,'−':a-b,'×':a*b,'÷':a/b})[op];
+    for (const op of '+−×÷') {
+        const run=mission(op);
+        const seen=new Set();
+        for (const {a,b,answer,targets} of run.questions) {
+            seen.add(a+' '+b);
+            check(Number.isInteger(answer) && answer>=0 && solve(a,op,b)===answer,'Whole answer for '+a+op+b);
+            check(new Set(targets).size===3 && targets.includes(answer) && targets.every(n=>Number.isInteger(n) && n>=0),
+                'Three distinct targets with one answer');
+        }
+        check(seen.size===8,'Eight different problems for '+op);
+    }
+    const fly=(run,seconds)=>{
+        for(let i=0;i<seconds*60;i++) advance(run,1/60);
+    };
+    const aim=(run,lane)=>{
+        while (run.lane!==lane) steer(run,Math.sign(lane-run.lane));
+    };
+    const run=mission('+');
+    fly(run,30);
+    check(run.lives===3 && !run.progress,'Wait for input before incoming rocks can hit');
+    const first=run.questions[0];
+    const aimed=mission('+');
+    fire(aimed,0);
+    fire(aimed,2);
+    advance(aimed,.05);
+    check(aimed.x>0 && aimed.x<1 && aimed.bolt.y===1 && aimed.bolt.lane===0,
+        'Move toward the tapped lane before firing and ignore a second tap in transit');
+    fly(aimed,.15);
+    check(aimed.x===0 && aimed.bolt.y<1,'Launch the shot from the selected lane');
+    const miss=first.targets.findIndex(n=>n!==first.answer);
+    aim(run,miss);
+    fire(run);
+    fire(run);
+    fly(run,1);
+    check(run.lives===2 && !run.solved && run.broken.includes(miss),'A wrong shot costs one heart and removes the rock');
+    fire(run);
+    fly(run,1);
+    check(run.lives===2,'A cleared lane cannot cost another heart');
+    for(let i=0;i<8;i++) {
+        const q=run.questions[i];
+        aim(run,q.targets.indexOf(q.answer));
+        fire(run);
+        fly(run,1.5);
+        check(run.solved===i+1,'A shot scores once after crossing the playfield');
+        if(i===3) {
+            check(run.phase==='bonus','Switch to a flying challenge halfway through');
+            for(let j=0;j<3;j++) {
+                aim(run,run.stars[j]);
+                for(let k=0;k<180 && run.phase==='bonus' && run.star===j;k++) advance(run,1/60);
+            }
+            check(run.lives===3 && run.caught===3,'Catch bonus stars and refill a missing heart');
+        }
+    }
+    check(run.phase==='won','Solve the last wave to win');
+    const lost=mission('÷');
+    steer(lost,-1);
+    steer(lost,-1);
+    fly(lost,1);
+    check(lost.lane===0 && lost.progress>0,'Keep the ship on screen while targets descend');
+    fly(lost,60);
+    check(lost.phase==='lost' && lost.lives===0,'Three missed waves end the game');
+
+    const get=q=>doc.querySelector(q);
+    const click=q=>get(q).click();
+    const key=key=>doc.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
+    const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+    const open='[data-app=sums]';
+    for (const [w,h] of [[1280,900],[390,844],[320,568],[844,390],[568,320]]) {
+        frame.width=w;
+        frame.height=h;
+        const toys=Array.from(doc.querySelectorAll('[data-app]'),el=>el.getBoundingClientRect());
+        check(toys.every((r,i)=>r.left>=0 && r.right<=w && r.bottom<=h && toys.every((s,j)=>
+            i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),'Separate all seven toys at '+w);
+        click(open);
+        const bounds=get('#sums').getBoundingClientRect();
+        check([...doc.querySelectorAll('#sums button:not([hidden])')].every(el=>{
+            const r=el.getBoundingClientRect();
+            return r.width>=44 && r.height>=44 && r.left>=bounds.left-1 && r.right<=bounds.right+1 && r.bottom<=bounds.bottom+1;
+        }),'Flight controls fit at '+w);
+        const ship=get('#lanes img').getBoundingClientRect();
+        check(ship.bottom<=get('#zap').getBoundingClientRect().top,'Keep the pilot above the fire key at '+w);
+        click('#home');
+    }
+    frame.width=390;
+    frame.height=844;
+    click(open);
+    click('#sums [aria-label="Division"]');
+    const equation=get('#equation').textContent;
+    const [a,b]=equation.match(/\d+/g).map(Number);
+    const rocks=[...doc.querySelectorAll('#sums .rock')];
+    const index=rocks.findIndex(rock=>Number(rock.textContent)===a/b);
+    check(equation.includes('÷') && index>=0,'Choose a playable division round');
+    const wrong=rocks.findIndex((_,i)=>i!==index && i!==1);
+    rocks[wrong].click();
+    for(let n=0;n<40 && !rocks[wrong].hidden;n++) await wait(50);
+    check(rocks[wrong].hidden && get('#lives').textContent==='♥♥','Fly to a tapped wrong answer and lose one heart');
+    click('#sum-pause');
+    rocks[index].click();
+    check(rocks[index].disabled && get('#solved').textContent==='0/8','Do not fire while paused');
+    click('#sum-pause');
+    rocks[index].click();
+    for(let n=0;n<40 && get('#solved').textContent==='0/8';n++) await wait(50);
+    check(get('#solved').textContent==='1/8' && rocks[index].classList.contains('aim'),
+        'Fly to the tapped answer and score a direct hit');
+    click('#sums [aria-label="Addition"]');
+    const [x,y]=get('#equation').textContent.match(/\d+/g).map(Number);
+    const target=rocks.findIndex(rock=>Number(rock.textContent)===x+y);
+    if(target!==1) key(target===0?'ArrowLeft':'ArrowRight');
+    key(' ');
+    for(let n=0;n<40 && get('#solved').textContent==='0/8';n++) await wait(50);
+    check(get('#solved').textContent==='1/8','Steer and fire with the keyboard');
+    click('#sum-pause');
+    // A CSS pause takes effect on the next animation frame.
+    await Promise.all(rocks[0].getAnimations().map(animation=>animation.ready));
+    const still=rocks[0].getBoundingClientRect().top;
+    await wait(200);
+    check(get('#sum-pause').ariaPressed==='true' && rocks[0].getBoundingClientRect().top===still,'Pause freezes the wave');
+    click('#sum-pause');
+    click('#sums [aria-label="Division"]');
+    click('#sums [data-move="-1"]');
+    click('#zap');
+    click('#home');
+    key(' ');
+    await wait(450);
+    check(!get('#sums').offsetWidth && get('#solved').textContent==='0/8','Home cancels shots and keyboard controls');
+    click(open);
+    check(get('#solved').textContent==='0/8' && get('#lives').textContent==='♥♥♥','Open a fresh round');
+    key('Escape');
+    check(get('#desktop').offsetWidth,'Exit the arcade with Escape');
 }
 
 // Chrome requires a real gesture before it accepts a live audio stream.
