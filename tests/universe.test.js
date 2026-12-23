@@ -252,6 +252,14 @@ async function starSums(doc) {
     fly(run,30);
     check(run.lives===3 && !run.progress,'Wait for input before incoming rocks can hit');
     const first=run.questions[0];
+    const aimed=mission('+');
+    fire(aimed,0);
+    fire(aimed,2);
+    advance(aimed,.05);
+    check(aimed.x>0 && aimed.x<1 && aimed.bolt.y===1 && aimed.bolt.lane===0,
+        'Move toward the tapped lane before firing and ignore a second tap in transit');
+    fly(aimed,.15);
+    check(aimed.x===0 && aimed.bolt.y<1,'Launch the shot from the selected lane');
     const miss=first.targets.findIndex(n=>n!==first.answer);
     aim(run,miss);
     fire(run);
@@ -315,9 +323,22 @@ async function starSums(doc) {
     const rocks=[...doc.querySelectorAll('#sums .rock')];
     const index=rocks.findIndex(rock=>Number(rock.textContent)===a/b);
     check(equation.includes('÷') && index>=0,'Choose a playable division round');
+    const wrong=rocks.findIndex((_,i)=>i!==index && i!==1);
+    rocks[wrong].click();
+    for(let n=0;n<40 && !rocks[wrong].hidden;n++) await wait(50);
+    check(rocks[wrong].hidden && get('#lives').textContent==='♥♥','Fly to a tapped wrong answer and lose one heart');
+    click('#sum-pause');
     rocks[index].click();
-    check(get('#sum-tip').textContent.includes('Steer'),'Tapping an answer cannot shoot it');
-    if(index!==1) key(index===0?'ArrowLeft':'ArrowRight');
+    check(rocks[index].disabled && get('#solved').textContent==='0/8','Do not fire while paused');
+    click('#sum-pause');
+    rocks[index].click();
+    for(let n=0;n<40 && get('#solved').textContent==='0/8';n++) await wait(50);
+    check(get('#solved').textContent==='1/8' && rocks[index].classList.contains('aim'),
+        'Fly to the tapped answer and score a direct hit');
+    click('#sums [aria-label="Addition"]');
+    const [x,y]=get('#equation').textContent.match(/\d+/g).map(Number);
+    const target=rocks.findIndex(rock=>Number(rock.textContent)===x+y);
+    if(target!==1) key(target===0?'ArrowLeft':'ArrowRight');
     key(' ');
     for(let n=0;n<40 && get('#solved').textContent==='0/8';n++) await wait(50);
     check(get('#solved').textContent==='1/8','Steer and fire with the keyboard');
@@ -328,7 +349,7 @@ async function starSums(doc) {
     await wait(200);
     check(get('#sum-pause').ariaPressed==='true' && rocks[0].getBoundingClientRect().top===still,'Pause freezes the wave');
     click('#sum-pause');
-    click('#sums [aria-label="Addition"]');
+    click('#sums [aria-label="Division"]');
     click('#sums [data-move="-1"]');
     click('#zap');
     click('#home');

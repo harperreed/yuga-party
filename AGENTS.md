@@ -18,7 +18,7 @@ Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.
 It checks race.js for steering, rail contact, boosts, star counts, passing and the finish.
 It drives 32 seeded courses in race.js. Check that both laps match and every star and boost pad stays reachable.
 It runs kart.js and circuit.js in the real window and checks key release and exit.
-It checks sums.js for arithmetic, aiming, shots, missed waves, bonus stars and the mission result.
+It checks sums.js for arithmetic, tap and keyboard aiming, shots, missed waves, bonus stars and the mission result.
 It plays Star Sums with the controls in index.html and computer.js. Check pause, Home and the layout in computer.css.
 It checks the driver art before the countdown, cancellation while loading and the radio controls in computer.js.
 Test an incomplete local copy without the five driver images. Restore them and tap Retry before racing.

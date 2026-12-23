@@ -205,7 +205,7 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
 #lives { color:#ff6a83; text-shadow:0 .09em #ab224b; }
 .sum-hud i { color:#ffdd48; font-style:normal; }
 #solved { font-weight:400; }
-#sums button {
+#sums button:where(:not(.rock)) {
     min-width:44px; min-height:44px; border-radius:2.6cqmin;
     background:linear-gradient(#a0f3ff,#36b7eb); box-shadow:inset 0 2px 2px #ffff,0 .65cqmin #2578b1,0 1cqmin #171042;
     color:#201846; text-shadow:0 1px #fff8;
@@ -214,8 +214,8 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
 #sums :is(button[aria-pressed=true],#zap,#sum-again) {
     background:linear-gradient(#fff18b,#ffb723); box-shadow:inset 0 2px 2px white,0 .65cqmin #d35e12,0 1cqmin #171042;
 }
-#sums button:active { transform:translateY(3px); }
-#sums button:disabled { filter:saturate(.35); }
+#sums button:where(:not(.rock)):active { transform:translateY(3px); }
+#sums button:where(:not(.rock)):disabled { filter:saturate(.35); }
 #sums #sum-pause { position:absolute; top:max(12%,58px); right:3%; font-size:clamp(18px,3.5cqmin,26px); }
 #equation {
     position:absolute; top:max(12%,58px); width:100%; pointer-events:none;
@@ -232,6 +232,7 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
 .rock {
     --light:#7bfff1; --base:#00adcf; --dark:#224695;
     left:18%; width:21cqmin; aspect-ratio:1; display:grid; place-items:center;
+    min-width:46px; min-height:46px; border-radius:50%;
     font-size:9.7cqmin; color:white; text-shadow:0 .07em .01em #221444,0 0 .09em #17164e;
     z-index:1; filter:drop-shadow(0 1.4cqmin 1cqmin #08001e88);
 }
@@ -246,6 +247,7 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
         radial-gradient(circle at 34% 25%,var(--light),var(--base) 46%,var(--dark) 82%);
     box-shadow:inset 0 .5cqmin .8cqmin #fffb,inset 0 -.6cqmin 1.2cqmin #311449aa;
 }
+.rock:disabled { cursor:default; }
 .rock.aim::after {
     content:''; position:absolute; inset:-8%; border:solid .75cqmin #fff099; border-radius:50%;
     mask:repeating-conic-gradient(from -13deg,#000 0 26deg,transparent 26deg 90deg);

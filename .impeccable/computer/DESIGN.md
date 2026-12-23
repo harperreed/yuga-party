@@ -105,6 +105,7 @@ Keep the kart above the steering keys. Pair the position with a trophy and the l
 Show the kart picture while drivers load. Offer a replay arrow if loading fails.
 Use warm skies for the first lap and blue for the second. Keep the road and controls in place.
 In Star Sums, keep the numbers upright as the rocks turn. Mark the lane the pilot aims at.
+Tapping a rock flies the pilot into its lane before firing. Keep manual steering and Zap available.
 Wait for a flight control before the first wave descends. Keep the steering keys on either side of Zap.
 
 ## Constructor Fleet terminal

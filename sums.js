@@ -38,10 +38,11 @@ export function steer(run,direction) {
     run.lane=Math.max(0,Math.min(2,run.lane+direction));
 }
 
-export function fire(run) {
+export function fire(run,lane=run.lane) {
     if (run.phase==='ready') run.phase='wave';
-    if (run.phase!=='wave' || run.bolt || run.broken.includes(run.lane)) return;
-    run.bolt={lane:run.lane,y:1};
+    if (run.phase!=='wave' || run.bolt || run.broken.includes(lane)) return;
+    run.lane=lane;
+    run.bolt={lane,y:1};
 }
 
 export function advance(run,dt) {
@@ -150,6 +151,7 @@ export function starSums(toy,sound) {
         for (const [i,rock] of rocks.entries()) {
             rock.hidden=done || bonus || broken.includes(i);
             if (rock.hidden) continue;
+            rock.disabled=zap.disabled;
             rock.textContent=q.targets[i];
             rock.classList.toggle('hit',hit && q.targets[i]===q.answer);
         }
@@ -162,7 +164,7 @@ export function starSums(toy,sound) {
             equation.textContent='Catch the stars!';
         } else {
             equation.textContent=q.a+' '+op+' '+q.b+' = '+(hit || phase==='miss'?q.answer:'?');
-            if (phase==='ready') prompt='Steer and zap the answer!';
+            if (phase==='ready') prompt='Tap an asteroid to zap it!';
             else if (phase==='miss') prompt='Try again!';
             else if (hit) prompt=run.solved===run.questions.length/2?'Star rush!':'Direct hit!';
             else if (broken.length) prompt=q.targets[broken.at(-1)]<q.answer?'Try a bigger number!':'Try a smaller number!';
@@ -201,12 +203,12 @@ export function starSums(toy,sound) {
         else resume();
         paint();
     }
-    function action(direction) {
+    function action(direction,target=run.lane) {
         if (paused || !again.hidden) return;
         const ready=run.phase==='ready';
         if (direction) steer(run,direction);
         else if (!run.bolt) {
-            fire(run);
+            fire(run,target);
             if (run.bolt) sound('snap');
         }
         if (ready) {
@@ -220,6 +222,9 @@ export function starSums(toy,sound) {
     for (const button of toy.querySelectorAll('[data-move]')) {
         button.addEventListener('click',()=>action(Number(button.dataset.move)),options);
     }
+    for (const [i,rock] of rocks.entries()) {
+        rock.addEventListener('click',()=>action(0,i),options);
+    }
     zap.addEventListener('click',()=>action(0),options);
     pause.addEventListener('click',togglePause,options);
     again.addEventListener('click',()=>{
@@ -230,7 +235,10 @@ export function starSums(toy,sound) {
         if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.target instanceof HTMLInputElement) return;
         if (e.key==='p') togglePause();
         else if (e.key==='ArrowLeft' || e.key==='ArrowRight') action(e.key==='ArrowLeft'?-1:1);
-        else if (e.key===' ' && again.hidden && !paused) action(0);
+        else if (e.key===' ' && again.hidden && !paused) {
+            if (rocks.includes(e.target) && e.target.matches(':focus-visible')) return;
+            action(0);
+        }
         else return;
         e.preventDefault();
     },options);
