@@ -9,7 +9,8 @@ Use the yuga-party team collection on https://artifacts.porpoise-alkaline.ts.net
 
 ## Checks
 
-Run `node tests/pwa.mjs` with agent-browser to check the install manifest and play the desktop, Star Sums, story, karts and DOS offline.
+Run `node tests/pwa.mjs` with agent-browser to check the install manifest.
+It plays the desktop, Letter Patrol, Star Sums, story, karts and DOS offline.
 This covers pwa.js, sw.js, vogon.webmanifest and icons/. Pass a Pages output directory to test that build.
 
 Run the five browser checks against a dedicated local origin.
@@ -20,6 +21,8 @@ It drives 32 seeded courses in race.js. Check that both laps match and every sta
 It runs kart.js and circuit.js in the real window and checks key release and exit.
 It checks sums.js for arithmetic, tap and keyboard aiming, shots, missed waves, bonus stars and the mission result.
 It plays Star Sums with the controls in index.html and computer.js. Check pause, Home and the layout in computer.css.
+It checks letters.js for alphabet coverage, spelling, reading, shields, timing, hints, pause and exit.
+Play Letter Patrol with taps and keys. Check that Mute and Home stop the local English voice.
 It checks the driver art before the countdown, cancellation while loading and the radio controls in computer.js.
 Test an incomplete local copy without the five driver images. Restore them and tap Retry before racing.
 After the checks pass, click “Test live radio and device pause” to check playback and interruption in computer.js.

@@ -20,10 +20,11 @@ async function run() {
     }
     const open = app => tap('[data-app="' + app + '"]');
     const home = () => tap('#home');
-    check(all('[data-app]').length === 7, 'Desktop offers seven toys including Star Sums');
+    check(all('[data-app]').length === 8, 'Desktop offers eight toys including Letter Patrol');
     check(all('[data-app]').every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44), 'Large phone targets');
     tap('#mute');
     check(get('#volume').value === '0', 'Mute turns the knob down');
+    await letterPatrol(doc);
     await starSums(doc);
     open('kart');
     home();
@@ -303,7 +304,7 @@ async function starSums(doc) {
         frame.height=h;
         const toys=Array.from(doc.querySelectorAll('[data-app]'),el=>el.getBoundingClientRect());
         check(toys.every((r,i)=>r.left>=0 && r.right<=w && r.bottom<=h && toys.every((s,j)=>
-            i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),'Separate all seven toys at '+w);
+            i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),'Separate all eight toys at '+w);
         click(open);
         const bounds=get('#sums').getBoundingClientRect();
         check([...doc.querySelectorAll('#sums button:not([hidden])')].every(el=>{
@@ -360,6 +361,116 @@ async function starSums(doc) {
     check(get('#solved').textContent==='0/8' && get('#lives').textContent==='♥♥♥','Open a fresh round');
     key('Escape');
     check(get('#desktop').offsetWidth,'Exit the arcade with Escape');
+}
+
+async function letterPatrol(doc) {
+    const {lesson,answer,advance}=await import('../letters.js');
+    const alphabet=[];
+    for (let page=0;page<5;page++) {
+        const game=lesson('abc',page);
+        for (const word of game.items) {
+            const letter=word[0];
+            alphabet.push(letter);
+            check(game.keys.length===3 && new Set(game.keys).size===3 && game.keys.includes(letter),'Offer three comets for '+word);
+            check(answer(game,letter.toUpperCase()),'Accept capitals for '+word);
+        }
+        check(game.score===game.items.length && !answer(game,'a'),'Finish the letter set once');
+    }
+    check(alphabet.sort().join('')==='abcdefghijklmnopqrstuvwxyz','Visit the whole alphabet');
+    for (let page=0;page<3;page++) {
+        const set=lesson('read',page);
+        check(set.items.length===5 && set.last===(page===2),'Play three sets of five picture words');
+        for (const item of set.items) {
+            check(item.length===3 && set.keys.includes(item) && answer(set,item),'Find '+item+' in the picture set');
+        }
+    }
+    const spell=lesson('spell',0);
+    const word=spell.items[0];
+    check(answer(spell,word[0]) && !answer(spell,'z') && spell.typed===word[0] && spell.shields===2,'Keep the start of a word on a miss');
+    check(answer(spell,word[1]) && answer(spell,word[2]) && spell.score===1 && !spell.typed,'One star per whole word');
+    const read=lesson('read',0);
+    check(!answer(read,read.keys.find(word=>word!==read.items[0])) && !read.score,'Reject another picture word');
+    check(answer(read,read.items[0]) && read.score===1,'Read a whole word by sight');
+    for (const key of read.items[1]) check(answer(read,key),'Type the next picture word');
+    check(read.score===2,'Accept a whole word from the keyboard');
+    advance(read,read.duration-0.1);
+    check(read.shields===2,'No damage before impact');
+    advance(read,0.2);
+    check(read.shields===1 && read.elapsed===0,'Impact takes one shield and resets the clock');
+    advance(read,read.duration);
+    check(read.shields===0 && !answer(read,read.items[2]),'Stop when the shield breaks');
+
+    const get=q=>doc.querySelector(q);
+    const click=q=>get(q).click();
+    const key=(key,options)=>doc.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,...options}));
+    const keys=()=>[...doc.querySelectorAll('#comets button')];
+    const picture=()=>get('#letter-picture').ariaLabel;
+    const score=()=>get('#letter-score').textContent;
+    const shields=()=>get('#shields').textContent;
+    const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+    for (const [w,h] of [[1280,900],[390,844],[320,568],[844,390],[568,320]]) {
+        frame.width=w;
+        frame.height=h;
+        click('[data-app=letters]');
+        click('[data-lesson=read]');
+        const bounds=get('#letters').getBoundingClientRect();
+        const hud=get('#letter-hud').getBoundingClientRect();
+        const clue=get('#letter-clue').getBoundingClientRect();
+        check(hud.bottom<=clue.top+1,'Keep the picture clear of Pause at '+w);
+        check([...doc.querySelectorAll('#letters button')].filter(el=>el.offsetWidth).every(el=>{
+            const r=el.getBoundingClientRect();
+            return r.width>=44 && r.height>=44 && r.left>=bounds.left-1 && r.right<=bounds.right+1 &&
+                r.top>=bounds.top-1 && r.bottom<=bounds.bottom+1 && el.scrollWidth<=el.clientWidth+1;
+        }),'Letter Patrol controls fit at '+w);
+        click('#home');
+    }
+    frame.width=390;
+    frame.height=844;
+    click('[data-app=letters]');
+    const first=picture()[0];
+    check(get('#letter-spelling').textContent==='' && !get('#comets .hint'),'No written answer before the first shot');
+    key(first,{repeat:true});
+    key(first,{ctrlKey:true});
+    keys().find(el=>el.textContent!==first).click();
+    check(score()==='0/5' && shields()==='♥♥' && !get('#comets .hint'),'A miss costs one shield without revealing the answer');
+    click('#letter-pause');
+    key(first);
+    check(score()==='0/5' && keys().every(el=>el.disabled),'Pause blocks typing and taps');
+    click('#letter-pause');
+    click('#letter-help');
+    check(get('#comets .hint').textContent===first,'Offer help on request');
+    key(first.toUpperCase());
+    check(score()==='1/5' && get('#letter-field .beam'),'Fire from the owl for a correct letter');
+    check(get('#letter-spelling').textContent===first.toUpperCase()+first && get('#letter-tip').textContent.includes(picture()),
+        'Pair capitals and lowercase with the picture word only after a hit');
+    click('[data-lesson=spell]');
+    const target=picture();
+    key(target[0]);
+    key(target[1]);
+    check(get('#letter-spelling').textContent===target.slice(0,2)+'_' && score()==='0/5','Show only the letters already earned');
+    keys().find(el=>el.textContent===target[2]).click();
+    check(score()==='1/5' && get('#letter-spelling').textContent===target,'Show the complete word before moving on');
+    click('[data-lesson=read]');
+    keys().find(el=>el.textContent===picture()).click();
+    check(score()==='1/5','Tap a word to match a picture');
+    click('#home');
+    click('[data-app=letters]');
+    const start=picture();
+    await wait(1550);
+    check(picture()===start && score()==='0/5' && shields()==='♥♥♥','Leave no delayed word or score after Home');
+    for (let i=0;i<3;i++) key('z');
+    check(get('#letter-next').offsetWidth && !shields(),'Offer another try after three misses');
+    click('#letter-next');
+    for (let i=0;i<5;i++) {
+        key(picture()[0]);
+        for (let j=0;j<40 && get('#comets button').disabled && !get('#letter-next').offsetWidth;j++) await wait(50);
+    }
+    check(get('#letter-next').offsetWidth && score()==='5/5','Celebrate a completed set');
+    click('#letter-next');
+    check('fghij'.includes(picture()[0]),'Continue into the next set');
+    key('Escape');
+    key(picture()[0]);
+    check(get('#desktop').offsetWidth && score()==='0/5','Release the keyboard on exit');
 }
 
 // Chrome requires a real gesture before it accepts a live audio stream.
