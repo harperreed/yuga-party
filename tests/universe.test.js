@@ -443,17 +443,25 @@ async function letterPatrol(doc) {
     check(score()==='1/5' && get('#letter-field .beam'),'Fire from the owl for a correct letter');
     check(get('#letter-spelling').textContent===first.toUpperCase()+first && get('#letter-tip').textContent.includes(picture()),
         'Pair capitals and lowercase with the picture word only after a hit');
+    await wait(550);
+    check(!get('#letter-field .beam'),'Clear the shot while the answer is still visible');
     click('[data-lesson=spell]');
     const target=picture();
     key(target[0]);
     key(target[1]);
     check(get('#letter-spelling').textContent===target.slice(0,2)+'_' && score()==='0/5','Show only the letters already earned');
+    click('#letter-pause');
+    await wait(550);
+    check(!get('#letter-field .beam'),'Clear rapid shots even while paused');
+    click('#letter-pause');
     keys().find(el=>el.textContent===target[2]).click();
     check(score()==='1/5' && get('#letter-spelling').textContent===target,'Show the complete word before moving on');
     click('[data-lesson=read]');
+    check(!get('#letter-field .beam'),'Switching lessons removes the last shot immediately');
     keys().find(el=>el.textContent===picture()).click();
     check(score()==='1/5','Tap a word to match a picture');
     click('#home');
+    check(!get('#letter-field .beam'),'Home removes the last shot immediately');
     click('[data-app=letters]');
     const start=picture();
     await wait(1550);

@@ -249,7 +249,7 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
 .beam {
     position:absolute; left:50%; top:82%; height:1cqmin; transform-origin:left; background:white;
     border-radius:1cqmin; box-shadow:0 0 .6cqmin .4cqmin cyan,0 0 2cqmin #fff; pointer-events:none;
-    animation:letter-shot .34s ease-out forwards;
+    animation:letter-shot ease-out forwards;
 }
 @keyframes letter-shot { from{transform:scaleX(.05)} 40%{transform:scaleX(1)} to{opacity:0} }
 @media (prefers-reduced-motion:no-preference) {
@@ -271,10 +271,6 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
     #letter-spelling { order:1; width:100%; }
     #letters #letter-field { width:66%; margin-left:34%; grid-row:1/4; }
     #letter-tip { margin-left:34%; }
-}
-@media (prefers-reduced-motion:reduce) {
-    #letters .beam { animation-name:letter-flash; }
-    @keyframes letter-flash { to { opacity:0; } }
 }
 #sums { text-align:center; font:400 5cqmin/1 Chewy,sans-serif; text-shadow:0 .06em #22104d; }
 #sums::before {
