@@ -10,7 +10,8 @@ Use the yuga-party team collection on https://artifacts.porpoise-alkaline.ts.net
 ## Checks
 
 Run `node tests/pwa.mjs` with agent-browser to check the install manifest.
-It plays the desktop, Letter Patrol, Star Sums, story, karts and DOS offline.
+It plays the desktop, Sand Lab, Letter Patrol, Star Sums, story, karts and DOS offline.
+It checks that a mouse click pours sand and D tilts it right in sand.js.
 It checks that Letter Patrol clears consecutive shots with reduced motion in letters.js and computer.css.
 This covers pwa.js, sw.js, vogon.webmanifest and icons/. Pass a Pages output directory to test that build.
 
@@ -24,6 +25,9 @@ It checks sums.js for arithmetic, tap and keyboard aiming, shots, missed waves, 
 It plays Star Sums with the controls in index.html and computer.js. Check pause, Home and the layout in computer.css.
 It checks letters.js for alphabet coverage, spelling, reading, shields, timing, hints, pause and exit.
 It checks that shots expire during play and pause, and clear when switching lessons or leaving.
+It checks sand.js for gravity, material reactions, tilt, brush strokes, pause, undo and exit.
+Check the Sand Lab tools in computer.css at 320, 390, 568, 844 and 1280 pixels.
+Tap Tilt on a phone. Tip both ways in portrait and landscape. Deny motion access and check drawing.
 Play Letter Patrol with taps and keys. Check that Mute and Home stop the local English voice.
 It checks the driver art before the countdown, cancellation while loading and the radio controls in computer.js.
 Test an incomplete local copy without the five driver images. Restore them and tap Retry before racing.

@@ -80,6 +80,18 @@ try {
     assert.equal(await evaluate("fetch('/pc/library/index.json', {cache: 'no-store'}).then(() => true, () => false)"), false);
     assert.equal(await evaluate("fetch('/not-a-vogon-page').then(() => true, () => false)"), false);
 
+    await browser('click','[data-app="sand"]');
+    assert(await evaluate('document.querySelector("[data-app=sand] img").naturalWidth>0'));
+    await browser('click','#sand-clear');
+    await browser('click','#sand-tilt');
+    await browser('keydown','d');
+    await browser('click','#sand canvas');
+    await browser('wait','--fn',`(() => {
+        const c=document.querySelector('#sand canvas');
+        return c.getContext('2d').getImageData(c.width*.6,c.height-1,c.width*.4,1).data.some(Boolean);
+    })()`);
+    await browser('keyup','d');
+    await browser('click','#home');
     await browser('set','media','reduced-motion');
     assert(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'));
     await browser('click', '[data-app="letters"]');
@@ -117,7 +129,7 @@ try {
     assert.equal(await evaluate('JSON.parse(localStorage.getItem("vogon-drive-v1")).stars'), 6);
     await browser('click', '#shell');
     await browser('wait', '--fn', 'document.querySelector("#pc")?.contentDocument?.querySelector("#running")?.textContent === "SHELL"');
-    console.log('Checked the install manifest and offline desktop, Star Sums, Comet Karts, story, and real DOS shell.');
+    console.log('Checked the manifest and offline desktop, Sand Lab, Letter Patrol, Star Sums, karts, story and DOS.');
 } finally {
     server.close();
     await browser('close');

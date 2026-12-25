@@ -83,8 +83,8 @@ Keep the desktop title in its illustrated lettering.
 
 ## Layout
 
-Size the desktop against the glass. Flank the title with two toys and place six below it.
-Below a 1.1 aspect ratio, put the title above rows of two, three and three toys.
+Size the desktop against the glass. Put two toys on each side of the title and five below it.
+Below a 1.1 aspect ratio, put the title above three rows of three toys.
 At widths up to 720px, hide the badge and speaker vents to keep the keys accessible.
 
 ## Elevation & Depth
@@ -110,6 +110,9 @@ Wait for a flight control before the first wave descends. Keep the steering keys
 In Letter Patrol, show a picture and let the owl name it with a local English voice when available.
 Keep the answer hidden until a hit or a hint. Let players type or tap the incoming comets.
 In Spell, fill one blank per hit. In Read, match a whole word to the picture.
+In Sand Lab, keep the drawing area above the tools. Lift the selected material and outline it in white.
+Let players draw while paused and undo Clear until the next stroke.
+Start with Tilt off. Request motion only on a tap and release it on exit. A and D tilt from the keyboard.
 
 ## Constructor Fleet terminal
 
