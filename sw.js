@@ -4,7 +4,7 @@
 const scope = self.registration.scope;
 const basePath = new URL(scope).pathname;
 const prefix = 'vogon-offline:' + scope + ':';
-const cacheName = prefix + '7';
+const cacheName = prefix + '10';
 const pages = new Map(Object.entries({
     '': 'index.html', index: 'index.html', 'index.html': 'index.html',
     story: 'story.html', 'story.html': 'story.html',
@@ -17,6 +17,7 @@ const bundled = new Set([
     'circuit.js', 'devices.js', 'drive.js', 'fleet.js', 'instruments.js', 'kart.js', 'machine.js',
     'music.js', 'orbit.js', 'projection.js', 'race.js', 'rockets.js', 'scope.js', 'survey.js',
     'tapes.js', 'terminal.js', 'toys.js', 'sums.js', 'toys/star.webp', 'letters.js', 'toys/owl.webp',
+    'sand.js', 'toys/sand.webp',
     'fonts/chewy.ttf', 'fonts/nunito.ttf', 'fonts/vt323.ttf',
     'art/chicago.webp', 'art/cover.webp', 'art/greeley.webp', 'art/kofu.webp', 'art/party.webp', 'art/sleep.webp',
     'toys/band.webp', 'toys/blocks.webp', 'toys/sky.webp', 'toys/story.webp', 'toys/title.webp', 'toys/whale.webp',

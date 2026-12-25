@@ -20,10 +20,11 @@ async function run() {
     }
     const open = app => tap('[data-app="' + app + '"]');
     const home = () => tap('#home');
-    check(all('[data-app]').length === 8, 'Desktop offers eight toys including Letter Patrol');
+    check(all('[data-app]').length === 9, 'Desktop offers nine toys including Sand Lab');
     check(all('[data-app]').every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44), 'Large phone targets');
     tap('#mute');
     check(get('#volume').value === '0', 'Mute turns the knob down');
+    await sandLab(doc);
     await letterPatrol(doc);
     await starSums(doc);
     open('kart');
@@ -304,7 +305,7 @@ async function starSums(doc) {
         frame.height=h;
         const toys=Array.from(doc.querySelectorAll('[data-app]'),el=>el.getBoundingClientRect());
         check(toys.every((r,i)=>r.left>=0 && r.right<=w && r.bottom<=h && toys.every((s,j)=>
-            i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),'Separate all eight toys at '+w);
+            i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),'Separate all nine toys at '+w);
         click(open);
         const bounds=get('#sums').getBoundingClientRect();
         check([...doc.querySelectorAll('#sums button:not([hidden])')].every(el=>{
@@ -361,6 +362,133 @@ async function starSums(doc) {
     check(get('#solved').textContent==='0/8' && get('#lives').textContent==='♥♥♥','Open a fresh round');
     key('Escape');
     check(get('#desktop').offsetWidth,'Exit the arcade with Escape');
+}
+
+async function sandLab(doc) {
+    const {sandbox,materials:m,gravity}=await import('../sand.js');
+    check(gravity(1,-2,0)===0 && gravity(null,20,0)===0,'Ignore small movements and missing readings');
+    check(gravity(0,-30,0)<0 && gravity(0,30,0)>0,'Tip left or right in portrait');
+    check(gravity(30,0,90)>0 && gravity(30,0,270)<0,'Rotate the tilt axis in landscape');
+    const slope=sandbox(9,6);
+    slope.stroke(m.sand,0,[4,1]);
+    slope.stroke(m.water,0,[6,1]);
+    slope.stroke(m.rock,0,[0,5]);
+    slope.step(-1);
+    check(slope.cells[21]===m.sand && slope.cells[23]===m.water && slope.cells[45]===m.rock,
+        'Tilt steers falling sand and water but leaves rock in place');
+    slope.step(1);
+    check(slope.cells[31]===m.sand && slope.cells[33]===m.water,'Reverse tilt mid-flight');
+    const pool=sandbox(32,16);
+    pool.cells.fill(m.water,32*10);
+    for (let i=0;i<60;i++) pool.step(1);
+    const balance=pool.cells.reduce((sum,cell,i)=>cell===m.water ? sum+(i%32-15.5) : sum,0);
+    check(balance>0 && pool.cells.filter(cell=>cell===m.water).length===192,
+        'Even a full-width pool sloshes toward the low side without losing water');
+    const board=sandbox(17,15);
+    const {cells,stroke,step}=board;
+    const at=(x,y)=>cells[y*17+x];
+    const count=type=>cells.filter(cell=>cell===type).length;
+    const run=n=>{for (let i=0;i<n;i++) step()};
+    stroke(m.rock,0,[0,12],[16,12]);
+    check(count(m.rock)===17,'Join distant pointer samples into a solid rock shelf');
+    stroke(m.sand,3,[8,3]);
+    const grains=count(m.sand);
+    run(60);
+    check(grains>20 && count(m.sand)===grains && at(8,11)===m.sand && at(8,10)===m.sand,
+        'Sand piles up without losing grains');
+    check(!cells.slice(13*17).some(Boolean),'A one-cell shelf holds back the pile');
+    stroke(m.erase,1,[8,12]);
+    run(25);
+    check(cells.slice(14*17).includes(m.sand),'Erasing a hole releases sand');
+    cells.fill(0);
+    stroke(m.water,2,[0,2]);
+    const drops=count(m.water);
+    step();
+    check(!at(16,3) && !at(16,2),'Water cannot wrap across the left wall');
+    run(130);
+    check(count(m.water)===drops && cells.slice(14*17).filter(cell=>cell===m.water).length===drops,
+        'Water spreads along the floor and stays inside the tank');
+    const tube=sandbox(1,4);
+    tube.cells.set([m.sand,m.water,m.water,m.water]);
+    for (let i=0;i<3;i++) tube.step();
+    check(tube.cells[3]===m.sand && tube.cells[0]===m.water,'Sand sinks and pushes water up');
+    tube.cells.set([m.water,m.lava,m.rock,m.rock]);
+    tube.step();
+    check(tube.cells[1]===m.rock && tube.cells[0]===m.steam,'Water cools lava into stone and steam');
+    tube.cells.set([m.water,m.plant,m.rock,m.rock]);
+    for (let i=0;i<30;i++) tube.step();
+    check(tube.cells[0]===m.plant,'Plants grow when watered');
+    cells.fill(0);
+    stroke(m.rock,2,[0,0]);
+    check(!at(16,0) && !at(0,14),'Clip the brush at both edges');
+
+    const get=q=>doc.querySelector(q);
+    const click=q=>get(q).click();
+    const canvas=get('#sand canvas');
+    const ctx=canvas.getContext('2d');
+    const pixels=()=>ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    const paint=()=>doc.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));
+    const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+    for (const [w,h] of [[1280,900],[390,844],[320,568],[844,390],[568,320]]) {
+        frame.width=w;
+        frame.height=h;
+        click('[data-app=sand]');
+        const bounds=get('#sand').getBoundingClientRect();
+        const panel=canvas.getBoundingClientRect();
+        const keys=[...doc.querySelectorAll('#sand button,#sand input')];
+        check(panel.height>100 && keys.every(el=>{
+            const r=el.getBoundingClientRect();
+            return r.width>=44 && r.height>=44 && r.top>=panel.bottom-1 && r.left>=bounds.left-1 &&
+                r.bottom<=bounds.bottom+1 && r.right<=bounds.right+1 && el.scrollWidth<=el.clientWidth+1;
+        }),'Sand Lab leaves space to draw above the tools at '+w);
+        click('#home');
+    }
+    frame.width=390;
+    frame.height=844;
+    click('[data-app=sand]');
+    await wait(400);
+    click('#sand-pause');
+    const island=pixels();
+    check(island.some(Boolean),'Start with an island to dig into');
+    const ground=ctx.getImageData(Math.floor(canvas.width*.23),Math.floor(canvas.height*.69),1,Math.floor(canvas.height*.3)).data;
+    check(ground.every((value,i)=>i%4!==3 || value>0),'Keep the palm rooted after the island settles');
+    check(get('#sand-tilt').ariaPressed==='false','Tilt starts off');
+    click('#sand-tilt');
+    check(get('#sand-tilt').ariaPressed==='true','Tilt switches on with a tap');
+    click('#sand-clear');
+    check(!pixels().some(Boolean),'Clear the island');
+    click('#sand-clear');
+    check(pixels().every((value,i)=>value===island[i]),'Undo restores the paused island');
+    click('#sand-clear');
+    click('[data-material=water]');
+    canvas.focus();
+    paint();
+    const drop=pixels();
+    check(drop.some(Boolean) && get('#sand-clear').textContent==='Clear','Drawing starts a fresh board after Clear');
+    const waterCount=()=>pixels().filter((value,i)=>i%4===3 && value).length;
+    const poured=waterCount();
+    frame.width=844;
+    frame.height=390;
+    await wait(120);
+    check(canvas.width>canvas.height && waterCount()===poured,'Turn a paused drawing without stretching or losing water');
+    frame.width=390;
+    frame.height=844;
+    await wait(100);
+    check(canvas.width<canvas.height && waterCount()===poured,'Return to portrait with the same water');
+    const still=pixels();
+    await wait(100);
+    check(pixels().every((value,i)=>value===still[i]),'The brush works while gravity is paused');
+    click('#sand-pause');
+    await wait(200);
+    check(pixels().some((value,i)=>value!==still[i]),'Resume releases the water');
+    click('#home');
+    const closed=pixels();
+    paint();
+    await wait(100);
+    check(pixels().every((value,i)=>value===closed[i]),'Home stops gravity and releases the brush');
+    click('[data-app=sand]');
+    check(get('#sand-tilt').ariaPressed==='false','Return to normal gravity on each visit');
+    click('#home');
 }
 
 async function letterPatrol(doc) {
@@ -443,17 +571,25 @@ async function letterPatrol(doc) {
     check(score()==='1/5' && get('#letter-field .beam'),'Fire from the owl for a correct letter');
     check(get('#letter-spelling').textContent===first.toUpperCase()+first && get('#letter-tip').textContent.includes(picture()),
         'Pair capitals and lowercase with the picture word only after a hit');
+    await wait(550);
+    check(!get('#letter-field .beam'),'Clear the shot while the answer is still visible');
     click('[data-lesson=spell]');
     const target=picture();
     key(target[0]);
     key(target[1]);
     check(get('#letter-spelling').textContent===target.slice(0,2)+'_' && score()==='0/5','Show only the letters already earned');
+    click('#letter-pause');
+    await wait(550);
+    check(!get('#letter-field .beam'),'Clear rapid shots even while paused');
+    click('#letter-pause');
     keys().find(el=>el.textContent===target[2]).click();
     check(score()==='1/5' && get('#letter-spelling').textContent===target,'Show the complete word before moving on');
     click('[data-lesson=read]');
+    check(!get('#letter-field .beam'),'Switching lessons removes the last shot immediately');
     keys().find(el=>el.textContent===picture()).click();
     check(score()==='1/5','Tap a word to match a picture');
     click('#home');
+    check(!get('#letter-field .beam'),'Home removes the last shot immediately');
     click('[data-app=letters]');
     const start=picture();
     await wait(1550);

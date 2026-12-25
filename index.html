@@ -10,7 +10,7 @@
     <link rel="icon" href="star.svg">
     <link rel="manifest" href="vogon.webmanifest">
     <link rel="apple-touch-icon" href="icons/vogon-192.png">
-    <link rel="stylesheet" href="computer.css?letters">
+    <link rel="stylesheet" href="computer.css?sand">
     <link rel="stylesheet" href="fleet.css?parts">
     <!-- Load matching fleet modules even when the browser still has the transcript UI cached. -->
     <script type="importmap">
@@ -19,6 +19,7 @@
                 "./race.js": "./race.js?courses",
                 "./kart.js": "./kart.js?drivers",
                 "./sums.js": "./sums.js?aim",
+                "./letters.js": "./letters.js?beams",
                 "./circuit.js": "./circuit.js?drivers",
                 "./terminal.js": "./terminal.js?fitted",
                 "./drive.js": "./drive.js?parts",
@@ -34,7 +35,7 @@
             }
         }
     </script>
-    <script type="module" src="computer.js?letters"></script>
+    <script type="module" src="computer.js?sand"></script>
     <script type="module" src="pwa.js"></script>
 </head>
 <body>
@@ -54,6 +55,7 @@
                     <button data-app="band"><img src="toys/band.webp" alt="">Alien Band</button>
                     <button data-app="rocket"><span class="ship"></span>Rocket Lab</button>
                     <button data-app="sums"><img src="toys/star.webp" alt="">Star Sums</button>
+                    <button data-app="sand"><img src="toys/sand.webp" alt="">Sand Lab</button>
                     <button data-app="letters"><img src="toys/owl.webp" alt="">Letter Patrol</button>
                     <button data-app="kart"><img src="toys/karts/kart.webp" alt="">Comet Karts</button>
                     <button data-app="whale"><img src="toys/whale.webp" alt="">Bubble Bay</button>
@@ -77,6 +79,39 @@
                     <div id="flight" tabindex="0" role="application" aria-label="Touch or use arrows to fly" hidden>
                         <div class="ship"></div>
                         <button id="land" aria-label="Land rocket"><svg viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 21h16"/></svg></button>
+                    </div>
+                </section>
+                <section id="sand" hidden aria-label="Sand Lab">
+                    <div id="sandbox">
+                        <canvas tabindex="0" aria-label="Drag to draw. Use the arrows to move and Space to paint."></canvas>
+                        <div id="sand-cursor" hidden></div>
+                        <span id="sand-tip">Drag to pour</span>
+                    </div>
+                    <div id="sand-tools" role="group" aria-label="Materials">
+                        <button data-material="sand">
+                            <svg viewBox="0 0 32 32"><path fill="#f1a01d" d="M2 27Q3 22 9 20L14 12Q16 9 19 14L22 19Q29 21 30 27Z"/><path d="M11 23l2-2M17 17h.2M21 24h.2M14 4h.2M20 7h.2"/></svg>Sand
+                        </button>
+                        <button data-material="water">
+                            <svg viewBox="0 0 32 32"><path fill="#2a9aff" d="M16 2Q5 14 5 19a11 11 0 0 0 22 0Q27 14 16 2Z"/><path stroke="white" d="M10 20q0 4 5 5"/></svg>Water
+                        </button>
+                        <button data-material="rock">
+                            <svg viewBox="0 0 32 32"><path fill="#9a94c6" d="M2 21l6-13 12-4 10 11-2 10-18 3z"/><path d="M2 21l13-3 5-14m-5 14 5 8"/></svg>Rock
+                        </button>
+                        <button data-material="plant">
+                            <svg viewBox="0 0 32 32"><path fill="#42c877" d="M15 18Q14 5 29 4Q30 18 15 18ZM15 22Q2 22 3 10Q16 9 15 22Z"/><path d="M15 29V18l6-6"/></svg>Plant
+                        </button>
+                        <button data-material="lava">
+                            <svg viewBox="0 0 32 32"><path fill="#ff5925" d="M2 27l9-17h10l9 17Z"/><path fill="#ffe362" d="M7 18l4-8h10l5 10-7-3-3 6-3-8Z"/><path d="M15 5l-1-3m6 4 3-3"/></svg>Lava
+                        </button>
+                        <button data-material="erase">
+                            <svg viewBox="0 0 32 32"><path fill="#ff82ac" d="M3 20L18 4l11 10-13 13H10Z"/><path fill="#fff" d="M3 20l6-6 11 9-4 4H10Z"/><path d="M16 27h13"/></svg>Erase
+                        </button>
+                    </div>
+                    <div id="sand-actions">
+                        <label>Brush <input id="sand-size" type="range" min="1" max="10" value="3" aria-label="Brush size"></label>
+                        <button id="sand-tilt" aria-pressed="false" title="Tilt the screen or hold A and D">Tilt</button>
+                        <button id="sand-pause" aria-pressed="false">Pause</button>
+                        <button id="sand-clear">Clear</button>
                     </div>
                 </section>
                 <section id="letters" hidden aria-label="Letter Patrol. Type or tap a comet before it reaches the shield.">

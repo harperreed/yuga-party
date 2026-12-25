@@ -73,6 +73,8 @@ export function answer(game,input) {
 export function letterPatrol(toy,sound,volume) {
     const get=id=>toy.querySelector('#'+id);
     const field=get('letter-field');
+    const beams=new Map();
+    const beamDuration=340;
     const comets=get('comets');
     const keys=[...comets.children];
     const modes=[...toy.querySelectorAll('[data-lesson]')];
@@ -161,7 +163,7 @@ export function letterPatrol(toy,sound,volume) {
     function start(mode,page) {
         clearTimeout(delay);
         quiet();
-        field.querySelectorAll('.beam').forEach(el=>el.remove());
+        clearBeams();
         game=lesson(mode,page);
         paused=false;
         pause.ariaPressed='false';
@@ -189,7 +191,17 @@ export function letterPatrol(toy,sound,volume) {
         if (!game.shields) wave();
     }
 
+    // Reduced motion disables CSS animations, so a shot may never fire animationend.
+    function clearBeams(now=Infinity) {
+        for (const [beam,expires] of beams) {
+            if (expires>now) continue;
+            beam.remove();
+            beams.delete(beam);
+        }
+    }
+
     function tick(now) {
+        clearBeams(now);
         if (!paused && !delay && next.hidden) {
             const before=game.shields;
             advance(game,Math.max(0,now-lastTime)/1000);
@@ -209,8 +221,9 @@ export function letterPatrol(toy,sound,volume) {
         beam.className='beam';
         beam.style.width=Math.hypot(dx,dy)+'px';
         beam.style.rotate=Math.atan2(dy,dx)+'rad';
+        beam.style.animationDuration=beamDuration+'ms';
         field.append(beam);
-        beam.onanimationend=()=>beam.remove();
+        beams.set(beam,performance.now()+beamDuration);
         sound('pop');
     }
 
@@ -270,6 +283,7 @@ export function letterPatrol(toy,sound,volume) {
         events.abort();
         cancelAnimationFrame(frame);
         clearTimeout(delay);
+        clearBeams();
         quiet();
         for (const button of toy.querySelectorAll('button')) button.onclick=null;
     };

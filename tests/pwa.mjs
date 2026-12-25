@@ -80,12 +80,32 @@ try {
     assert.equal(await evaluate("fetch('/pc/library/index.json', {cache: 'no-store'}).then(() => true, () => false)"), false);
     assert.equal(await evaluate("fetch('/not-a-vogon-page').then(() => true, () => false)"), false);
 
+    await browser('click','[data-app="sand"]');
+    assert(await evaluate('document.querySelector("[data-app=sand] img").naturalWidth>0'));
+    await browser('click','#sand-clear');
+    await browser('click','#sand-tilt');
+    await browser('keydown','d');
+    await browser('click','#sand canvas');
+    await browser('wait','--fn',`(() => {
+        const c=document.querySelector('#sand canvas');
+        return c.getContext('2d').getImageData(c.width*.6,c.height-1,c.width*.4,1).data.some(Boolean);
+    })()`);
+    await browser('keyup','d');
+    await browser('click','#home');
+    await browser('set','media','reduced-motion');
+    assert(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'));
     await browser('click', '[data-app="letters"]');
     assert(await evaluate('document.querySelector("#letters img").naturalWidth>0'));
-    const initial=await evaluate('document.querySelector("#letter-picture").ariaLabel[0]');
-    await browser('press', initial);
-    await browser('wait','--fn','document.querySelector("#letter-score").textContent==="1/5"');
+    for (const score of [1,2]) {
+        const initial=await evaluate('document.querySelector("#letter-picture").ariaLabel[0]');
+        await browser('press', initial);
+        await browser('wait','--fn',`document.querySelector("#letter-score").textContent==="${score}/5"`);
+        await browser('wait','--fn','!document.querySelector("#comets button").disabled');
+    }
+    assert.equal(await evaluate('document.querySelectorAll("#letter-field .beam").length'),0,
+        'Two hits with reduced motion leave no beams over the next question');
     await browser('click', '#home');
+    await browser('set','media','light');
     await browser('click', '[data-app="sums"]');
     assert(await evaluate('document.querySelector("#sums img").naturalWidth>0 && document.querySelectorAll("#sums .rock").length===3'));
     await browser('click', '#zap');
@@ -109,7 +129,7 @@ try {
     assert.equal(await evaluate('JSON.parse(localStorage.getItem("vogon-drive-v1")).stars'), 6);
     await browser('click', '#shell');
     await browser('wait', '--fn', 'document.querySelector("#pc")?.contentDocument?.querySelector("#running")?.textContent === "SHELL"');
-    console.log('Checked the install manifest and offline desktop, Star Sums, Comet Karts, story, and real DOS shell.');
+    console.log('Checked the manifest and offline desktop, Sand Lab, Letter Patrol, Star Sums, karts, story and DOS.');
 } finally {
     server.close();
     await browser('close');
