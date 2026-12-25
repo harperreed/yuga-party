@@ -15,6 +15,9 @@ It checks that a mouse click pours sand and D tilts it right in sand.js.
 It checks that Letter Patrol clears consecutive shots with reduced motion in letters.js and computer.css.
 This covers pwa.js, sw.js, vogon.webmanifest and icons/. Pass a Pages output directory to test that build.
 
+Run `node tests/sand-motion.mjs SITE_URL` with agent-browser on localhost or HTTPS.
+It checks sensor access and gravity in sand.js when the screen flips between readings.
+
 Run the five browser checks against a dedicated local origin.
 The fleet test writes to the simulated disk on that origin.
 Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.

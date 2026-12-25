@@ -168,7 +168,7 @@ export function sandLab(toy) {
     const angle=()=>screen.orientation?.angle ?? window.orientation ?? 0;
     let w,h,board,render,point,rotation=angle(),pristine=true;
     let frame,backup,pointer,paused=false,material=sand;
-    let sensor,notice,force=0,keys=0;
+    let sensor,notice,beta=0,gamma=0,keys=0;
     let last=performance.now(),elapsed=0;
 
     function resize() {
@@ -217,7 +217,7 @@ export function sandLab(toy) {
     function stopTilt() {
         sensor?.abort();
         sensor=null;
-        force=keys=0;
+        beta=gamma=keys=0;
         tilt.ariaPressed='false';
     }
 
@@ -245,7 +245,8 @@ export function sandLab(toy) {
         if (signal.aborted) return;
         message('Tip left or right');
         window.addEventListener('deviceorientation',event=>{
-            force=gravity(event.beta,event.gamma,angle());
+            beta=event.beta;
+            gamma=event.gamma;
         },{signal});
     }
 
@@ -303,7 +304,7 @@ export function sandLab(toy) {
     canvas.addEventListener('blur',release,options);
     function interrupt() {
         release();
-        force=keys=0;
+        beta=gamma=keys=0;
     }
     window.addEventListener('blur',interrupt,options);
     window.addEventListener('resize',resize,options);
@@ -352,10 +353,12 @@ export function sandLab(toy) {
     function animate(now) {
         elapsed+=Math.min(60,now-last);
         last=now;
+        // The screen can rotate without another sensor reading.
+        const force=keys || (sensor ? gravity(beta,gamma,angle()) : 0);
         while (elapsed>=10) {
             if (!paused) {
                 if (pointer!=null) draw();
-                board.step(keys || force);
+                board.step(force);
             }
             elapsed-=10;
         }
