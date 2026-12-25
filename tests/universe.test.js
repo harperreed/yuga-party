@@ -365,10 +365,16 @@ async function starSums(doc) {
 }
 
 async function sandLab(doc) {
-    const {sandbox,materials:m,gravity}=await import('../sand.js');
+    const {sandbox,materials:m,gravity,screenAngle}=await import('../sand.js');
     check(gravity(1,-2,0)===0 && gravity(null,20,0)===0,'Ignore small movements and missing readings');
     check(gravity(0,-30,0)<0 && gravity(0,30,0)>0,'Tip left or right in portrait');
     check(gravity(30,0,90)>0 && gravity(30,0,270)<0,'Rotate the tilt axis in landscape');
+    check(gravity(-26,0,screenAngle(90,-90))>0 && gravity(-26,0,screenAngle(270,90))<0,
+        'Follow the low edge when Safari reports the opposite screen angle');
+    check(gravity(-26,0,screenAngle(270,-90))>0 && gravity(-26,0,screenAngle(90,90))<0,
+        'Keep both landscape directions when the angles agree');
+    check(screenAngle(90,undefined)===90 && screenAngle(undefined,-90)===-90 && screenAngle(0,0)===0,
+        'Keep portrait and devices that report only one screen angle');
     const slope=sandbox(9,6);
     slope.stroke(m.sand,0,[4,1]);
     slope.stroke(m.water,0,[6,1]);

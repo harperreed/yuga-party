@@ -4,6 +4,12 @@
 export const materials={erase:0,sand:1,water:2,rock:3,plant:4,lava:5,steam:6};
 const {erase,sand,water,rock,plant,lava,steam}=materials;
 
+export function screenAngle(screenDegrees,windowDegrees) {
+    // Safari can reverse the landscape angle while window.orientation stays correct (WebKit 254863).
+    if ((screenDegrees===90 || screenDegrees===270) && Math.abs(windowDegrees)===90) return windowDegrees;
+    return screenDegrees ?? windowDegrees ?? 0;
+}
+
 // Project gravity onto the screen's horizontal axis. Ignore a slight wobble.
 export function gravity(beta,gamma,angle) {
     if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return 0;
@@ -165,7 +171,7 @@ export function sandLab(toy) {
     const tools=toy.querySelectorAll('[data-material]');
     const events=new AbortController();
     const options={signal:events.signal};
-    const angle=()=>screen.orientation?.angle ?? window.orientation ?? 0;
+    const angle=()=>screenAngle(screen.orientation?.angle,window.orientation);
     let w,h,board,render,point,rotation=angle(),pristine=true;
     let frame,backup,pointer,paused=false,material=sand;
     let sensor,notice,beta=0,gamma=0,keys=0;
