@@ -20,11 +20,46 @@ async function run() {
     }
     const open = app => tap('[data-app="' + app + '"]');
     const home = () => tap('#home');
-    check(all('[data-app]').length === 9, 'Desktop offers nine toys including Sand Lab');
+    check(all('[data-app]').length === 11, 'Desktop offers eleven toys');
     check(all('[data-app]').every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44), 'Large phone targets');
     tap('#mute');
     check(get('#volume').value === '0', 'Mute turns the knob down');
     await sandLab(doc);
+    open('paint');
+    const paper=get('#paint canvas');
+    const pixel=()=>paper.getContext('2d').getImageData(10,10,1,1).data.join();
+    const blank=pixel();
+    tap('#paint [data-color]');
+    tap('[data-tool=fill]');
+    const bounds=paper.getBoundingClientRect();
+    paper.dispatchEvent(new PointerEvent('pointerdown',{isPrimary:true,clientX:bounds.left+10,clientY:bounds.top+10}));
+    const ink=pixel();
+    check(ink!==blank,'Fill the sheet');
+    tap('[data-tool=clear]');
+    check(pixel()===blank,'Clear the painting');
+    tap('[data-tool=undo]');
+    tap('#close');
+    open('paint');
+    check(pixel()===ink,'Undo Clear and keep the picture through Home');
+    home();
+    const {craft,advanceFlight,stations}=await import('../pilot.js');
+    const flight=craft();
+    flight.flying=true;
+    advanceFlight(flight,.1,1,1);
+    check(flight.x>0 && flight.y>0 && flight.z>0,'Steer the ship in three dimensions');
+    for (const station of stations) {
+        flight.target=station;
+        flight.docked=null;
+        flight.flying=true;
+        for(let i=0;i<1200 && !flight.docked;i++) advanceFlight(flight,1/60,0,0);
+        check(flight.docked===station && !flight.speed,'Brake and dock at '+station.name);
+    }
+    open('pilot');
+    tap('#destinations button');
+    check(get('#pilot-go').ariaPressed==='true','Tap a friend to start flying');
+    tap('#pilot-go');
+    check(get('#pilot-go').ariaPressed==='false','Stop guided flight');
+    home();
     await letterPatrol(doc);
     await starSums(doc);
     open('kart');
@@ -305,7 +340,7 @@ async function starSums(doc) {
         frame.height=h;
         const toys=Array.from(doc.querySelectorAll('[data-app]'),el=>el.getBoundingClientRect());
         check(toys.every((r,i)=>r.left>=0 && r.right<=w && r.bottom<=h && toys.every((s,j)=>
-            i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),'Separate all nine toys at '+w);
+            i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),'Separate all eleven toys at '+w);
         click(open);
         const bounds=get('#sums').getBoundingClientRect();
         check([...doc.querySelectorAll('#sums button:not([hidden])')].every(el=>{

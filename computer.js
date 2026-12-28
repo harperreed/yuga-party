@@ -3,6 +3,8 @@
 
 import { play } from './music.js';
 import { cometKarts } from './kart.js';
+import { paint } from './paint.js';
+import { spacePilot } from './pilot.js';
 import { sandLab } from './sand.js';
 import { letterPatrol } from './letters.js';
 import { starSums } from './sums.js';
@@ -152,6 +154,8 @@ function openToy(button) {
     sound('bell');
     get('close').focus({preventScroll: true});
     if (app === 'kart') cleanup = cometKarts(toy,sound);
+    if (app === 'paint') cleanup = paint(toy);
+    if (app === 'pilot') cleanup = spacePilot(toy,sound);
     if (app === 'sand') cleanup = sandLab(toy);
     if (app === 'letters') cleanup = letterPatrol(toy,sound,volume);
     if (app === 'sums') cleanup = starSums(toy,sound);

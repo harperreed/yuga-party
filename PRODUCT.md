@@ -16,6 +16,16 @@ Tap the purple radio beside the speaker to play [Radio Free Home](https://radio.
 The radio connects only on request. It follows the knob and mute key across toys.
 Tap the radio again or turn off the computer to disconnect. If the connection fails, tap to retry.
 
+## Space Pilot
+
+Tap a friend to fly to their station. The ship turns, slows down and docks on its own.
+Press Go to fly freely. Drag the windshield or use the arrow keys to steer. Press Stop to brake.
+
+## Paint
+
+Pick a color and drag on the paper. Fill a shape with the bucket. Undo works after Clear.
+Home keeps your picture until you reload. Tap the download arrow to keep a PNG.
+
 ## Sand Lab
 
 Pour oil over water to watch it float. Lava lights plants and oil. Fire spreads until it runs out of fuel.

@@ -91,7 +91,28 @@ try {
     assert.equal(await evaluate("fetch('/pc/library/index.json', {cache: 'no-store'}).then(() => true, () => false)"), false);
     assert.equal(await evaluate("fetch('/not-a-vogon-page').then(() => true, () => false)"), false);
 
+    assert(await evaluate(`[...document.querySelectorAll('[data-app] img')].every(img=>img.naturalWidth>0)`));
+    await browser('click','[data-app=paint]');
+    await browser('click','#paint canvas');
+    const center = `(() => {
+        const c=document.querySelector('#paint canvas');
+        return c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[0];
+    })()`;
+    assert.equal(await evaluate(center),36,'Paint an ink dot offline');
+    await browser('click','[data-tool=erase]');
+    await browser('click','#paint canvas');
+    assert.equal(await evaluate(center),255,'Erase that dot');
+    await browser('click','#close');
+    await browser('click','[data-app=pilot]');
+    await browser('click','#destinations button');
+    await browser('wait','--fn',`document.querySelector('#pilot output').textContent.includes('Docked')`);
+    await browser('click','#pilot-go');
+    assert.equal(await evaluate("document.querySelector('#pilot-go').ariaPressed"),'true');
+    await browser('click','#home');
     await browser('click','[data-app="sand"]');
+    await browser('click','[data-material=oil]');
+    assert.equal(await evaluate("document.querySelector('[data-material=oil]').ariaPressed"),'true');
+    await browser('click','[data-material=sand]');
     assert(await evaluate('document.querySelector("[data-app=sand] img").naturalWidth>0'));
     await browser('click','#sand-clear');
     await browser('click','#sand-tilt');
@@ -140,7 +161,7 @@ try {
     assert.equal(await evaluate('JSON.parse(localStorage.getItem("vogon-drive-v1")).stars'), 6);
     await browser('click', '#shell');
     await browser('wait', '--fn', 'document.querySelector("#pc")?.contentDocument?.querySelector("#running")?.textContent === "SHELL"');
-    console.log('Checked the manifest and offline desktop, Sand Lab, Letter Patrol, Star Sums, karts, story and DOS.');
+    console.log('Checked installation, captive Wi-Fi, offline desktop, Paint, Space Pilot, Sand Lab, letters, sums, karts, story and DOS.');
 } finally {
     server.close();
     await browser('close');

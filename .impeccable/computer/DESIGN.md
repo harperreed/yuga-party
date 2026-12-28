@@ -83,8 +83,8 @@ Keep the desktop title in its illustrated lettering.
 
 ## Layout
 
-Size the desktop against the glass. Put two toys on each side of the title and five below it.
-Below a 1.1 aspect ratio, put the title above three rows of three toys.
+Size the desktop against the glass. Put two toys on each side of the title and seven below it.
+Below a 1.1 aspect ratio, flank the title with Space Pilot and Paint above three rows of three toys.
 At widths up to 720px, hide the badge and speaker vents to keep the keys accessible.
 
 ## Elevation & Depth
@@ -98,7 +98,9 @@ Round the key corners to 22% of their height. Keep power and volume circular.
 
 ## Components
 
-Center each toy's name in its window bar. Place Close at the left.
+Center each toy's name in its window bar. Put the blue Home symbol at the left.
+Keep the picture controls within reach. Give each station a matching friend on the flight deck.
+Keep the paper's shape when the screen turns. Mark the selected color and tool with a white ring.
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
 Honor reduced motion by keeping those cues without bouncing the toys.
 Keep the kart above the steering keys. Pair the position with a trophy and the lap with a checkered flag.
