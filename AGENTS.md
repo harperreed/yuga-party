@@ -30,6 +30,7 @@ It plays Star Sums with the controls in index.html and computer.js. Check pause,
 It checks letters.js for alphabet coverage, spelling, reading, shields, timing, hints, pause and exit.
 It checks that shots expire during play and pause, and clear when switching lessons or leaving.
 It checks sand.js for gravity, material reactions, tilt, brush strokes, pause, undo and exit.
+It checks that oil floats, lava ignites plants and oil, and rock stops fire.
 Check the Sand Lab tools in computer.css at 320, 390, 568, 844 and 1280 pixels.
 Tap Tilt on a phone. Tip both ways in portrait and landscape. Deny motion access and check drawing.
 Play Letter Patrol with taps and keys. Check that Mute and Home stop the local English voice.

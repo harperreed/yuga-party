@@ -11,10 +11,15 @@ Visitors can play right away without an account. Keep the previous game's local 
 Tap a toy to open it. Home returns to the desktop. The dice chooses another toy.
 Keep the brick board and rocket intact during app switches. Reset them on reload.
 Close the band and the flight loop when their windows close.
-The volume knob and mute key control all six toys.
+The volume knob and mute key control all toys.
 Tap the purple radio beside the speaker to play [Radio Free Home](https://radio.yuga.party/).
 The radio connects only on request. It follows the knob and mute key across toys.
 Tap the radio again or turn off the computer to disconnect. If the connection fails, tap to retry.
+
+## Sand Lab
+
+Pour oil over water to watch it float. Lava lights plants and oil. Fire spreads until it runs out of fuel.
+Water grows plants and cools lava into rock. Tilt the computer or hold A and D to steer.
 
 ## Comet Karts
 

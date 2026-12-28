@@ -1,8 +1,8 @@
 // ABOUTME: Simulate grains, flowing liquids and their reactions in Sand Lab.
 // ABOUTME: Draw the tank at pixel scale and share the brush between touch, mouse and keyboard.
 
-export const materials={erase:0,sand:1,water:2,rock:3,plant:4,lava:5,steam:6};
-const {erase,sand,water,rock,plant,lava,steam}=materials;
+export const materials={erase:0,sand:1,water:2,rock:3,plant:4,lava:5,steam:6,oil:7,fire:8,ember:9};
+const {erase,sand,water,rock,plant,lava,steam,oil,fire,ember}=materials;
 
 export function screenAngle(screenDegrees,windowDegrees) {
     // Safari can reverse the landscape angle while window.orientation stays correct (WebKit 254863).
@@ -41,7 +41,8 @@ export function sandbox(width,height) {
 
     function move(i,to) {
         const other=cells[to];
-        if (other && other!==steam && !(cells[i]===sand && other===water)) return false;
+        const sinks=cells[i]===sand && other===water || (cells[i]===water || cells[i]===sand) && other===oil;
+        if (other && other!==steam && !sinks) return false;
         cells[to]=cells[i];
         cells[i]=other;
         moved[to]=1;
@@ -65,16 +66,30 @@ export function sandbox(width,height) {
                     else if (!cells[i-width]) move(i,i-width);
                     continue;
                 }
-                if (type===plant || type===lava) {
+                if (type===ember) {
+                    if (tick%10===0) cells[i]=erase;
+                    continue;
+                }
+                if (type===plant || type===lava || type===fire) {
                     if (type===plant && tick%12) continue;
-                    const wet=[i-width,i+width,x ? i-1 : -1,x<width-1 ? i+1 : -1].find(j=>cells[j]===water);
+                    if (type===fire && tick%10) continue;
+                    const nearby=[i-width,i+width,x ? i-1 : -1,x<width-1 ? i+1 : -1];
+                    const wet=nearby.find(j=>cells[j]===water);
                     if (wet!==undefined) {
                         if (type===lava) cells[i]=rock;
+                        if (type===fire) cells[i]=erase;
                         cells[wet]=type===plant ? plant : steam;
                         moved[wet]=1;
                         continue;
                     }
-                    if (type===plant || tick%4) continue;
+                    if (type===plant) continue;
+                    for (const j of nearby) {
+                        if (cells[j]!==plant && cells[j]!==oil) continue;
+                        cells[j]=fire;
+                        moved[j]=1;
+                    }
+                    if (type===fire) cells[i]=ember;
+                    if (type===fire || tick%4) continue;
                 }
                 if (y<height-1) {
                     const below=i+width;
@@ -84,10 +99,10 @@ export function sandbox(width,height) {
                     if (x-side>=0 && x-side<width && move(i,below-side)) continue;
                 }
                 // On a level pool, let pressure carry surface water over its neighbours.
-                if (lean && type===water && y && tick%4===0 && !cells[i-width]) {
+                if (lean && (type===water || type===oil) && y && tick%4===0 && !cells[i-width]) {
                     let end=x;
                     while (Math.abs(end-x)<8 && end+side>=0 && end+side<width &&
-                        cells[y*width+end+side]===water && !cells[(y-1)*width+end+side]) end+=side;
+                        cells[y*width+end+side]===type && !cells[(y-1)*width+end+side]) end+=side;
                     if (Math.abs(end-x)>=3 && move(i,(y-1)*width+end)) continue;
                 }
                 if (lean && inside && !cells[i+side] && (type!==sand || tick%5===0)) {
@@ -139,7 +154,9 @@ function island(board,w,h) {
 const colors=[
     [],[0xffc045,0xffd86a,0xf7a836,0xffe38d],[0x2296ff,0x2589ed,0x1384f0,0x178bf6],
     [0x716397,0x8978b2,0x60507e,0x77679f],[0x32935e,0x55c353,0x87dc54,0x64b449],
-    [0xff6628,0xff3f21,0xff941c,0xffd333],[0xd8faff,0x9ee7ff,0xe3eeff,0xa5d7f9]
+    [0xff6628,0xff3f21,0xff941c,0xffd333],[0xd8faff,0x9ee7ff,0xe3eeff,0xa5d7f9],
+    [0x733d96,0xa055aa,0x824696,0x5b317f],[0xffec73,0xfffcde,0xffb613,0xffda55],
+    [0xe93617,0xfd5916,0xc42732,0xfe8721]
 ];
 
 function renderer(canvas,cells) {

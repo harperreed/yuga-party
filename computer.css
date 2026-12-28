@@ -214,7 +214,7 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
 #sand-tools,#sand-actions {
     grid-column:1/-1; display:flex; align-items:center; justify-content:center; gap:clamp(4px,1.5cqmin,16px);
 }
-#sand-tools { padding:clamp(10px,2.5cqmin,22px) 4px 4px; border-top:2px solid #8179c6; }
+#sand-tools { padding:clamp(10px,2.5cqmin,22px) 4px 4px; border-top:2px solid #8179c6; gap:min(1cqw,16px); }
 #sand button {
     min-width:44px; min-height:44px; color:#281c48; background:linear-gradient(#fffb,#fff0 70%),var(--paint,#aeafff);
     border-radius:clamp(9px,2.3cqmin,18px); font-size:clamp(12px,3.55cqmin,23px);
@@ -222,7 +222,7 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
 }
 #sand button:active { transform:translateY(2px); }
 #sand-tools button {
-    width:min(14.6cqw,16cqh); height:clamp(54px,13cqmin,94px); align-content:center; gap:.45cqmin;
+    width:min(12.6cqw,16cqh); height:clamp(54px,13cqmin,94px); align-content:center; gap:.45cqmin;
 }
 #sand-tools svg { width:clamp(24px,7cqmin,48px); stroke-width:2.2; }
 #sand-tools button[aria-pressed=true] {
@@ -233,6 +233,7 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
 [data-material=rock] { --paint:#b7a5e3; }
 [data-material=plant] { --paint:#8aea71; }
 [data-material=lava] { --paint:#ff8553; }
+[data-material=oil] { --paint:#ebadff; }
 [data-material=erase] { --paint:#ffafd1; }
 #sand-actions {
     padding:1.6cqmin 0 2cqmin; font-size:clamp(15px,3.8cqmin,24px); gap:2cqmin;
@@ -243,15 +244,16 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
 #sand-pause { --paint:#75deff; }
 #sand-tilt { --paint:#88e8cb; }
 #sand-actions button[aria-pressed=true] { --paint:#ffcb46; }
-@container (width < 310px) {
-    #sand-tools { display:grid; grid-template-columns:repeat(3,28cqw); gap:8px; }
-    #sand-tools button { width:100%; height:44px; font-size:14px; }
+@container (width < 340px) {
+    #sand-tools { flex-wrap:wrap; gap:8px; }
+    #sand-tools button { width:21cqw; height:44px; font-size:14px; }
     #sand-tools svg { width:21px; }
 }
 @container (height < 300px) and (width > 490px) {
-    #sand-tools { grid-column:1; padding:10px 4px 6px; }
-    #sand-actions { grid-column:2; padding:10px 4px 6px; border-top:2px solid #8179c6; font-size:13px; }
-    #sand-tools button { height:44px; width:9cqw; }
+    #sand { grid-template-columns:7fr 4fr; }
+    #sand-tools { grid-column:1; padding:10px 2px 6px; gap:4px; }
+    #sand-actions { grid-column:2; padding:10px 2px 6px; border-top:2px solid #8179c6; font-size:13px; gap:4px; }
+    #sand-tools button { height:44px; width:8cqw; }
     #sand-tools svg { width:21px; }
     #sand-actions label { font-size:0; gap:0; }
     #sand-actions button,#sand-size { width:8.5cqw; }
