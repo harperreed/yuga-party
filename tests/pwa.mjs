@@ -18,7 +18,9 @@ const mime = {
     '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp',
     '.ttf': 'font/ttf', '.wasm': 'application/wasm'
 };
+let portal = false;
 const server = createServer(async (request, response) => {
+    if (portal) return response.writeHead(503, {'Content-Type': 'text/html'}).end('Connect to Wi-Fi');
     const {pathname, search} = new URL(request.url, 'http://localhost');
     // Serve the built site's HTML aliases the way Cloudflare Pages does.
     if (redirects.has(pathname)) {
@@ -72,6 +74,15 @@ try {
     assert.equal(await evaluate("fetch('/not-a-vogon-page').then(r => r.status)"), 404);
     await browser('eval', `localStorage.setItem('vogon-drive-v1',
         JSON.stringify({stars: 5, total: 5, at: Date.now(), boost: 0, auto: 0}))`);
+
+    // A plane's Wi-Fi can return a portal page even when the internet is unreachable.
+    portal = true;
+    const cached = await evaluate(`(async () => {
+        const response = await fetch('/computer.js?plane', {cache: 'no-store'});
+        return [response.status, response.headers.get('content-type')];
+    })()`);
+    assert.deepEqual(cached, [200, 'text/javascript'], 'Use installed code on captive Wi-Fi');
+    assert.equal(await evaluate("fetch('/pc/library/index.json').then(r => r.status)"), 503);
 
     // Close the actual origin before navigating so HTTP caching cannot hide missed assets.
     await new Promise(resolve => server.close(resolve));

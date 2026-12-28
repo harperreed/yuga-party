@@ -4,7 +4,7 @@
 const scope = self.registration.scope;
 const basePath = new URL(scope).pathname;
 const prefix = 'vogon-offline:' + scope + ':';
-const cacheName = prefix + '11';
+const cacheName = prefix + '12';
 const pages = new Map(Object.entries({
     '': 'index.html', index: 'index.html', 'index.html': 'index.html',
     story: 'story.html', 'story.html': 'story.html',
@@ -59,12 +59,13 @@ self.addEventListener('fetch', event => {
     const navigation = request.mode === 'navigate';
     const file = navigation ? pages.get(path) ?? path : path;
     if (!bundled.has(file)) return;
-    event.respondWith(fetch(request).catch(async () => {
+    // Use the complete installed version even if Wi-Fi hangs or returns a sign-in page.
+    event.respondWith((async () => {
         const cache = await caches.open(cacheName);
         const cached = await cache.match(new URL(file, scope));
-        if (!cached) return Response.error();
+        if (!cached) return fetch(request);
         if (navigation && path === 'pc') return Response.redirect(new URL('pc/', scope));
         // Pages redirects .html URLs. A cached redirect target must act as a document offline.
         return navigation && cached.redirected ? new Response(cached.body, {headers: cached.headers}) : cached;
-    }));
+    })());
 });

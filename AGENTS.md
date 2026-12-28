@@ -10,6 +10,7 @@ Use the yuga-party team collection on https://artifacts.porpoise-alkaline.ts.net
 ## Checks
 
 Run `node tests/pwa.mjs` with agent-browser to check the install manifest.
+It checks that sw.js serves installed code on captive Wi-Fi and leaves the disk library on the network.
 It plays the desktop, Sand Lab, Letter Patrol, Star Sums, story, karts and DOS offline.
 It checks that a mouse click pours sand and D tilts it right in sand.js.
 It checks that Letter Patrol clears consecutive shots with reduced motion in letters.js and computer.css.
