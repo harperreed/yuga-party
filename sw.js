@@ -4,7 +4,10 @@
 const scope = self.registration.scope;
 const basePath = new URL(scope).pathname;
 const prefix = 'vogon-offline:' + scope + ':';
-const cacheName = prefix + '14';
+const version = '15';
+const cacheName = prefix + version;
+// A CDN can still serve the previous release at a bare path during a rollout.
+const bundleURL = path => new URL(path + '?bundle=' + version, scope);
 const pages = new Map(Object.entries({
     '': 'index.html', index: 'index.html', 'index.html': 'index.html',
     story: 'story.html', 'story.html': 'story.html',
@@ -39,8 +42,8 @@ const bundled = new Set([
 ]);
 
 self.addEventListener('install', event => {
-    const requests = [...bundled].map(path => new Request(new URL(path, scope), {cache: 'reload'}));
-    event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(requests)));
+    const requests = [...bundled].map(path => new Request(bundleURL(path), {cache: 'reload'}));
+    event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -62,7 +65,7 @@ self.addEventListener('fetch', event => {
     // Use the complete installed version even if Wi-Fi hangs or returns a sign-in page.
     event.respondWith((async () => {
         const cache = await caches.open(cacheName);
-        const cached = await cache.match(new URL(file, scope));
+        const cached = await cache.match(bundleURL(file));
         if (!cached) return fetch(request);
         if (navigation && path === 'pc') return Response.redirect(new URL('pc/', scope));
         // Pages redirects .html URLs. A cached redirect target must act as a document offline.

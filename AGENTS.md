@@ -11,6 +11,7 @@ Use the yuga-party team collection on https://artifacts.porpoise-alkaline.ts.net
 
 Run `node tests/pwa.mjs` with agent-browser to check the install manifest.
 It checks that sw.js serves installed code on captive Wi-Fi and leaves the disk library on the network.
+It checks that the browser and sw.js avoid the stale unversioned computer.js URL.
 It plays the desktop, Paint, Space Pilot, Sand Lab, Letter Patrol, Star Sums, story, karts and DOS offline.
 It draws and erases in paint.js and docks at a station in pilot.js.
 It checks that a mouse click pours sand and D tilts it right in sand.js.

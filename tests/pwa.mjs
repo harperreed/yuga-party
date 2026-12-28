@@ -19,9 +19,11 @@ const mime = {
     '.ttf': 'font/ttf', '.wasm': 'application/wasm'
 };
 let portal = false;
+const desktopRequests = [];
 const server = createServer(async (request, response) => {
     if (portal) return response.writeHead(503, {'Content-Type': 'text/html'}).end('Connect to Wi-Fi');
     const {pathname, search} = new URL(request.url, 'http://localhost');
+    if (pathname === '/computer.js') desktopRequests.push(search);
     // Serve the built site's HTML aliases the way Cloudflare Pages does.
     if (redirects.has(pathname)) {
         response.writeHead(308, {Location: redirects.get(pathname) + search}).end();
@@ -70,6 +72,8 @@ try {
     }
     assert(manifest.icons.some(([w, h, purpose]) => w === 512 && h === 512 && purpose.includes('maskable')));
     await browser('wait', '--fn', '!!navigator.serviceWorker.controller');
+    assert(desktopRequests.length && !desktopRequests.includes(''),
+        'Neither the desktop nor its installer asks the CDN for the unversioned launcher');
     assert.equal(await evaluate("fetch('/pc/library/index.json', {cache: 'no-store'}).then(r => r.status)"), 200);
     assert.equal(await evaluate("fetch('/not-a-vogon-page').then(r => r.status)"), 404);
     await browser('eval', `localStorage.setItem('vogon-drive-v1',
