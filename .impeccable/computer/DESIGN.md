@@ -102,6 +102,8 @@ Center each toy's name in its window bar. Put the blue Home symbol at the left.
 Keep the picture controls within reach. Give each station a matching friend on the flight deck.
 Keep the paper's shape when the screen turns. Mark the selected color and tool with a white ring.
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
+Give the car a chase camera. Keep Go green and Stop red. Put the brick picture on a roadside sign.
+Keep the three friends on the flight deck. Use the gold planet key for the illustrated map.
 Honor reduced motion by keeping those cues without bouncing the toys.
 Keep the kart above the steering keys. Pair the position with a trophy and the lap with a checkered flag.
 Show the kart picture while drivers load. Offer a replay arrow if loading fails.

@@ -16,10 +16,19 @@ Tap the purple radio beside the speaker to play [Radio Free Home](https://radio.
 The radio connects only on request. It follows the knob and mute key across toys.
 Tap the radio again or turn off the computer to disconnect. If the connection fails, tap to retry.
 
+## Brick City
+
+Press the green arrow to drive. Turn with the arrows or the left and right keys.
+Collect gold stars and cross blue speed pads. Tap the loop to return to the start.
+Open the builder with the castle key. Your picture appears on a sign beside the road.
+On devices without WebGL 2, Brick City opens the builder directly.
+
 ## Space Pilot
 
 Tap a friend to fly to their station. The ship turns, slows down and docks on its own.
 Press Go to fly freely. Drag the windshield or use the arrow keys to steer. Press Stop to brake.
+Tap the gold planet to open the map. Pick a picture to set a course, or close the map to resume.
+The map includes eight planets, the Moon, Voyager, Hubble, Hayabusa2, Kibo, a Vogon mailbox and Milliways.
 
 ## Paint
 

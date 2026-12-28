@@ -4,6 +4,7 @@
 import { play } from './music.js';
 import { cometKarts } from './kart.js';
 import { paint } from './paint.js';
+import { brickDrive } from './bricks.js';
 import { spacePilot } from './pilot.js';
 import { sandLab } from './sand.js';
 import { letterPatrol } from './letters.js';
@@ -24,6 +25,7 @@ let lastApp;
 let cleanup;
 const leave = {rocket: rocketLab(sound), band: alienBand(sound), whale: bubbleBay(sound)};
 brickCity(sound);
+let drive;
 
 function sound(name) {
     if (!Number(volume.value)) return;
@@ -155,6 +157,10 @@ function openToy(button) {
     get('close').focus({preventScroll: true});
     if (app === 'kart') cleanup = cometKarts(toy,sound);
     if (app === 'paint') cleanup = paint(toy);
+    if (app === 'blocks') {
+        drive ??= brickDrive(toy,sound);
+        cleanup = drive();
+    }
     if (app === 'pilot') cleanup = spacePilot(toy,sound);
     if (app === 'sand') cleanup = sandLab(toy);
     if (app === 'letters') cleanup = letterPatrol(toy,sound,volume);

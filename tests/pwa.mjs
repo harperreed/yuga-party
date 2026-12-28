@@ -108,10 +108,17 @@ try {
     assert.equal(await evaluate(center),255,'Erase that dot');
     await browser('click','#close');
     await browser('click','[data-app=pilot]');
-    await browser('click','#destinations button');
+    await browser('click','#star-map');
+    await browser('click','#places [aria-label="Dock at Moon"]');
     await browser('wait','--fn',`document.querySelector('#pilot output').textContent.includes('Docked')`);
     await browser('click','#pilot-go');
     assert.equal(await evaluate("document.querySelector('#pilot-go').ariaPressed"),'true');
+    await browser('click','#home');
+    await browser('click','[data-app=blocks]');
+    await browser('click','#drive-go');
+    await browser('wait','--fn',`document.querySelector('#road output').textContent==='★ 1'`);
+    await browser('click','#drive-reset');
+    await browser('wait','--fn',`document.querySelector('#road output').textContent==='★ 0'`);
     await browser('click','#home');
     await browser('click','[data-app="sand"]');
     await browser('click','[data-material=oil]');
@@ -165,7 +172,7 @@ try {
     assert.equal(await evaluate('JSON.parse(localStorage.getItem("vogon-drive-v1")).stars'), 6);
     await browser('click', '#shell');
     await browser('wait', '--fn', 'document.querySelector("#pc")?.contentDocument?.querySelector("#running")?.textContent === "SHELL"');
-    console.log('Checked installation, captive Wi-Fi, offline desktop, Paint, Space Pilot, Sand Lab, letters, sums, karts, story and DOS.');
+    console.log('Checked installation, captive Wi-Fi, offline desktop, Paint, Space Pilot, Brick City, Sand Lab, letters, sums, karts, story and DOS.');
 } finally {
     server.close();
     await browser('close');

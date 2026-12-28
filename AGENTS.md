@@ -13,7 +13,8 @@ Run `node tests/pwa.mjs` with agent-browser to check the install manifest.
 It checks that sw.js serves installed code on captive Wi-Fi and leaves the disk library on the network.
 It checks that the browser and sw.js avoid the stale unversioned computer.js URL.
 It plays the desktop, Paint, Space Pilot, Sand Lab, Letter Patrol, Star Sums, story, karts and DOS offline.
-It draws and erases in paint.js and docks at a station in pilot.js.
+It draws and erases in paint.js and visits the Moon in pilot.js.
+It drives over a star offline and resets the trip in bricks.js and city-view.js.
 It checks that a mouse click pours sand and D tilts it right in sand.js.
 It checks that Letter Patrol clears consecutive shots with reduced motion in letters.js and computer.css.
 This covers pwa.js, sw.js, vogon.webmanifest and icons/. Pass a Pages output directory to test that build.
@@ -25,7 +26,9 @@ Run the five browser checks against a dedicated local origin.
 The fleet test writes to the simulated disk on that origin.
 Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.
 It checks paint.js and paint.css for fill, Clear, Undo and keeping the paper through Home.
-It checks pilot.js for manual flight, navigation, docking at all three stations and Stop.
+It checks pilot.js and pilot.css for manual flight, the map, docking at 18 destinations and Stop.
+It checks bricks.js for towns, steering, brakes, stars, speed pads and switching to the builder.
+Drive through a town in city-view.js. Check the car, stars and signs at 390 and 1280 pixels.
 It checks race.js for steering, rail contact, boosts, star counts, passing and the finish.
 It drives 32 seeded courses in race.js. Check that both laps match and every star and boost pad stays reachable.
 It runs kart.js and circuit.js in the real window and checks key release and exit.

@@ -10,8 +10,9 @@
     <link rel="icon" href="star.svg">
     <link rel="manifest" href="vogon.webmanifest">
     <link rel="apple-touch-icon" href="icons/vogon-192.png">
-    <link rel="stylesheet" href="computer.css?pilot">
+    <link rel="stylesheet" href="computer.css?city">
     <link rel="stylesheet" href="paint.css">
+    <link rel="stylesheet" href="pilot.css">
     <link rel="stylesheet" href="fleet.css?parts">
     <!-- Load matching fleet modules even when the browser still has the transcript UI cached. -->
     <script type="importmap">
@@ -22,6 +23,7 @@
                 "./sums.js": "./sums.js?aim",
                 "./letters.js": "./letters.js?beams",
                 "./sand.js": "./sand.js?oil",
+                "./pilot.js": "./pilot.js?places",
                 "./circuit.js": "./circuit.js?drivers",
                 "./terminal.js": "./terminal.js?fitted",
                 "./drive.js": "./drive.js?parts",
@@ -37,7 +39,7 @@
             }
         }
     </script>
-    <script type="module" src="computer.js?pilot"></script>
+    <script type="module" src="computer.js?city"></script>
     <script type="module" src="pwa.js"></script>
 </head>
 <body>
@@ -205,10 +207,24 @@
                     <button data-steer="1" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M5 12H19L12 5M19 12L12 19"/></svg></button>
                     <button id="again" hidden><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>Again!</button>
                 </section>
-                <section id="blocks" hidden aria-label="Brick builder">
-                    <div id="board"></div>
-                    <div id="palette">
-                        <button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 0 12M10 4l-6 6 6 6"/></svg></button>
+                <section id="blocks" hidden aria-label="Brick City">
+                    <div id="road">
+                        <canvas id="city-view" aria-label="Drive with the arrow keys or the controls below"></canvas>
+                        <output aria-label="Stars"></output>
+                        <div id="wheel">
+                            <button data-turn="-1" aria-label="Turn left">◀</button>
+                            <button id="drive-go" aria-label="Drive" aria-pressed="false"><span>▲</span><span>■</span></button>
+                            <button data-turn="1" aria-label="Turn right">▶</button>
+                            <button id="drive-reset" aria-label="Return to start">↺</button>
+                            <button id="build-mode" aria-label="Build a picture"><img src="toys/blocks.webp" alt=""></button>
+                        </div>
+                    </div>
+                    <div id="builder" hidden>
+                        <button id="drive-mode" aria-label="Drive"><img src="toys/karts/kart.webp" alt=""></button>
+                        <div id="board"></div>
+                        <div id="palette">
+                            <button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 0 12M10 4l-6 6 6 6"/></svg></button>
+                        </div>
                     </div>
                 </section>
                 <section id="band" hidden aria-label="Alien instruments"><div id="choir"></div></section>

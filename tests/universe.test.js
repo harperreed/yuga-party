@@ -55,6 +55,13 @@ async function run() {
         check(flight.docked===station && !flight.speed,'Brake and dock at '+station.name);
     }
     open('pilot');
+    tap('#star-map');
+    check(all('#places button').length===18,'Find all 18 places on the flight map');
+    tap('#places [aria-label="Dock at Moon"]');
+    check(get('#places').hidden && get('#pilot output').textContent==='Moon','Pick the Moon and return to flight');
+    tap('#star-map');
+    tap('#star-map');
+    check(get('#places').hidden && get('#pilot output').textContent==='Moon','Close the map without changing course');
     tap('#destinations button');
     check(get('#pilot-go').ariaPressed==='true','Tap a friend to start flying');
     tap('#pilot-go');
@@ -147,14 +154,43 @@ async function run() {
     check(!get('#flight').offsetWidth && get('#cabin img').src === pilot, 'Home lands the rocket and keeps the pilot');
     tap('#close');
     open('blocks');
+    check(get('#city-view')?.offsetWidth,'Open the 3D brick world');
+    const {district,driveCar}=await import('../bricks.js');
+    const town=district(42,0,0);
+    check(town.some(p=>p.kind==='house') && town.some(p=>p.kind==='tree'),'Find houses and trees in town');
+    check(JSON.stringify(town)===JSON.stringify(district(42,0,0)) &&
+        JSON.stringify(town)!==JSON.stringify(district(42,1,0)),'Revisit the same town and explore different towns');
+    const car={x:0,z:0,angle:0,speed:0,stars:0,boost:0};
+    const street=Array.from({length:7},(_,i)=>district(42,0,i)).flat();
+    let boosted=false;
+    for (let i=0;i<600;i++) {
+        driveCar(car,1/60,0,true,street);
+        if (car.boost>0 && car.speed>13) boosted=true;
+    }
+    check(car.z>120 && car.x===0,'The road leads through more than one district');
+    check(car.stars===street.filter(p=>p.kind==='star' && p.taken).length && car.stars>1 && boosted,
+        'Count each road star once and ride over a speed pad');
+    driveCar(car,.04,-1,true,town);
+    check(car.x<0,'Steer left off the road');
+    for (let i=0;i<60;i++) driveCar(car,1/60,0,false,town);
+    check(car.speed===0,'Braking brings the car to rest');
+    const view=get('#city-view');
+    check(view.offsetWidth && get('#drive-go').ariaPressed==='false','Start parked in the brick world');
+    tap('#drive-go');
+    check(get('#drive-go').ariaPressed==='true','Drive with a tap');
+    tap('#build-mode');
+    check(get('#drive-go').ariaPressed==='false','Park to build');
     const cell = get('#board button');
     tap('#board button');
     check(cell.ariaPressed === 'true', 'Place a brick');
     tap('#undo');
     check(cell.ariaPressed === 'false', 'Undo the brick');
     tap('#board button');
+    tap('#drive-mode');
+    check(view.offsetWidth && get('#drive-go').ariaPressed==='false','Return to the street parked');
     home();
     open('blocks');
+    tap('#build-mode');
     check(cell.ariaPressed === 'true', 'Construction survives app switching');
     home();
     open('band');
