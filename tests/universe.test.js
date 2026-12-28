@@ -20,7 +20,7 @@ async function run() {
     }
     const open = app => tap('[data-app="' + app + '"]');
     const home = () => tap('#home');
-    check(all('[data-app]').length === 11, 'Desktop offers eleven toys');
+    check(all('[data-app]').length === 12, 'Desktop offers twelve toys');
     check(all('[data-app]').every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44), 'Large phone targets');
     tap('#mute');
     check(get('#volume').value === '0', 'Mute turns the knob down');
@@ -114,6 +114,11 @@ async function run() {
     key('keyup','ArrowRight');
     check(!get('#kart [aria-pressed=true]'),'Release the wheel');
     await wait(2600);
+    const trackRect=track.getBoundingClientRect();
+    track.dispatchEvent(new MouseEvent('click',{clientX:trackRect.right-10,clientY:trackRect.top+80}));
+    check(get('[data-steer="1"]').ariaPressed==='true','A quick click on the track turns the kart');
+    await wait(350);
+    check(!get('#kart [aria-pressed=true]'),'A quick click lets go of the wheel');
     const picture = () => track.toDataURL();
     const start = picture();
     tap('[data-steer="-1"]');
@@ -192,6 +197,29 @@ async function run() {
     open('blocks');
     tap('#build-mode');
     check(cell.ariaPressed === 'true', 'Construction survives app switching');
+    home();
+    open('town');
+    const build=tool=>tap('[data-town-tool="'+tool+'"]');
+    const lots=all('#town-grid button');
+    check(lots.length===80,'Open Tiny Town with space to build');
+    check(get('#town .town-train') && get('#town .town-car'),'Show a starter railway and street');
+    build('house');
+    lots[0].click();
+    build('park');
+    lots[1].click();
+    check(lots[0].dataset.tile==='house' && lots[1].dataset.tile==='park','Place a house beside a park');
+    build('erase');
+    lots[1].click();
+    check(lots[1].dataset.tile==='grass','Remove one building plot');
+    build('undo');
+    build('clear');
+    check(lots.every(lot=>lot.dataset.tile==='grass'),'Clear the whole town');
+    build('undo');
+    check(get('#town .town-train') && get('#town .town-car'),'Undo restores both routes');
+    check(lots[1].dataset.tile==='park','Recover the whole town after Clear');
+    home();
+    open('town');
+    check(get('#town-grid button').dataset.tile==='house','Keep the town through Home');
     home();
     open('band');
     check(all('#choir button').length === 6, 'Six alien instruments');
@@ -376,7 +404,7 @@ async function starSums(doc) {
         frame.height=h;
         const toys=Array.from(doc.querySelectorAll('[data-app]'),el=>el.getBoundingClientRect());
         check(toys.every((r,i)=>r.left>=0 && r.right<=w && r.bottom<=h && toys.every((s,j)=>
-            i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),'Separate all eleven toys at '+w);
+            i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),'Separate all twelve toys at '+w);
         click(open);
         const bounds=get('#sums').getBoundingClientRect();
         check([...doc.querySelectorAll('#sums button:not([hidden])')].every(el=>{

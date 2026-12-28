@@ -14,7 +14,9 @@ It checks that sw.js serves installed code on captive Wi-Fi and leaves the disk 
 It checks that the browser and sw.js avoid the stale unversioned computer.js URL.
 It plays the desktop, Paint, Space Pilot, Sand Lab, Letter Patrol, Star Sums, story, karts and DOS offline.
 It draws and erases in paint.js and visits the Moon in pilot.js.
-It drives over a star offline and resets the trip in bricks.js and city-view.js.
+It clicks the road, brakes, drags to steer and resets the trip in bricks.js and city-view.js.
+It draws a street and railway in town.js and checks both vehicles move offline.
+Run `node tests/town.mjs` for routes, junctions, continuous strokes and split railways in town.js.
 It checks that a mouse click pours sand and D tilts it right in sand.js.
 It checks that Letter Patrol clears consecutive shots with reduced motion in letters.js and computer.css.
 This covers pwa.js, sw.js, vogon.webmanifest and icons/. Pass a Pages output directory to test that build.
@@ -28,10 +30,11 @@ Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.
 It checks paint.js and paint.css for fill, Clear, Undo and keeping the paper through Home.
 It checks pilot.js and pilot.css for manual flight, the map, docking at 18 destinations and Stop.
 It checks bricks.js for towns, steering, brakes, stars, speed pads and switching to the builder.
+It checks town.js and town.css for building, erasing, Clear, Undo and leaving the town through Home.
 Drive through a town in city-view.js. Check the car, stars and signs at 390 and 1280 pixels.
 It checks race.js for steering, rail contact, boosts, star counts, passing and the finish.
 It drives 32 seeded courses in race.js. Check that both laps match and every star and boost pad stays reachable.
-It runs kart.js and circuit.js in the real window and checks key release and exit.
+It runs kart.js and circuit.js in the real window and checks quick track clicks, key release and exit.
 It checks sums.js for arithmetic, tap and keyboard aiming, shots, missed waves, bonus stars and the mission result.
 It plays Star Sums with the controls in index.html and computer.js. Check pause, Home and the layout in computer.css.
 It checks letters.js for alphabet coverage, spelling, reading, shields, timing, hints, pause and exit.

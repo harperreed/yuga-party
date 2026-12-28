@@ -18,10 +18,18 @@ Tap the radio again or turn off the computer to disconnect. If the connection fa
 
 ## Brick City
 
-Press the green arrow to drive. Turn with the arrows or the left and right keys.
+Tap the road to drive. Tap or hold either side to steer. Drag across the screen to change direction.
+Tap the car to stop. The green key and arrow keys also work.
 Collect gold stars and cross blue speed pads. Tap the loop to return to the start.
 Open the builder with the castle key. Your picture appears on a sign beside the road.
 On devices without WebGL 2, Brick City opens the builder directly.
+
+## Tiny Town
+
+Tap the train picture. Choose a house or a park, then tap the grass to build.
+Drag streets and rails across the map. A car or train starts when two matching lots connect.
+Use the eraser on one lot or the bin on the whole town. Undo restores the last stroke or clear.
+Home keeps the town until reload.
 
 ## Space Pilot
 
@@ -45,7 +53,7 @@ Water grows plants and cools lava into rock. Tilt the computer or hold A and D t
 Open the red kart to race three aliens from sunset into night. The countdown waits for all five driver images.
 If a driver fails to load, tap Retry. The kart accelerates after the countdown.
 Each race generates a 540-metre course. Learn the turns, stars and boost pads on lap one. They repeat on lap two.
-Tap or hold the steering keys, drag on the track or use the arrow keys. The rails keep everyone on course.
+Tap or drag on the track, hold the steering keys or use the arrow keys. The rails keep everyone on course.
 Drive over orange arrows or stars for speed. Every third star leaves a rainbow trail and gives a bigger boost.
 After two laps, tap Again for a new course. Home and power stop the race. No race data goes to disk.
 

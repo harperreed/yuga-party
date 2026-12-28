@@ -83,8 +83,8 @@ Keep the desktop title in its illustrated lettering.
 
 ## Layout
 
-Size the desktop against the glass. Put two toys on each side of the title and seven below it.
-Below a 1.1 aspect ratio, flank the title with Space Pilot and Paint above three rows of three toys.
+Size the desktop against the glass. Put two toys on each side of the title and eight below it.
+Below a 1.1 aspect ratio, put the title above four rows of three toys.
 At widths up to 720px, hide the badge and speaker vents to keep the keys accessible.
 
 ## Elevation & Depth
@@ -103,6 +103,8 @@ Keep the picture controls within reach. Give each station a matching friend on t
 Keep the paper's shape when the screen turns. Mark the selected color and tool with a white ring.
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
 Give the car a chase camera. Keep Go green and Stop red. Put the brick picture on a roadside sign.
+Let players tap the scene to steer. Keep the arrows available and light the active direction.
+Keep Tiny Town lots square. Use picture keys and show traffic on connected roads and rails.
 Keep the three friends on the flight deck. Use the gold planet key for the illustrated map.
 Honor reduced motion by keeping those cues without bouncing the toys.
 Keep the kart above the steering keys. Pair the position with a trophy and the lap with a checkered flag.

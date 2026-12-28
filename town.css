@@ -1,0 +1,62 @@
+/* ABOUTME: Keep the grassy town square-celled and turn it with the screen. */
+/* ABOUTME: Give vehicles a separate layer above the tappable building lots. */
+#town {
+    display:grid; grid-template-rows:minmax(0,1fr) auto;
+    background:#201a48;
+}
+#town-field {
+    display:grid; place-items:center; container-type:size;
+    background:radial-gradient(ellipse,#a5df81,#65cba8);
+}
+#town-board {
+    position:relative; width:min(100cqw,80cqh); aspect-ratio:8/10;
+    box-shadow:0 0 0 5px #fff9aabb,0 6px 16px #11645555;
+}
+#town-grid {
+    display:grid; grid-template:repeat(10,1fr)/repeat(8,1fr);
+    width:100%; height:100%; touch-action:none;
+}
+#town-grid button {
+    min-width:0; min-height:0; position:relative; touch-action:none;
+    background:#a5df78; box-shadow:inset 0 0 0 .6px #5d9b444a;
+}
+#town-grid button:nth-child(16n+2),#town-grid button:nth-child(16n+4),
+#town-grid button:nth-child(16n+6),#town-grid button:nth-child(16n+8),
+#town-grid button:nth-child(16n+9),#town-grid button:nth-child(16n+11),
+#town-grid button:nth-child(16n+13),#town-grid button:nth-child(16n+15) { background:#99d76b; }
+#town-grid button:focus-visible { outline-offset:-3px; z-index:1; }
+#town-grid button:hover { filter:brightness(1.08); }
+#town svg { width:100%; height:100%; stroke:none; }
+#town-grid svg { position:absolute; inset:0; }
+#town-board span {
+    position:absolute; pointer-events:none; width:12.5%; aspect-ratio:1;
+    translate:-50% -50%; filter:drop-shadow(0 2px 1px #1b214280);
+}
+#town-tools {
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+    gap:clamp(4px,1cqw,12px); padding:10px 3px;
+}
+#town-tools button {
+    width:clamp(44px,12.7cqw,82px); aspect-ratio:1;
+    background:linear-gradient(#deeaff,#a6c2ff); border-radius:22%;
+    box-shadow:inset 0 2px white,inset 0 -4px #5373b488,0 3px #0d0822;
+}
+#town-tools svg { width:78%; height:78%; }
+#town-tools button[aria-pressed=true] {
+    transform:translateY(-3px); background:#ffcb39; outline:3px solid #fff;
+}
+#town-tools button:disabled { opacity:.48; }
+#town-tools button:active { transform:translateY(2px); }
+@container (aspect-ratio > 1) {
+    #town-board { width:min(100cqw,125cqh); aspect-ratio:10/8; }
+    #town-grid { grid-template:repeat(8,1fr)/repeat(10,1fr); grid-auto-flow:column; }
+    #town-board span { width:10%; }
+}
+@container (width < 340px) {
+    #town-tools button { width:21cqw; }
+}
+@container (width > 490px) and (height < 310px) {
+    #town { grid-template:1fr / minmax(0,1fr) 110px; }
+    #town-tools { align-content:center; gap:2px 6px; padding:0; }
+    #town-tools button { width:44px; }
+}

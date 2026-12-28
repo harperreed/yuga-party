@@ -10,7 +10,8 @@
     <link rel="icon" href="star.svg">
     <link rel="manifest" href="vogon.webmanifest">
     <link rel="apple-touch-icon" href="icons/vogon-192.png">
-    <link rel="stylesheet" href="computer.css?city">
+    <link rel="stylesheet" href="computer.css?town">
+    <link rel="stylesheet" href="town.css">
     <link rel="stylesheet" href="paint.css">
     <link rel="stylesheet" href="pilot.css">
     <link rel="stylesheet" href="fleet.css?parts">
@@ -19,7 +20,8 @@
         {
             "imports": {
                 "./race.js": "./race.js?courses",
-                "./kart.js": "./kart.js?drivers",
+                "./kart.js": "./kart.js?steering",
+                "./bricks.js": "./bricks.js?steering",
                 "./sums.js": "./sums.js?aim",
                 "./letters.js": "./letters.js?beams",
                 "./sand.js": "./sand.js?oil",
@@ -39,7 +41,7 @@
             }
         }
     </script>
-    <script type="module" src="computer.js?city"></script>
+    <script type="module" src="computer.js?town"></script>
     <script type="module" src="pwa.js"></script>
 </head>
 <body>
@@ -56,6 +58,7 @@
                 <div id="space">
                     <h1><img src="toys/title.webp" alt="Vogon Universe"></h1>
                     <button data-app="pilot"><img src="toys/pilot.webp" alt="">Space Pilot</button>
+                    <button data-app="town"><img src="toys/town.webp" alt="">Tiny Town</button>
                     <button data-app="paint"><img src="toys/paint.webp" alt="">Paint</button>
                     <button data-app="blocks"><img src="toys/blocks.webp" alt="">Brick City</button>
                     <button data-app="band"><img src="toys/band.webp" alt="">Alien Band</button>
@@ -88,6 +91,7 @@
                     </div>
                 </section>
                 <section id="paint" hidden aria-label="Paint"></section>
+                <section id="town" hidden aria-label="Tiny Town"></section>
                 <section id="pilot" hidden aria-label="Space Pilot">
                     <div id="windshield">
                         <canvas aria-label="Drag or use the arrow keys to steer"></canvas>
@@ -209,7 +213,7 @@
                 </section>
                 <section id="blocks" hidden aria-label="Brick City">
                     <div id="road">
-                        <canvas id="city-view" aria-label="Drive with the arrow keys or the controls below"></canvas>
+                        <canvas id="city-view" aria-label="Tap to drive. Touch either side to turn. Tap the car to stop."></canvas>
                         <output aria-label="Stars"></output>
                         <div id="wheel">
                             <button data-turn="-1" aria-label="Turn left">◀</button>

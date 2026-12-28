@@ -60,6 +60,7 @@ export function brickDrive(toy,sound) {
     const get=q=>toy.querySelector(q);
     const canvas=get('canvas'),go=get('#drive-go'),builder=get('#builder');
     const dashboard=get('#road'),counter=get('output');
+    const arrows=toy.querySelectorAll('[data-turn]');
     const seed=Math.floor(Math.random()*2**32);
     const view=cityView(canvas);
     if (!view) {
@@ -69,7 +70,20 @@ export function brickDrive(toy,sound) {
         return ()=>{};
     }
     let car,frame,last,region,items,gas=false,turn=0;
+    let pointer,pressed,braking;
     const keys=new Set();
+    function throttle(on) {
+        gas=on;
+        go.ariaPressed=String(gas);
+    }
+    function steer(direction) {
+        turn=direction;
+        for (const arrow of arrows) arrow.ariaPressed=String(Number(arrow.dataset.turn)===turn);
+    }
+    function release() {
+        pointer=null;
+        steer(0);
+    }
     function reset() {
         car={x:0,z:0,angle:0,speed:0,boost:0,stars:0};
         counter.textContent='★ 0';
@@ -78,14 +92,9 @@ export function brickDrive(toy,sound) {
     }
     function stop() {
         keys.clear();
-        turn=0;
+        release();
         car.speed=car.boost=0;
-        gas=false;
-        go.ariaPressed='false';
-    }
-    function toggle() {
-        gas=!gas;
-        go.ariaPressed=String(gas);
+        throttle(false);
     }
     function animate(now) {
         const dt=Math.max(0,Math.min(.05,(now-last)/1000));
@@ -119,7 +128,7 @@ export function brickDrive(toy,sound) {
         last=performance.now();
         animate(last);
     }
-    go.onclick=toggle;
+    go.onclick=()=>throttle(!gas);
     get('#drive-reset').onclick=reset;
     get('#build-mode').onclick=()=>{
         park();
@@ -127,18 +136,42 @@ export function brickDrive(toy,sound) {
         builder.hidden=false;
     };
     get('#drive-mode').onclick=start;
-    for (const button of toy.querySelectorAll('[data-turn]')) {
-        let pressed;
-        button.onpointerdown=e=>{
+    function aim(e) {
+        const r=canvas.getBoundingClientRect();
+        const x=(e.clientX-r.left)/r.width;
+        steer(x<1/3?-1:x>2/3?1:0);
+        if (turn) braking=false;
+    }
+    for (const control of [canvas,...arrows]) {
+        control.onpointerdown=e=>{
+            if (!e.isPrimary || e.button!==0 || pointer!=null) return;
+            pointer=e.pointerId;
             pressed=e.timeStamp;
-            button.setPointerCapture(e.pointerId);
-            turn=Number(button.dataset.turn);
+            control.setPointerCapture(pointer);
+            braking=false;
+            if (control===canvas) {
+                const r=canvas.getBoundingClientRect();
+                const y=(e.clientY-r.top)/r.height;
+                braking=gas && y>=.49 && y<.84;
+                aim(e);
+                throttle(true);
+            } else steer(Number(control.dataset.turn));
         };
-        button.onlostpointercapture=()=>{turn=0};
-        button.onclick=e=>{
-            if (!e.detail || e.timeStamp-pressed<75) car.angle+=Number(button.dataset.turn)*.2;
+        control.onpointerup=e=>{
+            if (pointer!==e.pointerId) return;
+            if (braking) throttle(false);
+            // A tap can start and end between animation frames.
+            if (e.timeStamp-pressed<90) car.angle+=turn*.2;
+            release();
+        };
+        control.onpointercancel=control.onlostpointercapture=e=>{
+            if (pointer===e.pointerId) release();
         };
     }
+    canvas.onpointermove=e=>{if (e.pointerId===pointer) aim(e)};
+    for (const arrow of arrows) arrow.onclick=e=>{
+        if (!e.detail) car.angle+=Number(arrow.dataset.turn)*.2;
+    };
     reset();
     return ()=>{
         const events=new AbortController();
@@ -146,8 +179,7 @@ export function brickDrive(toy,sound) {
         document.addEventListener('keydown',e=>{
             if (dashboard.hidden || e.repeat) return;
             if (e.key==='ArrowUp' || e.key==='ArrowDown') {
-                gas=e.key==='ArrowUp';
-                go.ariaPressed=String(gas);
+                throttle(e.key==='ArrowUp');
             } else if (e.key==='ArrowLeft' || e.key==='ArrowRight') keys.add(e.key);
             else return;
             e.preventDefault();

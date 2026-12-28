@@ -18,7 +18,7 @@ export function cometKarts(toy,sound) {
     const options = {signal:events.signal};
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const held = new Map();
-    let state, time, last, frame, tap, target, draw, deadline;
+    let state, time, last, frame, tap, target, draw, deadline, pressed;
     let attempt=0;
 
     function press(key,direction) {
@@ -51,7 +51,9 @@ export function cometKarts(toy,sound) {
         target=Math.max(-.86,Math.min(.86,(e.clientX-rect.left)/rect.width*2-1));
     }
     canvas.addEventListener('pointerdown',e=>{
-        if (!e.isPrimary) return;
+        if (!e.isPrimary || e.button!==0) return;
+        pressed=e.timeStamp;
+        press('track',0);
         canvas.setPointerCapture(e.pointerId);
         aim(e);
     },options);
@@ -59,6 +61,14 @@ export function cometKarts(toy,sound) {
         if (canvas.hasPointerCapture(e.pointerId)) aim(e);
     },options);
     canvas.addEventListener('lostpointercapture',()=>{target=null;},options);
+    canvas.addEventListener('click',e=>{
+        if (!state || state.done || (e.detail && e.timeStamp-pressed>160)) return;
+        aim(e);
+        const direction=Math.sign(target-state.x);
+        target=null;
+        press('track',direction);
+        tap={direction,until:Math.max(time,0)+.16};
+    },options);
     function keyboard(e) {
         const direction={ArrowLeft:-1,ArrowRight:1,a:-1,d:1}[e.key];
         if (!direction || !state || state.done || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -88,6 +98,7 @@ export function cometKarts(toy,sound) {
         const dt=Math.max(0,Math.min(.1,(now-last)/1000));
         last=now;
         time+=dt;
+        if (held.has('track') && time>=tap.until) press('track',0);
         if (time>0) {
             const steer=held.size ? [...held.values()].at(-1) : target!==null ?
                 Math.max(-1,Math.min(1,(target-state.x)*6)) : tap && time<tap.until ? tap.direction : 0;

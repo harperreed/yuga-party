@@ -115,10 +115,44 @@ try {
     assert.equal(await evaluate("document.querySelector('#pilot-go').ariaPressed"),'true');
     await browser('click','#home');
     await browser('click','[data-app=blocks]');
-    await browser('click','#drive-go');
+    await browser('click','#city-view');
+    const driving="document.querySelector('#drive-go').ariaPressed";
+    assert.equal(await evaluate(driving),'true','Clicking the road starts the car');
     await browser('wait','--fn',`document.querySelector('#road output').textContent==='★ 1'`);
+    await browser('click','#city-view');
+    assert.equal(await evaluate(driving),'false','Tap the car to brake');
+    const [left,right,y]=await evaluate(`(() => {
+        const r=document.querySelector('#city-view').getBoundingClientRect();
+        return [r.left+.15*r.width,r.right-.15*r.width,r.top+.4*r.height].map(Math.round);
+    })()`);
+    await browser('mouse','move',String(left),String(y));
+    await browser('mouse','down');
+    assert.equal(await evaluate(driving),'true','A side press starts driving too');
+    const steering="document.querySelector('#wheel [data-turn][aria-pressed=true]')?.dataset.turn ?? null";
+    assert.equal(await evaluate(steering),'-1','Hold the left side to turn');
+    await browser('mouse','move',String(right),String(y));
+    assert.equal(await evaluate(steering),'1','Drag across the road to turn right');
+    await browser('mouse','up');
+    assert.equal(await evaluate(steering),null,'Release steering without stopping the car');
     await browser('click','#drive-reset');
     await browser('wait','--fn',`document.querySelector('#road output').textContent==='★ 0'`);
+    await browser('click','#home');
+    await browser('click','[data-app=town]');
+    await browser('click','[data-town-tool=clear]');
+    for (const [tool,vehicle,row] of [['road','car',0],['rail','train',1]]) {
+        await browser('click','[data-town-tool='+tool+']');
+        const [start,end,top]=await evaluate(`(() => {
+            const r=document.querySelector('#town-grid').getBoundingClientRect();
+            return [r.left+r.width*.06,r.right-r.width*.06,r.top+r.height*(${row}+.5)/10].map(Math.round);
+        })()`);
+        await browser('mouse','move',String(start),String(top));
+        await browser('mouse','down');
+        await browser('mouse','move',String(end),String(top));
+        await browser('mouse','up');
+        const position=`document.querySelector('.town-${vehicle}').getBoundingClientRect().left`;
+        const left=await evaluate(position);
+        await browser('wait','--fn',`Math.abs(${position}-${left})>2`);
+    }
     await browser('click','#home');
     await browser('click','[data-app="sand"]');
     await browser('click','[data-material=oil]');
@@ -172,7 +206,7 @@ try {
     assert.equal(await evaluate('JSON.parse(localStorage.getItem("vogon-drive-v1")).stars'), 6);
     await browser('click', '#shell');
     await browser('wait', '--fn', 'document.querySelector("#pc")?.contentDocument?.querySelector("#running")?.textContent === "SHELL"');
-    console.log('Checked installation, captive Wi-Fi, offline desktop, Paint, Space Pilot, Brick City, Sand Lab, letters, sums, karts, story and DOS.');
+    console.log('Checked installation, captive Wi-Fi, offline desktop, Paint, Space Pilot, Brick City, Tiny Town, Sand Lab, letters, sums, karts, story and DOS.');
 } finally {
     server.close();
     await browser('close');
