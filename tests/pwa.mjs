@@ -268,6 +268,15 @@ try {
     assert.equal(await lot(12),'rail bridge','Pick up the other tab’s edit and its history');
     await browser('click','[data-town-tool=map]');
     await dragLots(719,700);
+    assert.equal(await evaluate("document.querySelectorAll('#town-grid button').length"),720,
+        'A map drag never enters building mode');
+    await browser('click','#map-center');
+    const mapLeft=()=>evaluate("document.querySelector('#town-grid').getBoundingClientRect().left");
+    const beforePan=await mapLeft();
+    await dragLots(372,370);
+    assert(await mapLeft()<beforePan-10,'Drag the zoomed map left');
+    await browser('click','#map-out');
+    await browser('click','#town-grid button:nth-child(720)');
     assert.equal(await lot(79),'grass','Pan to the corner without painting on the way');
     await browser('click','[data-town-tool=school]');
     await browser('click','#town-grid button:nth-child(80)');

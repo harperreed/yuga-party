@@ -1,6 +1,8 @@
 // ABOUTME: Build a little town by painting lots and connected transport lines.
 // ABOUTME: Give each road or railway a vehicle that follows its junctions and turns.
 
+import {mapControls} from './town-map.js';
+
 const blockWidth=8,blockHeight=10,blockSize=blockWidth*blockHeight;
 const columns=blockWidth*3,rows=blockHeight*3,capacity=columns*rows;
 const column=i=>i%columns;
@@ -416,8 +418,16 @@ export function tinyTown(toy,sound) {
         <button id="town-gift" aria-label="Landmarks" aria-expanded="false" aria-controls="town-prizes">${svg(giftBox)}</button>
         <button id="town-sky" aria-label="Night" aria-pressed="false">${svg(sunshine)}</button>
         </div>
-        <div id="town-field"><div id="town-board">
-        <div id="town-grid"></div><div id="town-map-frame" hidden></div></div>
+        <div id="town-nav" role="group" aria-label="City map" hidden>
+            <button id="map-out" aria-label="Zoom out">−</button>
+            <button id="map-in" aria-label="Zoom in">+</button>
+            <button id="map-center" aria-label="Back to town center">
+                ${svg('<path d="M32 4v56M4 32h56" stroke="#1865c7" stroke-width="6"/><circle cx="32" cy="32" r="19" stroke="#1865c7" fill="white" stroke-width="6"/><circle cx="32" cy="32" r="10" fill="#2880ed"/>')}
+            </button>
+            <button id="map-layers"></button>
+        </div>
+        <div id="town-field"><div id="town-board"><div id="town-world">
+        <div id="town-grid"></div><div id="town-map-frame" hidden></div></div></div>
         <div id="town-prizes" hidden role="group" aria-label="Town landmarks"></div></div>
         <div id="town-tools" role="group" aria-label="Building tools"></div>`;
     const board=toy.querySelector('#town-board'),grid=toy.querySelector('#town-grid');
@@ -425,7 +435,27 @@ export function tinyTown(toy,sound) {
     const count=toy.querySelector('#town-population'),wish=toy.querySelector('#town-wish');
     const sky=toy.querySelector('#town-sky');
     const outline=toy.querySelector('#town-map-frame');
-    let overview=false;
+    const world=toy.querySelector('#town-world'),nav=toy.querySelector('#town-nav');
+    const layers=nav.querySelector('#map-layers');
+    let overview=false,streets=true;
+    const navigation=mapControls(board,nav,framePosition,build);
+    layers.onclick=()=>{
+        navigation.cancel();
+        streets=!streets;
+        render();
+        sound('pop');
+    };
+    function framePosition(point) {
+        if (point) {
+            const index=(n,length)=>Math.min(length-1,Math.max(0,Math.floor(n*length)));
+            corner=focus(index(wide?point.y:point.x,columns)+columns*index(wide?point.x:point.y,rows));
+        }
+        const left=wide?row(corner)/rows:column(corner)/columns;
+        const top=wide?column(corner)/columns:row(corner)/rows;
+        outline.style.left=left*100+'%';
+        outline.style.top=top*100+'%';
+        return {x:left+1/6,y:top+1/6};
+    }
     const visible=i=>column(i)>=column(corner) && column(i)<column(corner)+blockWidth &&
         row(i)>=row(corner) && row(i)<row(corner)+blockHeight;
     const lotAt=slot=>overview?slot:corner+slot%blockWidth+Math.floor(slot/blockWidth)*columns;
@@ -620,15 +650,22 @@ export function tinyTown(toy,sound) {
     }
     function render() {
         const landscape=board.clientWidth>board.clientHeight;
-        if (landscape!==wide) release();
+        if (landscape!==wide || overview===nav.hidden) {
+            release();
+            navigation.reset();
+        }
         wide=landscape;
         const size=overview?capacity:blockSize;
         while (tiles.length<size) addTile(tiles.length);
         while (tiles.length>size) tiles.pop().remove();
         board.classList.toggle('overview',overview);
+        board.classList.toggle('streets',overview && streets);
+        toy.querySelector('#town-status').hidden=overview;
+        nav.hidden=!overview;
+        layers.ariaLabel=streets?'Show toy buildings':'Show street map';
+        layers.innerHTML=svg(picture(streets?'house':'map'));
         outline.hidden=!overview;
-        outline.style.left=100*(wide?row(corner)/rows:column(corner)/columns)+'%';
-        outline.style.top=100*(wide?column(corner)/columns:row(corner)/rows)+'%';
+        framePosition();
         warning.hidden=stored!==undefined && !pending;
         const city=neighborhood(town);
         count.textContent=city.population;
@@ -657,18 +694,23 @@ export function tinyTown(toy,sound) {
             else if (type!=='clear') b.ariaPressed=String(type===(overview?'map':selected));
         }
         const directions=wide?[columns,1,-columns,-1]:[1,columns,-1,-columns];
+        const pins=[];
         tiles.forEach((b,slot)=>{
             const i=lotAt(slot);
             const type=town[i];
-            const site=hinted?city.sites.has(i):!!landmarks[selected] && type==='grass';
+            const site=!overview && (hinted?city.sites.has(i):!!landmarks[selected] && type==='grass');
             b.classList.toggle('site',site);
+            const pin=overview && streets && (destinations.includes(type) || !!landmarks[type]) &&
+                !pins.some(p=>Math.abs(column(i)-column(p))<3 && Math.abs(row(i)-row(p))<3);
+            if (pin) pins.push(i);
+            b.classList.toggle('map-pin',pin);
             const family=city.homes.get(i);
             const people=family?1+family.trips.size:0;
             const kind=surface(type),crossing=kind==='crossing';
             const angles=key=>links(town,i,key).map(j=>directions.indexOf(j-i)*90);
             const connections=transport(type) || type==='pond'?angles(crossing?'road':kind):[];
             const rails=crossing?angles('rail'):[];
-            const layout=[i,overview,type,people,connections,rails].join('/');
+            const layout=[i,overview,pin,type,people,connections,rails].join('/');
             if (b.dataset.layout===layout) return;
             b.dataset.layout=layout;
             if (!overview && !reduced.matches && b.dataset.lot===String(i) && people>Number(b.dataset.people)) {
@@ -681,6 +723,7 @@ export function tinyTown(toy,sound) {
             const art=crossing?picture('road',i,connections)+picture('rail',i,rails):
                 picture(kind,i,connections,people);
             b.innerHTML=svg(bridges.has(type)?bridge(art):art);
+            if (pin) b.insertAdjacentHTML('beforeend','<i>'+svg(picture(type,i))+'</i>');
         });
         const next=traffic(town,fleet);
         for(const v of fleet) if (!next.includes(v)) v.el.remove();
@@ -688,7 +731,7 @@ export function tinyTown(toy,sound) {
         for(const v of fleet) {
             if (!v.el) {
                 v.el=vehicle(v.type);
-                board.append(v.el);
+                world.append(v.el);
             }
             position(v);
         }
@@ -704,7 +747,7 @@ export function tinyTown(toy,sound) {
                 const el=document.createElement('span');
                 el.className='town-walker';
                 el.innerHTML=svg(friend(home));
-                board.append(el);
+                world.append(el);
                 walker={el,home,trip:0,step:0,progress:0};
             } else {
                 const current=walker.paths[walker.trip];
@@ -750,21 +793,22 @@ export function tinyTown(toy,sound) {
         const r=grid.getBoundingClientRect();
         const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
         if (x<0||x>=1||y<0||y>=1) return release();
-        const width=overview?columns:blockWidth,height=overview?rows:blockHeight;
-        const i=lotAt(Math.floor((wide?y:x)*width)+Math.floor((wide?x:y)*height)*width);
+        const i=lotAt(Math.floor((wide?y:x)*blockWidth)+Math.floor((wide?x:y)*blockHeight)*blockWidth);
         // A wish, prize or dismissal takes exactly one tap, even if the finger slips.
-        const tap=overview || hinted || !prizes.hidden || landmarks[selected] ||
+        const tap=hinted || !prizes.hidden || landmarks[selected] ||
             (previous===undefined && selected!=='erase' && landmarks[town[i]]);
         build(i,previous);
         if (tap) release();
         else previous=i;
     }
     function release() {
+        navigation.cancel();
         if (edited) save();
         edited=false;
         previous=pointer=undefined;
     }
     grid.onpointerdown=e=>{
+        if (overview) return navigation.down(e);
         if (!e.isPrimary || e.button!==0 || pointer!==undefined) return;
         pointer=e.pointerId;
         grid.setPointerCapture(pointer);

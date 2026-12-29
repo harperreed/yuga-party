@@ -3,6 +3,7 @@
 
 import assert from 'node:assert/strict';
 import {stroke,traffic,move,neighborhood,readTown} from '../town.js';
+import {moveMap} from '../town-map.js';
 
 const lots=Array(80).fill('grass');
 stroke(lots,0,2,'road');
@@ -153,3 +154,11 @@ assert.equal(highway.at,719,'Drive from north to south on the last column');
 assert.equal(readTown(JSON.stringify({peak:600,maps:[lots,big]})).maps.length,2);
 assert.throws(()=>readTown(JSON.stringify({peak:2,maps:[big.slice(1)]})));
 console.log('Tiny Town cross-city routes and mixed-size history passed.');
+
+const start={x:.5,y:.5,zoom:1};
+const anchor={x:.75,y:.25};
+const zoomed=moveMap(start,anchor,anchor,2);
+assert.deepEqual(zoomed,{x:.625,y:.375,zoom:2},'Zoom about the fingers');
+assert.deepEqual(moveMap(zoomed,anchor,{x:.5,y:.5},2),{x:.75,y:.25,zoom:2},'Drag the city under the finger');
+assert.deepEqual(moveMap(zoomed,anchor,{x:-10,y:10},9),{x:.875,y:.125,zoom:4},'Keep the map in bounds');
+assert.deepEqual(moveMap(zoomed,anchor,anchor,.05),start,'Fit all lots at minimum zoom');

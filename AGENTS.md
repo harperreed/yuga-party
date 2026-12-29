@@ -35,6 +35,9 @@ It checks bricks.js for towns, steering, brakes, stars, speed pads and switching
 It checks town.js and town.css for wishes, growth, night, erasing, Clear, Undo and leaving the town through Home.
 It checks Redo, new edits after Undo and continuous journeys during building.
 It checks the 720-lot city map, distant edits and wish navigation. The offline test moves across the city and rotates the view.
+Run `node tests/town.mjs` for zoom bounds and finger positions in town-map.js.
+The browser checks switch layers and centre the street map. The offline check drags the gold frame and pans after zooming.
+Pinch in and out. Drag back to the start, cancel a touch and turn the phone. Check that no tile changes.
 Check the folded map key in town.css at 320, 390, 568, 844 and 1280 pixels.
 The Tiny Town unit check covers cross-city trips and saves with both 80- and 720-lot maps.
 It checks prize thresholds, placement, playback and erasing a landmark during a show.
