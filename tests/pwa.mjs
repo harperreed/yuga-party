@@ -139,6 +139,34 @@ try {
     await browser('click','#home');
     await browser('set','viewport','390','844');
     await browser('click','[data-app=town]');
+    const dragLots=async (from,to)=>{
+        const point=i=>evaluate(`(() => {
+            const b=document.querySelectorAll('#town-grid button')[${i}].getBoundingClientRect();
+            return [Math.round(b.x+b.width/2),Math.round(b.y+b.height/2)];
+        })()`);
+        await browser('mouse','move',...(await point(from)).map(String));
+        await browser('mouse','down');
+        await browser('mouse','move',...(await point(to)).map(String));
+        await browser('mouse','up');
+    };
+    const lot=i=>evaluate(`document.querySelectorAll('#town-grid button')[${i}].dataset.tile`);
+    await browser('click','[data-town-tool=road]');
+    await dragLots(49,73);
+    assert.equal(await lot(57),'road','Extend a road in one fast gesture');
+    await browser('click','[data-town-tool=undo]');
+    assert.equal(await lot(49),'road');
+    assert.equal(await lot(57),'grass');
+    await browser('click','#town-gift');
+    await dragLots(0,1);
+    assert.equal(await lot(1),'grass','Closing the prize box cannot paint');
+    await browser('click','#town-wish');
+    await dragLots(2,10);
+    assert.equal(await lot(10),'rail','A wish places one building even if the finger slides');
+    await browser('click','#town-gift');
+    await browser('click','[data-landmark=wheel]');
+    await browser('click','#town-grid button:nth-child(57)');
+    await browser('click','#town-grid button:nth-child(57)');
+    assert.equal(await evaluate("document.querySelector('.town-show').dataset.show"),'wheel');
     await browser('click','[data-town-tool=clear]');
     await browser('reload');
     await browser('click','[data-app=town]');
@@ -146,6 +174,10 @@ try {
         'Remember a cleared city across offline reloads');
     await browser('click','[data-town-tool=undo]');
     assert(await evaluate("!!document.querySelector('#town .town-train')"),'Undo a clear across reloads');
+    assert(await evaluate("!!document.querySelector('#town [data-tile=wheel]')"),'Restore the wheel too');
+    await browser('click','#town-gift');
+    assert(await evaluate("!document.querySelector('[data-landmark=wheel]').disabled"),'Remember the prize offline');
+    await browser('click','#town-gift');
     await browser('click','[data-town-tool=clear]');
     for (const [tool,vehicle,row] of [['road','car',0],['rail','train',1]]) {
         await browser('click','[data-town-tool='+tool+']');

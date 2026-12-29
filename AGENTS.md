@@ -16,6 +16,7 @@ It plays the desktop, Paint, Space Pilot, Sand Lab, Letter Patrol, Star Sums, st
 It draws and erases in paint.js and visits the Moon in pilot.js.
 It clicks the road, brakes, drags to steer and resets the trip in bricks.js and city-view.js.
 It draws a street and railway in town.js and checks traffic, family trips and restoring edits offline.
+It checks that drags extend a road, place a single wish and dismiss prizes without painting.
 Run `node tests/town.mjs` for routes, crossings, split railways, family growth, hints and save validation in town.js.
 It checks that a mouse click pours sand and D tilts it right in sand.js.
 It checks that Letter Patrol clears consecutive shots with reduced motion in letters.js and computer.css.
@@ -31,6 +32,7 @@ It checks paint.js and paint.css for fill, Clear, Undo and keeping the paper thr
 It checks pilot.js and pilot.css for manual flight, the map, docking at 18 destinations and Stop.
 It checks bricks.js for towns, steering, brakes, stars, speed pads and switching to the builder.
 It checks town.js and town.css for wishes, growth, night, erasing, Clear, Undo and leaving the town through Home.
+It checks prize thresholds, placement, playback and erasing a landmark during a show.
 Use a fresh origin for this test. It writes a Tiny Town save.
 Drive through a town in city-view.js. Check the car, stars and signs at 390 and 1280 pixels.
 It checks race.js for steering, rail contact, boosts, star counts, passing and the finish.

@@ -32,6 +32,9 @@ Build next door or connect places with streets or tracks. Families travel betwee
 Streets and tracks cross. Cars and trains follow their own routes. A pair of matching lots starts a vehicle.
 Tap the child's wish to pick the matching picture and light up lots that help.
 Tap the sun to light the windows at night. Tap the moon to bring back the sun.
+Open the gift to see landmarks. Earn the wheel at 5 residents, the castle at 12 and the rocket at 20.
+Place a landmark on grass. Tap it to spin the wheel, set off fireworks or launch the rocket.
+Keep earned landmarks when the town shrinks or clears.
 Use the eraser on one lot or the bin on the whole town. Undo restores the last stroke or clear.
 Keep the town and the last 32 edits on this device. If storage fails, keep playing in memory.
 

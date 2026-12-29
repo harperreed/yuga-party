@@ -198,6 +198,7 @@ async function run() {
     tap('#build-mode');
     check(cell.ariaPressed === 'true', 'Construction survives app switching');
     home();
+    check(frame.contentWindow.localStorage.getItem('vogon-town-v1')===null,'Use a fresh test origin for Tiny Town');
     open('town');
     const build=tool=>tap('[data-town-tool="'+tool+'"]');
     const lots=all('#town-grid button');
@@ -215,6 +216,7 @@ async function run() {
     check(lots[2].classList.contains('site') && !lots[79].classList.contains('site'),'Light up open lots along the railway');
     lots[2].click();
     check(count()===6 && lots[18].dataset.people==='3','Both homes grow when the train reaches the bakery');
+    check(!get('#town-grid .site'),'Put the gold plus signs away after building');
     check(get('.town-walker'),'Show neighbours making trips');
     build('school');
     lots[3].click();
@@ -225,6 +227,40 @@ async function run() {
     check(get('#town').classList.contains('night') && get('#town-sky').ariaPressed==='true','Turn the street lights on');
     tap('#town-sky');
     check(!get('#town').classList.contains('night'),'Bring the sun back');
+    const prize=name=>get('[data-landmark="'+name+'"]');
+    tap('#town-gift');
+    check(!prize('wheel').disabled && prize('castle').disabled && prize('rocket').disabled,'Unlock just the wheel for ten residents');
+    tap('[data-landmark=wheel]');
+    lots[18].click();
+    check(lots[18].dataset.tile==='house','A prize cannot flatten a home');
+    lots[56].click();
+    check(lots[56].dataset.tile==='wheel','Place a wheel');
+    build('house');
+    check(!get('#town-grid .site'),'Switching away from a prize clears every placement hint');
+    lots[56].click();
+    check(lots[56].dataset.tile==='wheel' && get('.town-show'),'Tap the wheel to play');
+    lots[42].click();
+    lots[41].click();
+    check(count()===20,'Grow along the railway');
+    for (const [type,i] of [['castle',57],['rocket',58]]) {
+        tap('#town-gift');
+        tap('[data-landmark="'+type+'"]');
+        lots[i].click();
+        lots[i].click();
+        check(lots[i].dataset.tile===type && get('.town-show').dataset.show===type,'Play with the '+type);
+    }
+    if (!frame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        check(get('.town-show .spaceship').getAnimations().length,'Lift the rocket off the pad');
+    }
+    build('erase');
+    lots[58].click();
+    check(!get('.town-show') && lots[58].dataset.tile==='grass','Erase a rocket during flight');
+    build('undo');
+    for(let i=0;i<5;i++) build('undo');
+    check(count()===10 && !get('[data-tile=rocket]'),'Tap a prize without spending an undo step');
+    tap('#town-gift');
+    check(!prize('rocket').disabled,'Keep prizes after the town gets smaller');
+    tap('#town-gift');
     build('house');
     lots[0].click();
     build('park');

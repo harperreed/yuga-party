@@ -68,9 +68,10 @@ lots.fill('house');
 assert.equal(census().wish,null,'No hint to overwrite a full map');
 console.log('Tiny Town families, journeys, growth and building hints passed.');
 
-const saved=JSON.stringify([lots,Array(80).fill('grass')]);
-assert.deepEqual(readTown(saved)[0],lots);
-for (const invalid of ['{','[]','[["road"]]',JSON.stringify([Array(80).fill('bogus')])]) {
+const saved=JSON.stringify({peak:80,maps:[lots,Array(80).fill('grass')]});
+assert.deepEqual(readTown(saved),{peak:80,maps:[lots,Array(80).fill('grass')]});
+for (const invalid of ['{','[]','{"peak":0,"maps":[["road"]]}',JSON.stringify({peak:0,maps:[Array(80).fill('bogus')]}),
+    JSON.stringify({peak:-1,maps:[lots]})]) {
     assert.throws(()=>readTown(invalid));
 }
 
@@ -93,3 +94,8 @@ assert.equal(traffic(lots).length,2,'The rail ends are isolated and the road spl
 stroke(lots,9,13,'road');
 stroke(lots,3,19,'rail');
 assert.equal(lots[11],'crossing','Lay the track last too');
+lots[12]='castle';
+stroke(lots,11,14,'rail');
+assert.equal(lots[12],'castle','A fast swipe cannot remove a prize');
+stroke(lots,11,14,'grass');
+assert.equal(lots[12],'grass','Erase a prize on purpose');
