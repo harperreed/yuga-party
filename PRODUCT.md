@@ -30,13 +30,17 @@ Tap the train picture. Pick a tool and tap or drag across the grass.
 Each home starts with one resident. Add a park, bakery, school or pond to welcome another resident for each kind.
 Build next door or connect places with streets or tracks. Families travel between home and the places they can reach.
 Streets and tracks cross. Cars and trains follow their own routes. A pair of matching lots starts a vehicle.
+Draw a road or railway across a pond to build a bridge. Painting water under a route works too.
+Keep the pond within reach of families. Stop drawing at the edge of the map or when the screen turns.
 Tap the child's wish to pick the matching picture and light up lots that help.
 Tap the sun to light the windows at night. Tap the moon to bring back the sun.
 Open the gift to see landmarks. Earn the wheel at 5 residents, the castle at 12 and the rocket at 20.
 Place a landmark on grass. Tap it to spin the wheel, set off fireworks or launch the rocket.
 Keep earned landmarks when the town shrinks or clears.
-Use the eraser on one lot or the bin on the whole town. Undo restores the last stroke or clear.
-Keep the town and the last 32 edits on this device. If storage fails, keep playing in memory.
+Use the eraser on one lot or the bin on the whole town. The arrows undo and redo strokes and clears.
+Keep the town and 32 edits on this device, including Redo after a reload.
+Pick up saved edits from another tab while idle. Never overwrite a conflicting save.
+If storage fails, show “Not saved” and keep playing in memory.
 
 ## Space Pilot
 

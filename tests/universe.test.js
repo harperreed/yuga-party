@@ -206,6 +206,21 @@ async function run() {
     check(get('#town .town-train') && get('#town .town-car'),'Show a starter railway and street');
     const count=()=>Number(get('#town-population')?.textContent);
     check(count()===4,'Two families enjoy the starter park');
+    const firstWalker=get('.town-walker');
+    const firstRail=lots[10].firstChild;
+    build('pond');
+    check(firstWalker.isConnected && firstRail.isConnected,'Changing tools keeps journeys and streets in place');
+    lots[49].click();
+    check(lots[49].dataset.tile==='road bridge' && get('.town-car'),'Build a working bridge under a car');
+    check(firstWalker.isConnected,'A bridge across town does not send a walker home');
+    build('undo');
+    check(lots[49].dataset.tile==='road','Undo restores the bank');
+    build('redo');
+    check(lots[49].dataset.tile==='road bridge','Redo restores the bridge');
+    build('undo');
+    build('road');
+    lots[49].click();
+    check(!get('[data-town-tool=redo]').disabled,'A no-op preserves Redo');
     const status=get('#town-status').getBoundingClientRect();
     check(all('#town-status svg').every(icon=>{
         const rect=icon.getBoundingClientRect();
@@ -216,6 +231,7 @@ async function run() {
     check(lots[2].classList.contains('site') && !lots[79].classList.contains('site'),'Light up open lots along the railway');
     lots[2].click();
     check(count()===6 && lots[18].dataset.people==='3','Both homes grow when the train reaches the bakery');
+    check(get('[data-town-tool=redo]').disabled,'Building after Undo starts a new path');
     check(!get('#town-grid .site'),'Put the gold plus signs away after building');
     check(get('.town-walker'),'Show neighbours making trips');
     build('school');
@@ -276,6 +292,9 @@ async function run() {
     build('undo');
     check(get('#town .town-train') && get('#town .town-car'),'Undo restores both routes');
     check(lots[1].dataset.tile==='park','Recover the whole town after Clear');
+    build('redo');
+    check(lots.every(lot=>lot.dataset.tile==='grass'),'Redo clears exactly once');
+    build('undo');
     home();
     open('town');
     check(get('#town-grid button').dataset.tile==='house','Keep the town through Home');

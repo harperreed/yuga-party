@@ -3,14 +3,26 @@
 
 const column=i=>i%8;
 const row=i=>Math.floor(i/8);
+const routes=['road','rail','crossing'];
+const bridges=new Map(routes.map(type=>[type+' bridge',type]));
+const wet=type=>type==='pond'||bridges.has(type);
+const surface=type=>bridges.get(type) || type;
+const transport=type=>routes.includes(surface(type));
+
+function overlay(lot,tool) {
+    if (landmarks[lot] && tool!=='grass') return lot;
+    if (tool==='pond' && transport(lot)) return surface(lot)+' bridge';
+    if (!transport(tool)) return tool;
+    const line=transport(lot) && surface(lot)!==tool?'crossing':tool;
+    return wet(lot)?line+' bridge':line;
+}
 
 export function stroke(lots,from,to,type) {
     // Walk through cell edges so even a diagonal swipe leaves a continuous route.
     const dx=column(to)-column(from),dy=row(to)-row(from);
     let x=0,y=0;
     function paint(i) {
-        if (landmarks[lots[i]] && type!=='grass') return;
-        lots[i]=transport(type) && transport(lots[i]) && lots[i]!==type?'crossing':type;
+        lots[i]=overlay(lots[i],type);
     }
     paint(from);
     while (from!==to) {
@@ -29,22 +41,23 @@ function beside(i) {
     return [column(i)<7?i+1:-1,i+8,column(i)?i-1:-1,i-8].filter(j=>j>=0 && j<80);
 }
 function links(lots,i,type) {
-    return beside(i).filter(j=>lots[j]===type || (transport(type) && lots[j]==='crossing'));
+    return beside(i).filter(j=>type==='pond'?wet(lots[j]):
+        surface(lots[j])===type || surface(lots[j])==='crossing');
 }
 
 const destinations=['park','bakery','school','pond'];
-const transport=type=>type==='road'||type==='rail'||type==='crossing';
 
 // Start at the front door. Keep the shortest walk or ride to each kind of place.
 function journeys(lots,home) {
     const paths=new Map([[home,[home]]]),trips=new Map(),sites=new Set();
     for (const [here,path] of paths) {
         for (const next of beside(here)) {
-            const type=lots[next];
+            const type=surface(lots[next]);
+            const place=wet(lots[next])?'pond':type;
             if (type==='grass') sites.add(next);
-            if (destinations.includes(type) && !trips.has(type)) trips.set(type,[...path,next]);
+            if (destinations.includes(place) && !trips.has(place)) trips.set(place,[...path,next]);
             if (transport(type) && !paths.has(next) &&
-                (here===home || type===lots[here] || type==='crossing' || lots[here]==='crossing')) {
+                (here===home || type===surface(lots[here]) || type==='crossing' || surface(lots[here])==='crossing')) {
                 paths.set(next,[...path,next]);
             }
         }
@@ -84,7 +97,8 @@ export function traffic(lots,previous=[]) {
         const active=previous.find(v=>v.type===type && route.has(v.at) && route.has(v.next));
         fleet.push(active || {type,at:i,next:links(lots,i,type)[0],progress:0});
     }
-    lots.forEach((type,i)=>{
+    lots.forEach((lot,i)=>{
+        const type=surface(lot);
         if (type==='road' || type==='crossing') start('road',i);
         if (type==='rail' || type==='crossing') start('rail',i);
     });
@@ -252,6 +266,7 @@ function picture(type,i=0,angles=[],people=1) {
     if (transport(type)) return route(type,angles.length?angles:[0,180]);
     if (type==='erase') return '<path d="M6 39 36 6l22 18-28 30H19Z" fill="#ff7894"/><path d="M6 39 18 26l22 17-10 11H19Z" fill="white"/><path d="M6 39 36 6l22 18-28 30H19ZM26 54h31" stroke="#342955" stroke-width="4"/>';
     if (type==='undo') return '<path d="M24 9 9 24l15 15M11 24h28a15 15 0 0 1 0 30H27" stroke="#342955" stroke-width="8"/>';
+    if (type==='redo') return '<g transform="translate(64 0) scale(-1 1)">'+picture('undo')+'</g>';
     if (type==='clear') return '<path d="M14 20h36l-4 37H18Z" fill="#fff"/><path d="M9 17h46M24 16V7h16v9M27 28v18m10 0V28" stroke="#342955" stroke-width="6"/>';
     return i%4===0 ? '<path d="M20 39 16 32m4 7 5-9" stroke="#599a48" stroke-width="3"/>' :
         i%7===0 ? '<circle cx="43" cy="17" r="4" fill="#fff8cf"/><circle cx="36" cy="24" r="3" fill="#ffeb79"/>' : '';
@@ -275,17 +290,24 @@ function vehicle(type) {
     return el;
 }
 
+function bridge(deck) {
+    return '<rect width="64" height="64" fill="#40bded"/>'+
+        '<path d="M4 5h8m35 53h12M5 60h3m42-55h7" stroke="#b1ecff" stroke-width="3"/>'+deck;
+}
+
 const saveKey='vogon-town-v1';
-const palette=['house','road','rail','park','pond','bakery','school','erase','undo','clear'];
-const lotTypes=new Set(['grass','house','road','rail','crossing',...destinations,...Object.keys(landmarks)]);
+const palette=['house','road','rail','park','pond','bakery','school','erase','undo','redo','clear'];
+const maxEdits=32;
+const lotTypes=new Set(['grass','house',...routes,...bridges.keys(),...destinations,...Object.keys(landmarks)]);
 
 export function readTown(text) {
-    const {peak,maps}=JSON.parse(text);
-    if (!Number.isInteger(peak) || peak<0 || peak>400 || !Array.isArray(maps) || !maps.length || maps.length>33 ||
-        maps.some(map=>!Array.isArray(map) || map.length!==80 || map.some(type=>!lotTypes.has(type)))) {
+    const {peak,maps,redo=[]}=JSON.parse(text);
+    if (!Number.isInteger(peak) || peak<0 || peak>400 || !Array.isArray(maps) || !maps.length ||
+        !Array.isArray(redo) || maps.length+redo.length>maxEdits+1 ||
+        [...maps,...redo].some(map=>!Array.isArray(map) || map.length!==80 || map.some(type=>!lotTypes.has(type)))) {
         throw Error('Invalid Tiny Town map');
     }
-    return {peak,maps};
+    return redo.length?{peak,maps,redo}:{peak,maps};
 }
 
 function starter() {
@@ -297,32 +319,35 @@ function starter() {
     return town;
 }
 
-let town,history,stored,peak=0;
+let town,history=[],redo=[],stored,peak=0,pending=false;
 function load() {
-    if (town) return;
+    if (pending) return;
     try {
-        stored=localStorage.getItem(saveKey);
-        history=[];
-        if (stored!==null) ({peak,maps:history}=readTown(stored));
+        const text=localStorage.getItem(saveKey);
+        if (town && text===stored) return;
+        const state=text===null?{peak:0,maps:[]}:readTown(text);
+        stored=text;
+        peak=state.peak;
+        history=state.maps;
+        redo=state.redo || [];
+        town=history.pop() || starter();
     } catch {
         // Keep playing in memory. Leave unreadable data alone.
         stored=undefined;
-        history=[];
+        town??=starter();
     }
-    town=history.pop() || starter();
 }
-function save() {
-    if (stored===undefined) return;
+function saveTown() {
+    pending=true;
     try {
-        if (localStorage.getItem(saveKey)!==stored) {
-            stored=undefined;
-            return;
-        }
-        const text=JSON.stringify({peak,maps:[...history,town]});
+        // Don't replace a different tab's work or a save we couldn't read.
+        if (stored===undefined || localStorage.getItem(saveKey)!==stored) return;
+        const text=JSON.stringify({peak,maps:[...history,town],redo});
         localStorage.setItem(saveKey,text);
         stored=text;
+        pending=false;
     } catch {
-        stored=undefined;
+        // Retry on the next edit or when leaving the game.
     }
 }
 
@@ -331,7 +356,9 @@ export function tinyTown(toy,sound) {
     load();
     toy.classList.remove('night');
     toy.innerHTML=`<div id="town-status">
-        <div>${svg(friend(1))}<output id="town-population" aria-label="Residents"></output></div>
+        <div>${svg(friend(1))}<output id="town-population" aria-label="Residents"></output>
+            <small id="town-save-warning" role="status" hidden>⚠ Not saved</small>
+        </div>
         <button id="town-wish">${svg(friend(0))}<b></b></button>
         <button id="town-gift" aria-label="Landmarks" aria-expanded="false" aria-controls="town-prizes">${svg(giftBox)}</button>
         <button id="town-sky" aria-label="Night" aria-pressed="false">${svg(sunshine)}</button>
@@ -344,6 +371,11 @@ export function tinyTown(toy,sound) {
     const tools=toy.querySelector('#town-tools');
     const count=toy.querySelector('#town-population'),wish=toy.querySelector('#town-wish');
     const sky=toy.querySelector('#town-sky');
+    const warning=toy.querySelector('#town-save-warning');
+    function save() {
+        saveTown();
+        warning.hidden=!pending;
+    }
     let hinted=false,walkers=[];
     const gift=toy.querySelector('#town-gift'),prizes=toy.querySelector('#town-prizes');
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -352,6 +384,7 @@ export function tinyTown(toy,sound) {
         gift.ariaExpanded=String(open);
     }
     gift.onclick=()=>{
+        release();
         shelf(prizes.hidden);
         gift.classList.remove('ready');
         sound('pop');
@@ -361,6 +394,7 @@ export function tinyTown(toy,sound) {
         key.dataset.landmark=type;
         key.innerHTML=svg(landmark(type))+'<b></b>';
         key.onclick=()=>{
+            release();
             selected=type;
             hinted=false;
             shelf(false);
@@ -420,6 +454,7 @@ export function tinyTown(toy,sound) {
         stage.remove();
     }
     wish.onclick=()=>{
+        release();
         if (!wish.dataset.wish) return;
         shelf(false);
         selected=wish.dataset.wish;
@@ -449,11 +484,14 @@ export function tinyTown(toy,sound) {
         b.ariaLabel=b.title=type[0].toUpperCase()+type.slice(1);
         b.innerHTML=svg(picture(type));
         b.onclick=()=>{
+            release();
             shelf(false);
             stopShow();
-            if (type==='undo') {
-                if (!history.length) return;
-                town.splice(0,80,...history.pop());
+            if (type==='undo' || type==='redo') {
+                const [from,to]=type==='undo'?[history,redo]:[redo,history];
+                if (!from.length) return;
+                to.push(town);
+                town=from.pop();
                 save();
             } else if (type==='clear') {
                 if (!town.some(t=>t!=='grass')) return;
@@ -469,7 +507,8 @@ export function tinyTown(toy,sound) {
     }
 
     function remember(before=town.slice()) {
-        if (history.length>=32) history.shift();
+        redo.length=0;
+        if (history.length>=maxEdits) history.shift();
         history.push(before);
     }
     function build(i,from) {
@@ -499,7 +538,10 @@ export function tinyTown(toy,sound) {
         if (pointer===undefined) save();
     }
     function render() {
-        wide=board.clientWidth>board.clientHeight;
+        const landscape=board.clientWidth>board.clientHeight;
+        if (landscape!==wide) release();
+        wide=landscape;
+        warning.hidden=stored!==undefined && !pending;
         const city=neighborhood(town);
         count.textContent=city.population;
         for (const key of prizes.children) {
@@ -523,27 +565,32 @@ export function tinyTown(toy,sound) {
         for(const b of tools.children) {
             const type=b.dataset.townTool;
             if (type==='undo') b.disabled=!history.length;
+            else if (type==='redo') b.disabled=!redo.length;
             else if (type!=='clear') b.ariaPressed=String(type===selected);
         }
         tiles.forEach((b,i)=>{
             const type=town[i];
             const site=hinted?city.sites.has(i):!!landmarks[selected] && type==='grass';
             b.classList.toggle('site',site);
-            const route=transport(type) || type==='pond';
             const family=city.homes.get(i);
             const people=family?1+family.trips.size:0;
-            if (!route && b.dataset.tile===type && Number(b.dataset.people)===people) return;
+            const kind=surface(type),crossing=kind==='crossing';
+            const directions=wide?[8,1,-8,-1]:[1,8,-1,-8];
+            const angles=key=>links(town,i,key).map(j=>directions.indexOf(j-i)*90);
+            const connections=transport(type) || type==='pond'?angles(crossing?'road':kind):[];
+            const rails=crossing?angles('rail'):[];
+            const layout=[type,people,connections,rails].join('/');
+            if (b.dataset.layout===layout) return;
+            b.dataset.layout=layout;
             if (!reduced.matches && people>Number(b.dataset.people)) {
                 b.animate([{transform:'scale(.8)'},{transform:'scale(1.13)'},{transform:'none'}],360);
             }
-            const directions=wide?[8,1,-8,-1]:[1,8,-1,-8];
-            const angles=kind=>links(town,i,kind).map(j=>directions.indexOf(j-i)*90);
             b.dataset.tile=type;
             b.dataset.people=people;
             b.ariaLabel=`${type}, lot ${i+1}`+(people?', residents '+people:'');
-            b.innerHTML=svg(type==='crossing'?
-                picture('road',i,angles('road'))+picture('rail',i,angles('rail')):
-                picture(type,i,route?angles(type):[],people));
+            const art=crossing?picture('road',i,connections)+picture('rail',i,rails):
+                picture(kind,i,connections,people);
+            b.innerHTML=svg(bridges.has(type)?bridge(art):art);
         });
         const next=traffic(town,fleet);
         for(const v of fleet) if (!next.includes(v)) v.el.remove();
@@ -555,19 +602,30 @@ export function tinyTown(toy,sound) {
             }
             position(v);
         }
-        for (const walker of walkers) walker.el.remove();
+        // Keep an active journey when its path still exists after a build or turn.
+        const active=walkers;
         walkers=[];
         for (const [home,family] of city.homes) {
             if (!family.trips.size || walkers.length>=6) continue;
-            const el=document.createElement('span');
-            el.className='town-walker';
-            el.innerHTML=svg(friend(home));
-            board.append(el);
             const paths=[...family.trips.values()].sort((a,b)=>b.length-a.length);
-            const walker={el,paths,trip:0,step:0,progress:0};
+            let walker=active.find(w=>w.home===home);
+            if (!walker) {
+                const el=document.createElement('span');
+                el.className='town-walker';
+                el.innerHTML=svg(friend(home));
+                board.append(el);
+                walker={el,home,trip:0,step:0,progress:0};
+            } else {
+                const current=walker.paths[walker.trip];
+                const trip=paths.findIndex(path=>path.length===current.length && path.every((p,j)=>p===current[j]));
+                if (trip===-1) walker.trip=walker.step=walker.progress=0;
+                else walker.trip=trip;
+            }
+            walker.paths=paths;
             walkers.push(walker);
             walk(walker,0);
         }
+        for (const w of active) if (!walkers.includes(w)) w.el.remove();
     }
     function walk(w,dt) {
         w.progress+=dt*1.1;
@@ -597,7 +655,7 @@ export function tinyTown(toy,sound) {
         if (pointer!==e.pointerId) return;
         const r=grid.getBoundingClientRect();
         const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-        if (x<0||x>=1||y<0||y>=1) return;
+        if (x<0||x>=1||y<0||y>=1) return release();
         const i=Math.floor((wide?y:x)*8)+Math.floor((wide?x:y)*10)*8;
         // A wish, prize or dismissal takes exactly one tap, even if the finger slips.
         const tap=hinted || !prizes.hidden || landmarks[selected] ||
@@ -618,7 +676,36 @@ export function tinyTown(toy,sound) {
         draw(e);
     };
     grid.onpointermove=draw;
-    grid.onlostpointercapture=release;
+    grid.onpointerup=grid.onpointercancel=grid.onlostpointercapture=e=>{
+        if (e.pointerId===pointer) release();
+    };
+    function suspend() {
+        if (pending && !edited) save();
+        release();
+    }
+    function sync() {
+        if (edited || pending) return;
+        const before=stored;
+        load();
+        if (stored===before) return;
+        release();
+        if (landmarks[selected]>peak) selected='house';
+        if (hinted) selected=neighborhood(town).wish || selected;
+        stopShow();
+        render();
+    }
+    const events=new AbortController();
+    const options={signal:events.signal};
+    window.addEventListener('pagehide',suspend,options);
+    window.addEventListener('blur',suspend,options);
+    window.addEventListener('pageshow',sync,options);
+    window.addEventListener('storage',e=>{
+        if (e.key===saveKey || e.key===null) sync();
+    },options);
+    document.addEventListener('visibilitychange',()=>{
+        if (document.hidden) suspend();
+        else sync();
+    },options);
     function animate(now) {
         const dt=Math.min(.1,(now-(last??now))/1000);
         last=now;
@@ -634,10 +721,11 @@ export function tinyTown(toy,sound) {
     render();
     frame=requestAnimationFrame(animate);
     return ()=>{
+        events.abort();
         observer.disconnect();
         stopShow();
         cancelAnimationFrame(frame);
-        release();
+        suspend();
         toy.replaceChildren();
     };
 }
