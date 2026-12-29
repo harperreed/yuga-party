@@ -108,6 +108,8 @@ Keep Tiny Town lots square. Use picture keys and show traffic on connected roads
 Mark the current 8 by 10 lots with a gold outline on the city map. Map taps only move the view.
 In map mode, put zoom, the blue target and the other layer's picture above the map.
 Keep pins apart. A pinch or drag stays in the map until the next tap.
+Start a pinch on the building board at the same scale, with toy buildings.
+Once one finger starts a stroke, keep painting until that finger lifts.
 Keep blue water visible under bridges. Pair the Undo and Redo arrows and leave a gap before the bin.
 If the town cannot save, put a small warning below the resident count.
 Match the child's wish to a picture key. Mark open lots with gold plus signs.

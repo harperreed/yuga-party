@@ -15,7 +15,7 @@ export function moveMap(view,from,to,scale) {
     return {x:axis('x'),y:axis('y'),zoom};
 }
 
-export function mapControls(board,bar,focus,visit) {
+export function mapControls(board,bar,focus,visit,explore) {
     const world=board.querySelector('#town-world');
     const plus=bar.querySelector('#map-in'),minus=bar.querySelector('#map-out');
     const fingers=new Map();
@@ -46,6 +46,10 @@ export function mapControls(board,bar,focus,visit) {
         fingers.clear();
         board.classList.remove('dragging');
     }
+    function capture(e) {
+        fingers.set(e.pointerId,e);
+        board.setPointerCapture(e.pointerId);
+    }
     function down(e) {
         if (e.button!==0 || fingers.size>=2) return;
         if (!fingers.size) {
@@ -53,8 +57,7 @@ export function mapControls(board,bar,focus,visit) {
             pressed=e.target.closest('[data-lot]')?.dataset.lot;
             anchor=e;
         } else dragged=true;
-        fingers.set(e.pointerId,e);
-        board.setPointerCapture(e.pointerId);
+        capture(e);
     }
     function move(e) {
         if (!fingers.has(e.pointerId)) return;
@@ -73,6 +76,7 @@ export function mapControls(board,bar,focus,visit) {
         }
     }
     function up(e) {
+        if (e.type==='lostpointercapture' && e.target!==board) return;
         if (!fingers.has(e.pointerId)) return;
         if (e.type!=='pointerup') dragged=true;
         else if (!dragged) move(e);
@@ -93,8 +97,10 @@ export function mapControls(board,bar,focus,visit) {
         show({...middle,zoom:2});
     };
     board.addEventListener('wheel',e=>{
-        if (bar.hidden || !e.deltaY) return;
+        if (!e.deltaY || (bar.hidden && !e.ctrlKey)) return;
         e.preventDefault();
+        // Trackpads send a pinch as a wheel event with Control held.
+        if (bar.hidden) show(explore());
         cancel();
         const at=point(e);
         const delta=e.deltaY*(e.deltaMode===0?1:32);
@@ -102,7 +108,13 @@ export function mapControls(board,bar,focus,visit) {
     },{passive:false});
     board.onpointermove=move;
     board.onpointerup=board.onpointercancel=board.onlostpointercapture=up;
-    return {down,cancel,reset(){
+    function pinch(first,second) {
+        show(explore());
+        dragged=true;
+        capture(first);
+        capture(second);
+    }
+    return {down,cancel,pinch,reset(){
         cancel();
         show(full);
     }};

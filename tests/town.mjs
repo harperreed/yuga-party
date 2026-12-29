@@ -2,7 +2,7 @@
 // ABOUTME: Run with node tests/town.mjs without opening a browser.
 
 import assert from 'node:assert/strict';
-import {stroke,traffic,move,neighborhood,readTown} from '../town.js';
+import {stroke,traffic,move,neighborhood,readTown,buildingView} from '../town.js';
 import {moveMap} from '../town-map.js';
 
 const lots=Array(80).fill('grass');
@@ -162,3 +162,7 @@ assert.deepEqual(zoomed,{x:.625,y:.375,zoom:2},'Zoom about the fingers');
 assert.deepEqual(moveMap(zoomed,anchor,{x:.5,y:.5},2),{x:.75,y:.25,zoom:2},'Drag the city under the finger');
 assert.deepEqual(moveMap(zoomed,anchor,{x:-10,y:10},9),{x:.875,y:.125,zoom:4},'Keep the map in bounds');
 assert.deepEqual(moveMap(zoomed,anchor,anchor,.05),start,'Fit all lots at minimum zoom');
+
+assert.deepEqual(buildingView(248,false),{x:.5,y:.5,zoom:3},'Match the starting block');
+assert.deepEqual(buildingView(16,false),{x:5/6,y:1/6,zoom:3},'Match the top right block');
+assert.deepEqual(buildingView(16,true),{x:1/6,y:5/6,zoom:3},'Turn the block with the phone');

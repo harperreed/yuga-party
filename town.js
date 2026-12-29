@@ -23,6 +23,11 @@ function focus(lot) {
     const y=Math.max(0,Math.min(rows-blockHeight,row(lot)-blockHeight/2));
     return y*columns+x;
 }
+export function buildingView(corner,wide) {
+    const x=(column(corner)+blockWidth/2)/columns;
+    const y=(row(corner)+blockHeight/2)/rows;
+    return {x:wide?y:x,y:wide?x:y,zoom:columns/blockWidth};
+}
 const routes=['road','rail','crossing'];
 const bridges=new Map(routes.map(type=>[type+' bridge',type]));
 const wet=type=>type==='pond'||bridges.has(type);
@@ -438,7 +443,15 @@ export function tinyTown(toy,sound) {
     const world=toy.querySelector('#town-world'),nav=toy.querySelector('#town-nav');
     const layers=nav.querySelector('#map-layers');
     let overview=false,streets=true;
-    const navigation=mapControls(board,nav,framePosition,build);
+    const navigation=mapControls(board,nav,framePosition,build,explore);
+    function explore() {
+        shelf(false);
+        stopShow();
+        overview=true;
+        streets=false;
+        render();
+        return buildingView(corner,wide);
+    }
     layers.onclick=()=>{
         navigation.cancel();
         streets=!streets;
@@ -450,11 +463,10 @@ export function tinyTown(toy,sound) {
             const index=(n,length)=>Math.min(length-1,Math.max(0,Math.floor(n*length)));
             corner=focus(index(wide?point.y:point.x,columns)+columns*index(wide?point.x:point.y,rows));
         }
-        const left=wide?row(corner)/rows:column(corner)/columns;
-        const top=wide?column(corner)/columns:row(corner)/rows;
-        outline.style.left=left*100+'%';
-        outline.style.top=top*100+'%';
-        return {x:left+1/6,y:top+1/6};
+        const view=buildingView(corner,wide);
+        outline.style.left=(view.x-.5/view.zoom)*100+'%';
+        outline.style.top=(view.y-.5/view.zoom)*100+'%';
+        return view;
     }
     const visible=i=>column(i)>=column(corner) && column(i)<column(corner)+blockWidth &&
         row(i)>=row(corner) && row(i)<row(corner)+blockHeight;
@@ -561,7 +573,7 @@ export function tinyTown(toy,sound) {
         sky.innerHTML=svg(night?moon:sunshine);
         sound('pop');
     };
-    let selected='house',wide,frame,last,pointer,previous,edited=false,fleet=[];
+    let selected='house',wide,frame,last,pointer,previous,touch,edited=false,fleet=[];
     const tiles=[];
     function addTile(slot) {
         const b=document.createElement('button');
@@ -805,18 +817,34 @@ export function tinyTown(toy,sound) {
         navigation.cancel();
         if (edited) save();
         edited=false;
-        previous=pointer=undefined;
+        touch=previous=pointer=undefined;
     }
     grid.onpointerdown=e=>{
         if (overview) return navigation.down(e);
+        if (touch && e.pointerType==='touch' && e.pointerId!==pointer) {
+            return navigation.pinch(touch.latest,e);
+        }
         if (!e.isPrimary || e.button!==0 || pointer!==undefined) return;
         pointer=e.pointerId;
         grid.setPointerCapture(pointer);
+        // Wait for a tap or deliberate stroke so a second finger can start a pinch.
+        if (e.pointerType==='touch') touch={start:e,latest:e};
+        else draw(e);
+    };
+    grid.onpointermove=e=>{
+        if (pointer!==e.pointerId) return;
+        if (touch) {
+            touch.latest=e;
+            if (Math.hypot(e.clientX-touch.start.clientX,e.clientY-touch.start.clientY)<10) return;
+            draw(touch.start);
+            touch=undefined;
+        }
         draw(e);
     };
-    grid.onpointermove=draw;
     grid.onpointerup=grid.onpointercancel=grid.onlostpointercapture=e=>{
-        if (e.pointerId===pointer) release();
+        if (e.pointerId!==pointer) return;
+        if (touch && e.type==='pointerup') draw(touch.start);
+        release();
     };
     function suspend() {
         if (pending && !edited) save();

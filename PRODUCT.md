@@ -27,6 +27,7 @@ On devices without WebGL 2, Brick City opens the builder directly.
 ## Tiny Town
 
 Tap the train picture. Pick a tool and tap or drag across the grass.
+Pinch right on the building area to explore from that spot. Tap the map to build again.
 Tap the folded map to see all 720 lots. Drag the gold frame to choose the 80-lot building area.
 Pinch, scroll or tap + and − to zoom. Drag the enlarged street map to pan.
 Tap the blue target to centre the city. Switch between picture pins and toy buildings.

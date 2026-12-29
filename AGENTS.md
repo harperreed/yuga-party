@@ -36,6 +36,8 @@ It checks town.js and town.css for wishes, growth, night, erasing, Clear, Undo a
 It checks Redo, new edits after Undo and continuous journeys during building.
 It checks the 720-lot city map, distant edits and wish navigation. The offline test moves across the city and rotates the view.
 Run `node tests/town.mjs` for zoom bounds and finger positions in town-map.js.
+Run `node tests/town-touch.mjs SITE_URL` with agent-browser for town.js and town-map.js.
+It uses tests/touch.mjs with the Sand Lab motion check. It checks pinching from the building board, taps, strokes, cancellation and history.
 The browser checks switch layers and centre the street map. The offline check drags the gold frame and pans after zooming.
 Pinch in and out. Drag back to the start, cancel a touch and turn the phone. Check that no tile changes.
 Check the folded map key in town.css at 320, 390, 568, 844 and 1280 pixels.
