@@ -4,7 +4,7 @@
 const scope = self.registration.scope;
 const basePath = new URL(scope).pathname;
 const prefix = 'vogon-offline:' + scope + ':';
-const version = '22';
+const version = '23';
 const cacheName = prefix + version;
 // A CDN can still serve the previous release at a bare path during a rollout.
 const bundleURL = path => new URL(path + '?bundle=' + version, scope);
@@ -16,7 +16,7 @@ const pages = new Map(Object.entries({
 const bundled = new Set([
     ...pages.values(),
     'vogon.webmanifest', 'icons/vogon-192.png', 'icons/vogon-512.png', 'star.svg', 'pwa.js',
-    'computer.css', 'computer.js', 'fleet.css', 'book.css', 'book.js', 'cpu.wasm',
+    'computer.css', 'computer.js', 'toy-pages.js', 'fleet.css', 'book.css', 'book.js', 'cpu.wasm',
     'circuit.js', 'devices.js', 'drive.js', 'fleet.js', 'instruments.js', 'kart.js', 'machine.js',
     'music.js', 'orbit.js', 'projection.js', 'race.js', 'rockets.js', 'scope.js', 'survey.js',
     'tapes.js', 'terminal.js', 'toys.js', 'bricks.js', 'city-view.js', 'sums.js', 'toys/star.webp', 'letters.js', 'toys/owl.webp',

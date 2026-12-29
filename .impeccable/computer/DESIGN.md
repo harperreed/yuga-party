@@ -83,8 +83,9 @@ Keep the desktop title in its illustrated lettering.
 
 ## Layout
 
-Size the desktop against the glass. Put two toys on each side of the title and eight below it.
-Below a 1.1 aspect ratio, put the title above four rows of three toys.
+Put six toys on each page. Use three columns on wide screens and two on tall screens.
+Put the title above the toys and the page keys below. On short landscape screens, put both on the left.
+Mark the current page with a yellow dot. Keep both dots and arrows tappable.
 At widths up to 720px, hide the badge and speaker vents to keep the keys accessible.
 
 ## Elevation & Depth

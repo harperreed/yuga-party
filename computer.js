@@ -2,6 +2,7 @@
 // ABOUTME: Send every exit through the same cleanup, including power and Surprise.
 
 import { play } from './music.js';
+import { toyPages } from './toy-pages.js';
 import { cometKarts } from './kart.js';
 import { paint } from './paint.js';
 import { brickDrive } from './bricks.js';
@@ -19,6 +20,7 @@ const panel = get('window');
 const volume = get('volume');
 const radio = get('radio');
 const apps = [...document.querySelectorAll('[data-app]')];
+const revealToy = toyPages(get('space'));
 let previous = 60;
 let audio;
 let stream;
@@ -147,6 +149,7 @@ get('terminal').onclick = get('badge').onclick = startFleet;
 function openToy(button) {
     home();
     lastApp = button;
+    revealToy(button);
     const app = button.dataset.app;
     desktop.hidden = true;
     panel.hidden = false;

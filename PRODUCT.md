@@ -8,7 +8,8 @@ Visitors can play right away without an account. Keep the previous game's local 
 
 ## Desktop
 
-Tap a toy to open it. Home returns to the desktop. The dice chooses another toy.
+Show six toys at a time. Swipe sideways or tap an arrow or dot to change pages.
+Tap a toy to open it. Home returns to its page. The dice chooses another toy from either page.
 Keep the brick board and rocket intact during app switches. Reset them on reload.
 Close the band and the flight loop when their windows close.
 The volume knob and mute key control all toys.

@@ -321,6 +321,7 @@ try {
     await browser('click','#home');
     await browser('set','media','reduced-motion');
     assert(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'));
+    await browser('click', '#next-toys');
     await browser('click', '[data-app="letters"]');
     assert(await evaluate('document.querySelector("#letters img").naturalWidth>0'));
     for (const score of [1,2]) {
@@ -338,9 +339,11 @@ try {
     await browser('click', '#zap');
     await browser('wait','--fn','!document.querySelector("#sum-pause").disabled');
     await browser('click', '#home');
+    await browser('click', '#previous-toys');
     await browser('click', '[data-app="kart"]');
     await browser('wait', '--fn', '!document.querySelector("#kart canvas").hidden');
     await browser('click', '#home');
+    await browser('click', '#next-toys');
     await browser('click', '[data-app="story"]');
     await browser('wait', '--fn', 'document.querySelector("#book").contentDocument?.querySelector("#start")');
     await browser('eval', 'document.querySelector("#book").contentDocument.querySelector("#start").click()');

@@ -18,10 +18,26 @@ async function run() {
         if (!button?.offsetWidth) throw new Error('Control not visible: ' + selector);
         button.click();
     }
-    const open = app => tap('[data-app="' + app + '"]');
+    function open(app) {
+        const selector = '[data-app="' + app + '"]';
+        if (!get(selector).offsetWidth) tap('#next-toys');
+        tap(selector);
+    }
     const home = () => tap('#home');
     check(all('[data-app]').length === 12, 'Desktop offers twelve toys');
-    check(all('[data-app]').every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44), 'Large phone targets');
+    const visible = () => all('[data-app]').filter(el => el.offsetWidth);
+    const first = visible();
+    check(first.length === 6 && first.includes(get('[data-app=town]')), 'Six toys including Tiny Town on the first page');
+    tap('#next-toys');
+    check(visible().length === 6 && visible().every(el => !first.includes(el)), 'The other six toys on the second page');
+    tap('#previous-toys');
+    check(visible()[0] === first[0], 'Previous returns to the first page');
+    tap('#toy-pages button[aria-label="Page 2"]');
+    open('band');
+    home();
+    check(get('[data-app=band]').offsetWidth && doc.activeElement === get('[data-app=band]'), 'Home returns to the chosen toy');
+    get('[data-app=band]').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}));
+    check(visible().includes(doc.activeElement) && first.includes(doc.activeElement), 'Keyboard paging keeps focus on a visible toy');
     tap('#mute');
     check(get('#volume').value === '0', 'Mute turns the knob down');
     await sandLab(doc);
@@ -67,6 +83,7 @@ async function run() {
     tap('#pilot-go');
     check(get('#pilot-go').ariaPressed==='false','Stop guided flight');
     home();
+    tap('#next-toys');
     await letterPatrol(doc);
     await starSums(doc);
     open('kart');
@@ -517,9 +534,16 @@ async function starSums(doc) {
     for (const [w,h] of [[1280,900],[390,844],[320,568],[844,390],[568,320]]) {
         frame.width=w;
         frame.height=h;
-        const toys=Array.from(doc.querySelectorAll('[data-app]'),el=>el.getBoundingClientRect());
-        check(toys.every((r,i)=>r.left>=0 && r.right<=w && r.bottom<=h && toys.every((s,j)=>
-            i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),'Separate all twelve toys at '+w);
+        const screen=get('#screen').getBoundingClientRect();
+        for (const page of [1,2]) {
+            click('#toy-pages button[aria-label="Page '+page+'"]');
+            const keys=[...doc.querySelectorAll('[data-app],#toy-pages button')].filter(el=>el.offsetWidth);
+            const boxes=keys.map(key=>key.getBoundingClientRect());
+            check(boxes.length===10 && boxes.every((r,i)=>r.width>=44 && r.height>=44 &&
+                r.top>=screen.top && r.bottom<=screen.bottom && r.left>=screen.left && r.right<=screen.right &&
+                boxes.every((s,j)=>i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),
+                'Separate and fit all toy and page keys on page '+page+' at '+w);
+        }
         click(open);
         const bounds=get('#sums').getBoundingClientRect();
         check([...doc.querySelectorAll('#sums button:not([hidden])')].every(el=>{

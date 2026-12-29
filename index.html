@@ -10,7 +10,7 @@
     <link rel="icon" href="star.svg">
     <link rel="manifest" href="vogon.webmanifest">
     <link rel="apple-touch-icon" href="icons/vogon-192.png">
-    <link rel="stylesheet" href="computer.css?town">
+    <link rel="stylesheet" href="computer.css?pages">
     <link rel="stylesheet" href="town.css?navigation">
     <link rel="stylesheet" href="paint.css">
     <link rel="stylesheet" href="pilot.css">
@@ -43,7 +43,7 @@
             }
         }
     </script>
-    <script type="module" src="computer.js?town"></script>
+    <script type="module" src="computer.js?pages"></script>
     <script type="module" src="pwa.js"></script>
 </head>
 <body>
@@ -59,18 +59,28 @@
                 </div>
                 <div id="space">
                     <h1><img src="toys/title.webp" alt="Vogon Universe"></h1>
-                    <button data-app="pilot"><img src="toys/pilot.webp" alt="">Space Pilot</button>
-                    <button data-app="town"><img src="toys/town.webp" alt="">Tiny Town</button>
-                    <button data-app="paint"><img src="toys/paint.webp" alt="">Paint</button>
-                    <button data-app="blocks"><img src="toys/blocks.webp" alt="">Brick City</button>
-                    <button data-app="band"><img src="toys/band.webp" alt="">Alien Band</button>
-                    <button data-app="rocket"><span class="ship"></span>Rocket Lab</button>
-                    <button data-app="sums"><img src="toys/star.webp" alt="">Star Sums</button>
-                    <button data-app="sand"><img src="toys/sand.webp" alt="">Sand Lab</button>
-                    <button data-app="letters"><img src="toys/owl.webp" alt="">Letter Patrol</button>
-                    <button data-app="kart"><img src="toys/karts/kart.webp" alt="">Comet Karts</button>
-                    <button data-app="whale"><img src="toys/whale.webp" alt="">Bubble Bay</button>
-                    <button data-app="story"><img src="toys/story.webp" alt="">Story Time</button>
+                    <div class="toy-page" role="group" aria-label="Toys 1 of 2">
+                        <button data-app="pilot"><img src="toys/pilot.webp" alt="">Space Pilot</button>
+                        <button data-app="town"><img src="toys/town.webp" alt="">Tiny Town</button>
+                        <button data-app="paint"><img src="toys/paint.webp" alt="">Paint</button>
+                        <button data-app="blocks"><img src="toys/blocks.webp" alt="">Brick City</button>
+                        <button data-app="sand"><img src="toys/sand.webp" alt="">Sand Lab</button>
+                        <button data-app="kart"><img src="toys/karts/kart.webp" alt="">Comet Karts</button>
+                    </div>
+                    <div class="toy-page" role="group" aria-label="Toys 2 of 2" hidden>
+                        <button data-app="rocket"><span class="ship"></span>Rocket Lab</button>
+                        <button data-app="band"><img src="toys/band.webp" alt="">Alien Band</button>
+                        <button data-app="whale"><img src="toys/whale.webp" alt="">Bubble Bay</button>
+                        <button data-app="sums"><img src="toys/star.webp" alt="">Star Sums</button>
+                        <button data-app="letters"><img src="toys/owl.webp" alt="">Letter Patrol</button>
+                        <button data-app="story"><img src="toys/story.webp" alt="">Story Time</button>
+                    </div>
+                    <nav id="toy-pages" aria-label="Toy pages">
+                        <button id="previous-toys" aria-label="Previous toys"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+                        <button class="dot" aria-label="Page 1" aria-current="page"></button>
+                        <button class="dot" aria-label="Page 2"></button>
+                        <button id="next-toys" aria-label="Next toys"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+                    </nav>
                 </div>
             </div>
             <div id="window" hidden>
