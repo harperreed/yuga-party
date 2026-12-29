@@ -13,6 +13,8 @@ Run `node tests/desktop.mjs` for taps, drags and swipes in toy-pages.js.
 Run `node tests/desktop-touch.mjs SITE_URL` with agent-browser for touch navigation and cancellation on the desktop.
 The universe check covers both pages, keyboard focus, Home and key sizes in index.html, computer.js, toy-pages.js and computer.css.
 The offline check switches toy pages after the server stops.
+Run `node tests/pwa.mjs dist` on a Pages build to check that sw.js rejects a mismatched computer.js.
+The Pages check covers the desktop fingerprints that scripts/disks adds to the published worker.
 
 Run `node tests/pwa.mjs` with agent-browser to check the install manifest.
 It checks that sw.js serves installed code on captive Wi-Fi and leaves the disk library on the network.

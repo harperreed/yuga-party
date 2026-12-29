@@ -19,6 +19,7 @@ const mime = {
     '.ttf': 'font/ttf', '.wasm': 'application/wasm'
 };
 let portal = false;
+let mismatchedLauncher = redirects.size > 0;
 const desktopRequests = [];
 const server = createServer(async (request, response) => {
     if (portal) return response.writeHead(503, {'Content-Type': 'text/html'}).end('Connect to Wi-Fi');
@@ -35,6 +36,7 @@ const server = createServer(async (request, response) => {
         if (!path.startsWith(root + sep)) throw Error('Outside site');
         const bytes = await readFile(path);
         response.writeHead(200, {'Content-Type': mime[extname(path)] || 'application/octet-stream'});
+        if (mismatchedLauncher && pathname === '/computer.js') response.write('// Different release\n');
         response.end(bytes);
     } catch {
         response.writeHead(404).end('File not found');
@@ -48,6 +50,23 @@ const browser = async (...args) => (await run('agent-browser', ['--session', ses
 const evaluate = async expression => JSON.parse(await browser('eval', expression));
 
 try {
+    if (mismatchedLauncher) {
+        // Register outside the desktop so the test can observe a rejected installation.
+        await browser('open', origin + '/star.svg');
+        const result = await evaluate(`(async () => {
+            const registration = await navigator.serviceWorker.register('/sw.js');
+            const worker = registration.installing;
+            return new Promise(resolve => {
+                function check() {
+                    if (worker.state !== 'installing') resolve(worker.state);
+                }
+                worker.onstatechange = check;
+                check();
+            });
+        })()`);
+        assert.equal(result, 'redundant', 'Never install a different launcher with the new toy pages');
+        mismatchedLauncher = false;
+    }
     await browser('open', origin);
     const manifest = await evaluate(`(async () => {
         const link = document.querySelector('link[rel="manifest"]');

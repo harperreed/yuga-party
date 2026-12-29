@@ -57,6 +57,10 @@ assert.deepEqual(await buildPages(offline,[missing]),skip);
 assert.deepEqual(readdirSync(join(offline,'pc/library')),['index.json']);
 assert.deepEqual(JSON.parse(readFileSync(join(offline,'pc/library/index.json'))),[]);
 assert.deepEqual(readFileSync(join(offline,'index.html')),readFileSync('index.html'));
+const worker=readFileSync('sw.js');
+const published=readFileSync(join(offline,'sw.js'));
+assert(published.length>worker.length,'Include the Pages desktop fingerprints');
+assert.deepEqual(published.subarray(-worker.length),worker,'Preserve the worker after the build data');
 const [first,...rest]=approved;
 assert.deepEqual(await buildPages(site,[first,missing,...rest]),skip);
 const library=join(site,'pc/library');
@@ -66,8 +70,8 @@ assert.equal(readdirSync(library).length,catalog.length+1);
 for (const {sha256} of catalog) {
     assert.equal(digest(readFileSync(join(library,sha256+'.zip'))),sha256);
 }
-for (const path of ['index.html','pc/index.html','pc/vendor/wdosbox.wasm','story.html','cpu.wasm',
-    'pwa.js','sw.js','vogon.webmanifest','icons/vogon-192.png','icons/vogon-512.png']) {
+for (const path of ['index.html','computer.js','computer.css','toy-pages.js','pc/index.html','pc/vendor/wdosbox.wasm','story.html','cpu.wasm',
+    'pwa.js','vogon.webmanifest','icons/vogon-192.png','icons/vogon-512.png']) {
     assert.deepEqual(readFileSync(join(site,path)),readFileSync(path));
 }
 for (const path of ['.git','disks','scripts','tests','.worktrees']) assert(!existsSync(join(site,path)));

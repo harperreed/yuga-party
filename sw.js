@@ -4,7 +4,7 @@
 const scope = self.registration.scope;
 const basePath = new URL(scope).pathname;
 const prefix = 'vogon-offline:' + scope + ':';
-const version = '23';
+const version = '24';
 const cacheName = prefix + version;
 // A CDN can still serve the previous release at a bare path during a rollout.
 const bundleURL = path => new URL(path + '?bundle=' + version, scope);
@@ -43,7 +43,10 @@ const bundled = new Set([
 ]);
 
 self.addEventListener('install', event => {
-    const requests = [...bundled].map(path => new Request(bundleURL(path), {cache: 'reload'}));
+    // The Pages build pins the menu files together. A mismatch rejects the whole install.
+    const requests = [...bundled].map(path => new Request(bundleURL(path), {
+        cache: 'reload', integrity: self.desktopIntegrity?.[path] ?? ''
+    }));
     event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
 

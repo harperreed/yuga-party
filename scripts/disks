@@ -151,6 +151,14 @@ export async function buildPages(target,pins) {
         mkdirSync(dirname(dest),{recursive:true});
         copyFileSync(path,dest);
     }
+    // Pages can serve the old launcher beside a new desktop during rollout.
+    const integrity={};
+    for (const file of ['index.html','computer.css','computer.js','toy-pages.js']) {
+        const bytes=readFileSync(join(site,file));
+        integrity[file]='sha256-'+createHash('sha256').update(bytes).digest('base64');
+    }
+    const worker=join(site,'sw.js');
+    writeFileSync(worker,'self.desktopIntegrity = '+JSON.stringify(integrity)+';\n'+readFileSync(worker,'utf8'));
     stage(join(site,'pc/library'),disks);
     renameSync(site,target);
     console.log('BUILT',target,disks.length,'Archive disks,',skipped.length,'skipped');
