@@ -27,6 +27,9 @@ On devices without WebGL 2, Brick City opens the builder directly.
 ## Tiny Town
 
 Tap the train picture. Pick a tool and tap or drag across the grass.
+Tap the folded map to see all 720 lots. Tap anywhere to move the 80-lot building area there.
+Centre older towns on the larger map. Keep roads, tracks, family trips and prizes connected across the city.
+Return to the last edited neighbourhood after a reload. If Undo or Redo changes a distant lot, show it.
 Each home starts with one resident. Add a park, bakery, school or pond to welcome another resident for each kind.
 Build next door or connect places with streets or tracks. Families travel between home and the places they can reach.
 Streets and tracks cross. Cars and trains follow their own routes. A pair of matching lots starts a vehicle.

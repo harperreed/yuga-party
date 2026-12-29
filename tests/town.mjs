@@ -135,3 +135,21 @@ for(const redo of [42,[['road']],Array(33).fill(lots)]) {
 }
 assert.throws(()=>readTown(JSON.stringify({...redoSave,maps:Array(33).fill(lots)})));
 assert.equal(readTown(JSON.stringify({...redoSave,redo:Array(32).fill(lots)})).redo.length,32);
+
+const big=Array(720).fill('grass');
+const home=24*10+8;
+big[home]='house';
+big[home-8]='school';
+stroke(big,home-7,home-1,'rail');
+assert.deepEqual(neighborhood(big).homes.get(home).trips.get('school'),
+    Array.from({length:9},(_,i)=>home-i),'Ride across the edge of the starting neighbourhood');
+big[23]='house';
+big[24]='bakery';
+assert.equal(neighborhood(big).population,3,'Do not join the edges of the big map');
+stroke(big,719,23,'road');
+const highway=traffic(big).find(v=>v.type==='road');
+move(big,highway,29);
+assert.equal(highway.at,719,'Drive from north to south on the last column');
+assert.equal(readTown(JSON.stringify({peak:600,maps:[lots,big]})).maps.length,2);
+assert.throws(()=>readTown(JSON.stringify({peak:2,maps:[big.slice(1)]})));
+console.log('Tiny Town cross-city routes and mixed-size history passed.');

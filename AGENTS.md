@@ -34,6 +34,9 @@ It checks pilot.js and pilot.css for manual flight, the map, docking at 18 desti
 It checks bricks.js for towns, steering, brakes, stars, speed pads and switching to the builder.
 It checks town.js and town.css for wishes, growth, night, erasing, Clear, Undo and leaving the town through Home.
 It checks Redo, new edits after Undo and continuous journeys during building.
+It checks the 720-lot city map, distant edits and wish navigation. The offline test moves across the city and rotates the view.
+Check the folded map key in town.css at 320, 390, 568, 844 and 1280 pixels.
+The Tiny Town unit check covers cross-city trips and saves with both 80- and 720-lot maps.
 It checks prize thresholds, placement, playback and erasing a landmark during a show.
 Use a fresh origin for this test. It writes a Tiny Town save.
 Drive through a town in city-view.js. Check the car, stars and signs at 390 and 1280 pixels.

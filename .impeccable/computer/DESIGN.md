@@ -105,6 +105,7 @@ Show active singers on yellow platforms. Lift the selected brick and outline it 
 Give the car a chase camera. Keep Go green and Stop red. Put the brick picture on a roadside sign.
 Let players tap the scene to steer. Keep the arrows available and light the active direction.
 Keep Tiny Town lots square. Use picture keys and show traffic on connected roads and rails.
+Mark the current 8 by 10 lots with a gold outline on the city map. Map taps only move the view.
 Keep blue water visible under bridges. Pair the Undo and Redo arrows and leave a gap before the bin.
 If the town cannot save, put a small warning below the resident count.
 Match the child's wish to a picture key. Mark open lots with gold plus signs.
