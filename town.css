@@ -1,12 +1,35 @@
 /* ABOUTME: Keep the grassy town square-celled and turn it with the screen. */
 /* ABOUTME: Give vehicles a separate layer above the tappable building lots. */
 #town {
-    display:grid; grid-template-rows:minmax(0,1fr) auto;
+    display:grid; grid-template-rows:auto minmax(0,1fr) auto;
     background:#201a48;
 }
+#town-status {
+    display:flex; align-items:center; justify-content:space-evenly;
+    padding:5px 0; color:#332352; background:linear-gradient(#7fd8ff,#b9ecff);
+}
+#town-status div,#town-status button {
+    display:flex; align-items:center; gap:4px; height:44px;
+    background:#fff7db; border-radius:28px; box-shadow:0 3px #285e9c45;
+    padding:0 10px;
+}
+#town-status div { font-size:24px; padding-left:4px; }
+#town #town-status svg { width:38px; height:38px; }
+#town-status #town-wish { background:none; box-shadow:none; gap:11px; padding:0; }
+#town-wish b {
+    position:relative; background:white; padding:3px 10px; border-radius:20px;
+    box-shadow:0 3px #33609a54;
+}
+#town-wish b::before {
+    content:""; position:absolute; left:-7px; bottom:8px; width:12px; height:11px;
+    background:white; clip-path:polygon(0 78%,100% 0,100% 100%);
+}
+#town-status #town-sky { width:44px; padding:3px; }
+#town-status button:active { transform:translateY(2px); }
 #town-field {
     display:grid; place-items:center; container-type:size;
-    background:radial-gradient(ellipse,#a5df81,#65cba8);
+    background:radial-gradient(ellipse,#7bcbb3,#50bfae);
+    overflow:hidden;
 }
 #town-board {
     position:relative; width:min(100cqw,80cqh); aspect-ratio:8/10;
@@ -26,18 +49,36 @@
 #town-grid button:nth-child(16n+13),#town-grid button:nth-child(16n+15) { background:#99d76b; }
 #town-grid button:focus-visible { outline-offset:-3px; z-index:1; }
 #town-grid button:hover { filter:brightness(1.08); }
+#town-grid button.site {
+    background:#fff1a6; box-shadow:inset 0 0 0 3px #ffbc23;
+}
+#town-grid button.site::after {
+    content:"+"; position:absolute; color:#ba7119; font-size:24px;
+}
+#town.night #town-status { background:#29275b; }
+#town.night #town-sky { background:#50447a; }
+#town.night #town-field { background:#264e71; }
+#town.night #town-board { box-shadow:0 0 0 4px #60b9cb; }
+#town.night #town-grid button:not(.site) { background:#44796d; }
+#town.night #town-grid button:nth-child(3n):not(.site) { background:#3c736e; }
+#town.night #town-grid svg { filter:brightness(.84) saturate(.9); }
+#town.night #town-grid .glass { stroke:#fff475; }
+#town.night #town-grid .windows { fill:#fff475; }
 #town svg { width:100%; height:100%; stroke:none; }
 #town-grid svg { position:absolute; inset:0; }
 #town-board span {
     position:absolute; pointer-events:none; width:12.5%; aspect-ratio:1;
     translate:-50% -50%; filter:drop-shadow(0 2px 1px #1b214280);
 }
+#town-board .town-walker {
+    width:5.8%; translate:-62% -98%;
+}
 #town-tools {
-    display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
-    gap:clamp(4px,1cqw,12px); padding:10px 3px;
+    display:grid; grid-template-columns:repeat(10,auto); place-content:center;
+    gap:clamp(6px,1cqw,12px); padding:10px 3px;
 }
 #town-tools button {
-    width:clamp(44px,12.7cqw,82px); aspect-ratio:1;
+    width:clamp(44px,8.4cqw,76px); aspect-ratio:1;
     background:linear-gradient(#deeaff,#a6c2ff); border-radius:22%;
     box-shadow:inset 0 2px white,inset 0 -4px #5373b488,0 3px #0d0822;
 }
@@ -51,12 +92,20 @@
     #town-board { width:min(100cqw,125cqh); aspect-ratio:10/8; }
     #town-grid { grid-template:repeat(8,1fr)/repeat(10,1fr); grid-auto-flow:column; }
     #town-board span { width:10%; }
+    #town-board .town-walker { width:4.65%; }
 }
-@container (width < 340px) {
-    #town-tools button { width:21cqw; }
+@container (width < 516px) {
+    #town-tools { grid-template-columns:repeat(5,auto); gap:8px; }
+    #town-tools button { width:clamp(44px,min(16cqw,9cqh),64px); }
 }
-@container (width > 490px) and (height < 310px) {
-    #town { grid-template:1fr / minmax(0,1fr) 110px; }
-    #town-tools { align-content:center; gap:2px 6px; padding:0; }
+@container (width > 440px) and (height < 370px) {
+    #town { grid-template:1fr / 92px minmax(0,1fr) 155px; }
+    #town-status { flex-direction:column; }
+    #town-status div { font-size:18px; }
+    #town #town-status svg { width:30px; height:30px; }
+    #town-wish b { padding:5px 7px; }
+    #town-tools { grid-template-columns:repeat(3,auto); gap:4px 6px; padding:0; }
+    #town-tools button[aria-pressed=true] { transform:none; }
     #town-tools button { width:44px; }
+    #town-tools button:last-child { grid-column:3; }
 }

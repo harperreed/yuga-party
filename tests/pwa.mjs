@@ -137,7 +137,15 @@ try {
     await browser('click','#drive-reset');
     await browser('wait','--fn',`document.querySelector('#road output').textContent==='★ 0'`);
     await browser('click','#home');
+    await browser('set','viewport','390','844');
     await browser('click','[data-app=town]');
+    await browser('click','[data-town-tool=clear]');
+    await browser('reload');
+    await browser('click','[data-app=town]');
+    assert.equal(await evaluate("document.querySelectorAll('#town [data-tile=grass]').length"),80,
+        'Remember a cleared city across offline reloads');
+    await browser('click','[data-town-tool=undo]');
+    assert(await evaluate("!!document.querySelector('#town .town-train')"),'Undo a clear across reloads');
     await browser('click','[data-town-tool=clear]');
     for (const [tool,vehicle,row] of [['road','car',0],['rail','train',1]]) {
         await browser('click','[data-town-tool='+tool+']');
@@ -153,7 +161,19 @@ try {
         const left=await evaluate(position);
         await browser('wait','--fn',`Math.abs(${position}-${left})>2`);
     }
+    await browser('click','[data-town-tool=house]');
+    await browser('click','#town-grid button:nth-child(17)');
+    await browser('click','#town-wish');
+    await browser('click','#town-grid button:nth-child(24)');
+    assert.equal(await evaluate("document.querySelector('#town-population').textContent"),'2');
+    const walker="document.querySelector('.town-walker').getBoundingClientRect().left";
+    const start=await evaluate(walker);
+    await browser('wait','--fn',`Math.abs(${walker}-${start})>4`);
+    await browser('reload');
+    await browser('click','[data-app=town]');
+    assert.equal(await evaluate("document.querySelector('#town-population').textContent"),'2','Restore the family offline');
     await browser('click','#home');
+    await browser('set','viewport','1280','720');
     await browser('click','[data-app="sand"]');
     await browser('click','[data-material=oil]');
     assert.equal(await evaluate("document.querySelector('[data-material=oil]').ariaPressed"),'true');

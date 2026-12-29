@@ -8,7 +8,10 @@ export function stroke(lots,from,to,type) {
     // Walk through cell edges so even a diagonal swipe leaves a continuous route.
     const dx=column(to)-column(from),dy=row(to)-row(from);
     let x=0,y=0;
-    lots[from]=type;
+    function paint(i) {
+        lots[i]=transport(type) && transport(lots[i]) && lots[i]!==type?'crossing':type;
+    }
+    paint(from);
     while (from!==to) {
         if ((2*x+1)*Math.abs(dy)<(2*y+1)*Math.abs(dx)) {
             from+=Math.sign(dx);
@@ -17,26 +20,72 @@ export function stroke(lots,from,to,type) {
             from+=Math.sign(dy)*8;
             y++;
         }
-        lots[from]=type;
+        paint(from);
     }
 }
 
-function links(lots,i) {
-    return [column(i)<7?i+1:-1,i+8,column(i)?i-1:-1,i-8].filter(j=>lots[j]===lots[i]);
+function beside(i) {
+    return [column(i)<7?i+1:-1,i+8,column(i)?i-1:-1,i-8].filter(j=>j>=0 && j<80);
+}
+function links(lots,i,type) {
+    return beside(i).filter(j=>lots[j]===type || (transport(type) && lots[j]==='crossing'));
+}
+
+const destinations=['park','bakery','school','pond'];
+const transport=type=>type==='road'||type==='rail'||type==='crossing';
+
+// Start at the front door. Keep the shortest walk or ride to each kind of place.
+function journeys(lots,home) {
+    const paths=new Map([[home,[home]]]),trips=new Map(),sites=new Set();
+    for (const [here,path] of paths) {
+        for (const next of beside(here)) {
+            const type=lots[next];
+            if (type==='grass') sites.add(next);
+            if (destinations.includes(type) && !trips.has(type)) trips.set(type,[...path,next]);
+            if (transport(type) && !paths.has(next) &&
+                (here===home || type===lots[here] || type==='crossing' || lots[here]==='crossing')) {
+                paths.set(next,[...path,next]);
+            }
+        }
+    }
+    return {trips,sites};
+}
+
+export function neighborhood(lots) {
+    const homes=new Map(),empty=new Set();
+    let population=0;
+    lots.forEach((type,i)=>{
+        if (type==='grass') empty.add(i);
+        if (type!=='house') return;
+        const family=journeys(lots,i);
+        homes.set(i,family);
+        population+=1+family.trips.size;
+    });
+    // Help the least connected family first. Never suggest replacing a building.
+    const families=[...homes.values()].filter(f=>f.sites.size).sort((a,b)=>a.trips.size-b.trips.size);
+    const family=families[0];
+    const missing=family && destinations.find(type=>!family.trips.has(type));
+    const wish=missing || (empty.size?'house':null);
+    const sites=missing?family.sites:empty;
+    return {homes,population,wish,sites};
 }
 
 export function traffic(lots,previous=[]) {
-    const fleet=[],seen=new Set();
-    lots.forEach((type,i)=>{
-        if ((type!=='road' && type!=='rail') || seen.has(i)) return;
+    const fleet=[],seen={road:new Set(),rail:new Set()};
+    function start(type,i) {
+        if (seen[type].has(i)) return;
         const route=new Set([i]);
         for(const tile of route) {
-            seen.add(tile);
-            for(const j of links(lots,tile)) route.add(j);
+            seen[type].add(tile);
+            for(const j of links(lots,tile,type)) route.add(j);
         }
         if (route.size<2) return;
         const active=previous.find(v=>v.type===type && route.has(v.at) && route.has(v.next));
-        fleet.push(active || {type,at:i,next:links(lots,i)[0],progress:0});
+        fleet.push(active || {type,at:i,next:links(lots,i,type)[0],progress:0});
+    }
+    lots.forEach((type,i)=>{
+        if (type==='road' || type==='crossing') start('road',i);
+        if (type==='rail' || type==='crossing') start('rail',i);
     });
     return fleet;
 }
@@ -44,7 +93,7 @@ export function traffic(lots,previous=[]) {
 export function move(lots,v,steps) {
     v.progress+=steps;
     while (v.progress>=1) {
-        const choices=links(lots,v.next).filter(i=>i!==v.at);
+        const choices=links(lots,v.next,v.type).filter(i=>i!==v.at);
         const next=choices.length ? choices[Math.floor(Math.random()*choices.length)] : v.at;
         v.at=v.next;
         v.next=next;
@@ -63,7 +112,7 @@ function house(i) {
         <path d="M5 29 32 9l27 20" stroke="${color}" stroke-width="9"/>
         <circle cx="32" cy="26" r="4" fill="${color}"/>
         <path d="M25 54V42a7 7 0 0 1 14 0v12Z" fill="${color}"/>
-        <path d="M13 36h9v10h-9zm29 0h9v10h-9Z" fill="#55bbda"/>
+        <path class="windows" d="M13 36h9v10h-9zm29 0h9v10h-9Z" fill="#55bbda"/>
         <path d="M10 47h12m20 0h12" stroke="#ffad3b" stroke-width="3"/>
         <circle cx="35" cy="46" r="1.6" fill="#fff"/>`;
 }
@@ -77,6 +126,65 @@ function park(i) {
         <path d="M46 9 32 33h14Z" fill="#58d87b"/>
         <path d="M8 50h.1m19 5h.1m9-4h.1" stroke="#ffea6b" stroke-width="5"/>`;
 }
+
+function apartments(i,people) {
+    const color=['#f9605b','#7766d8','#1e99cc','#ee8744','#df5388'][i%5];
+    const roof=34-(people-3)*10;
+    let floors='';
+    for(let y=roof+3;y<48;y+=10) {
+        floors+='<path class="glass" stroke="#4180a6" stroke-width="6" d="M16 '+y+'h4m10 0h4m10 0h4"/>';
+    }
+    return shadow+`<rect x="8" y="${roof-6}" width="48" height="${62-roof}" rx="4" fill="#fff2cb"/>
+        <path d="M8 ${roof-5}h48M10 52h12m20 0h12" stroke="${color}" stroke-width="8"/>
+        ${floors}<path d="M28 56V46h8v10" fill="${color}"/>
+        <path d="M22 56h20l6 8H16" fill="#ffdb99"/>`;
+}
+
+function school() {
+    return shadow+`<rect x="3" y="27" width="58" height="28" rx="4" fill="#f39241"/>
+        <path d="M3 28h58" stroke="#6355c7" stroke-width="6"/>
+        <path d="M32 18V4h12l-2 4 2 4H32" fill="#ff4955" stroke="#a34856" stroke-width="2"/>
+        <path d="M17 55V25l15-12 15 12v30" fill="#ffdb71"/>
+        <path d="M15 26 32 14l17 12" stroke="#a73641" stroke-width="5"/>
+        <circle cx="32" cy="29" r="8" fill="white"/>
+        <path d="M32 24v5l4 2" stroke="#383663" stroke-width="3"/>
+        <path d="M25 55V42h14v13" fill="#6064bf"/>
+        <path class="glass" d="M10 36v8m44-8v8" stroke="#b4edff" stroke-width="6"/>
+        <path d="M20 56h24" stroke="white" stroke-width="4"/>`;
+}
+
+function bakery() {
+    return shadow+`<rect x="6" y="20" width="52" height="35" rx="5" fill="#fff1d7"/>
+        <rect x="11" y="35" width="24" height="15" rx="3" fill="#6accea"/>
+        <path d="M40 54V35h12v19" fill="#d15a62"/>
+        <path d="M14 47l6-4 4 4 5-4 3 4" stroke="#ffce67" stroke-width="4"/>
+        <path d="M4 28l5-12h46l5 12" fill="#ff657e"/>
+        <path d="M8 29h48" stroke="#df3f60" stroke-width="9"/>
+        <path d="M18 29l2-11m12 11V18m14 11-2-11" stroke="#fff4d9" stroke-width="8"/>
+        <path d="M19 18Q14 2 32 2T45 18Z" fill="#ffbd42" stroke="#a55b33"/>
+        <path d="M25 7l2 4m5-5 2 4m5-3 2 4" stroke="#fff1b4" stroke-width="3"/>`;
+}
+
+function pond(i,angles) {
+    const water=angles.map(a=>`<path transform="rotate(${a} 32 32)" d="M31 6H64V58H31Z" fill="#40bded"/>`).join('');
+    return `<circle cx="32" cy="32" r="30" fill="#fff3a3"/>${water}
+        <circle cx="32" cy="32" r="26" fill="#40bded"/>
+        <path d="M17 45q5 3 10 0t10 0m-8-29h9" stroke="#b8f5ff" stroke-width="3"/>
+        ${i%3===1?'<path d="M22 21a10 10 0 1 0 1 4l-8 1Z" fill="#39a974"/><circle cx="14" cy="22" r="5" fill="#ff97b0"/>':
+        '<path d="M16 28q2 19 26 9v-8q-20 6-26-1" fill="#ffcb25"/><circle cx="39" cy="25" r="9" fill="#ffe23f"/><circle cx="42" cy="23" r="2" fill="#33244c"/><path d="M46 26h6" stroke="#ff813b" stroke-width="4"/>'}`;
+}
+
+function friend(i) {
+    return `<path d="M13 60V49a19 17 0 0 1 38 0v11" fill="${['#fc526b','#7c64d4','#28bcca'][i%3]}"/>
+        <circle cx="32" cy="26" r="22" fill="${['#ffc893','#b77546','#edab80'][i%3]}"/>
+        <path d="M8 29Q5 1 32 1T56 29Q40 26 34 14Q26 26 8 29" fill="#502848"/>
+        <path d="M23 29v1m18-1v1" stroke="#32183c" stroke-width="5"/>
+        <path d="M27 37q5 5 10 0" stroke="#63303c" stroke-width="3"/>`;
+}
+
+const sunshine='<circle cx="32" cy="32" r="16" fill="#ffbb19"/><path stroke="#f89421" stroke-width="6" d="M32 4v4m0 48v4M4 32h4m48 0h4M12 12l3 3m34 34 3 3M12 52l3-3m34-34 3-3"/>';
+const moon='<path d="M43 5A27 27 0 1 0 59 40Q24 45 43 5" fill="#ffdb63"/><path d="M51 5l3 10 9 2-9 3-3 9-3-9-9-3 9-2Z" fill="white"/>';
+const heart='<path d="M32 57Q-9 26 9 12Q22 3 32 18Q42 3 55 12Q73 26 32 57" fill="#ec4564"/>';
 
 function route(type,angles) {
     const extend=body=>angles.map(angle=>`<g transform="rotate(${angle} 32 32)">${body}</g>`).join('');
@@ -92,10 +200,14 @@ function route(type,angles) {
         '<circle cx="32" cy="32" r="11" stroke="#e9edff" stroke-width="5" fill="#90593f"/>';
 }
 
-function picture(type,i=0,angles=[0,180]) {
+function picture(type,i=0,angles=[],people=1) {
+    if (type==='house' && people>=3) return apartments(i,people);
+    if (type==='school') return school();
+    if (type==='bakery') return bakery();
+    if (type==='pond') return pond(i,angles);
     if (type==='house') return house(i);
     if (type==='park') return park(i);
-    if (type==='road'||type==='rail') return route(type,angles.length?angles:[0,180]);
+    if (transport(type)) return route(type,angles.length?angles:[0,180]);
     if (type==='erase') return '<path d="M6 39 36 6l22 18-28 30H19Z" fill="#ff7894"/><path d="M6 39 18 26l22 17-10 11H19Z" fill="white"/><path d="M6 39 36 6l22 18-28 30H19ZM26 54h31" stroke="#342955" stroke-width="4"/>';
     if (type==='undo') return '<path d="M24 9 9 24l15 15M11 24h28a15 15 0 0 1 0 30H27" stroke="#342955" stroke-width="8"/>';
     if (type==='clear') return '<path d="M14 20h36l-4 37H18Z" fill="#fff"/><path d="M9 17h46M24 16V7h16v9M27 28v18m10 0V28" stroke="#342955" stroke-width="6"/>';
@@ -121,20 +233,86 @@ function vehicle(type) {
     return el;
 }
 
-const town=Array(80).fill('grass');
-town.splice(18,4,'house','park','house','park');
-// A small loop shows what happens when tracks join. Leave the rest of the map open.
-for (const [from,to] of [[9,14],[14,38],[38,33],[33,9]]) stroke(town,from,to,'rail');
-stroke(town,49,54,'road');
-stroke(town,54,70,'road');
-const history=[];
+const saveKey='vogon-town-v1';
+const palette=['house','road','rail','park','pond','bakery','school','erase','undo','clear'];
+const lotTypes=new Set(['grass','house','road','rail','crossing',...destinations]);
+
+export function readTown(text) {
+    const snapshots=JSON.parse(text);
+    if (!Array.isArray(snapshots) || !snapshots.length || snapshots.length>33 ||
+        snapshots.some(map=>!Array.isArray(map) || map.length!==80 || map.some(type=>!lotTypes.has(type)))) {
+        throw Error('Invalid Tiny Town map');
+    }
+    return snapshots;
+}
+
+function starter() {
+    const town=Array(80).fill('grass');
+    town.splice(18,4,'house','park','house','park');
+    for (const [from,to] of [[9,14],[14,38],[38,33],[33,9]]) stroke(town,from,to,'rail');
+    stroke(town,49,54,'road');
+    stroke(town,54,70,'road');
+    return town;
+}
+
+let town,history,stored;
+function load() {
+    if (town) return;
+    try {
+        stored=localStorage.getItem(saveKey);
+        history=stored===null?[]:readTown(stored);
+    } catch {
+        // Keep playing in memory. Leave unreadable data alone.
+        stored=undefined;
+        history=[];
+    }
+    town=history.pop() || starter();
+}
+function save() {
+    if (stored===undefined) return;
+    try {
+        if (localStorage.getItem(saveKey)!==stored) {
+            stored=undefined;
+            return;
+        }
+        const text=JSON.stringify([...history,town]);
+        localStorage.setItem(saveKey,text);
+        stored=text;
+    } catch {
+        stored=undefined;
+    }
+}
+
 
 export function tinyTown(toy,sound) {
-    toy.innerHTML=`<div id="town-field"><div id="town-board">
+    load();
+    toy.classList.remove('night');
+    toy.innerHTML=`<div id="town-status">
+        <div>${svg(friend(1))}<output id="town-population" aria-label="Residents"></output></div>
+        <button id="town-wish">${svg(friend(0))}<b></b></button>
+        <button id="town-sky" aria-label="Night" aria-pressed="false">${svg(sunshine)}</button>
+        </div>
+        <div id="town-field"><div id="town-board">
         <div id="town-grid"></div></div></div>
         <div id="town-tools" role="group" aria-label="Building tools"></div>`;
     const board=toy.querySelector('#town-board'),grid=toy.querySelector('#town-grid');
     const tools=toy.querySelector('#town-tools');
+    const count=toy.querySelector('#town-population'),wish=toy.querySelector('#town-wish');
+    const sky=toy.querySelector('#town-sky');
+    let hinted=false,walkers=[];
+    wish.onclick=()=>{
+        if (!wish.dataset.wish) return;
+        selected=wish.dataset.wish;
+        hinted=true;
+        render();
+        sound('snap');
+    };
+    sky.onclick=()=>{
+        const night=toy.classList.toggle('night');
+        sky.ariaPressed=String(night);
+        sky.innerHTML=svg(night?moon:sunshine);
+        sound('pop');
+    };
     let selected='house',wide,frame,last,pointer,previous,fleet=[];
     const tiles=town.map((_,i)=>{
         const b=document.createElement('button');
@@ -145,7 +323,7 @@ export function tinyTown(toy,sound) {
         grid.append(b);
         return b;
     });
-    for(const type of ['house','road','park','rail','erase','undo','clear']) {
+    for(const type of palette) {
         const b=document.createElement('button');
         b.dataset.townTool=type;
         b.ariaLabel=b.title=type[0].toUpperCase()+type.slice(1);
@@ -154,11 +332,14 @@ export function tinyTown(toy,sound) {
             if (type==='undo') {
                 if (!history.length) return;
                 town.splice(0,80,...history.pop());
+                save();
             } else if (type==='clear') {
                 if (!town.some(t=>t!=='grass')) return;
                 remember();
                 town.fill('grass');
+                save();
             } else selected=type;
+            hinted=false;
             render();
             sound('snap');
         };
@@ -173,14 +354,23 @@ export function tinyTown(toy,sound) {
         if (from===i) return;
         const type=selected==='erase'?'grass':selected;
         if (from===undefined) {
+            if (town[i]===type && pointer===undefined) return;
             remember();
             sound(type==='grass'?'pop':'snap');
         }
+        hinted=false;
         stroke(town,from??i,i,type);
+        if (pointer===undefined) save();
         render();
     }
     function render() {
         wide=board.clientWidth>board.clientHeight;
+        const city=neighborhood(town);
+        count.textContent=city.population;
+        wish.dataset.wish=city.wish || '';
+        wish.disabled=!city.wish;
+        wish.ariaLabel=wish.title=city.wish?'Find a spot for a '+city.wish:'Town full';
+        wish.querySelector('b').innerHTML=svg(city.wish?picture(city.wish):heart);
         for(const b of tools.children) {
             const type=b.dataset.townTool;
             if (type==='undo') b.disabled=!history.length;
@@ -188,13 +378,25 @@ export function tinyTown(toy,sound) {
         }
         tiles.forEach((b,i)=>{
             const type=town[i];
-            const route=type==='road' || type==='rail';
-            if (!route && b.dataset.tile===type) return;
+            b.classList.toggle('site',hinted && city.sites.has(i));
+            const route=transport(type) || type==='pond';
+            const family=city.homes.get(i);
+            const people=family?1+family.trips.size:0;
+            if (!route && b.dataset.tile===type && Number(b.dataset.people)===people) return;
+            if (people && b.dataset.people!==undefined && people>Number(b.dataset.people)) {
+                if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    b.animate([{transform:'scale(.8)'},{transform:'scale(1.13)'},{transform:'none'}],360);
+                }
+                if (people===5) sound('bell');
+            }
             const directions=wide?[8,1,-8,-1]:[1,8,-1,-8];
-            const angles=route?links(town,i).map(j=>directions.indexOf(j-i)*90):[];
+            const angles=kind=>links(town,i,kind).map(j=>directions.indexOf(j-i)*90);
             b.dataset.tile=type;
-            b.ariaLabel=`${type}, lot ${i+1}`;
-            b.innerHTML=svg(picture(type,i,angles));
+            b.dataset.people=people;
+            b.ariaLabel=`${type}, lot ${i+1}`+(people?', residents '+people:'');
+            b.innerHTML=svg(type==='crossing'?
+                picture('road',i,angles('road'))+picture('rail',i,angles('rail')):
+                picture(type,i,route?angles(type):[],people));
         });
         const next=traffic(town,fleet);
         for(const v of fleet) if (!next.includes(v)) v.el.remove();
@@ -206,6 +408,35 @@ export function tinyTown(toy,sound) {
             }
             position(v);
         }
+        for (const walker of walkers) walker.el.remove();
+        walkers=[];
+        for (const [home,family] of city.homes) {
+            if (!family.trips.size || walkers.length>=6) continue;
+            const el=document.createElement('span');
+            el.className='town-walker';
+            el.innerHTML=svg(friend(home));
+            board.append(el);
+            const paths=[...family.trips.values()].sort((a,b)=>b.length-a.length);
+            const walker={el,paths,trip:0,step:0,progress:0};
+            walkers.push(walker);
+            walk(walker,0);
+        }
+    }
+    function walk(w,dt) {
+        w.progress+=dt*1.1;
+        if (w.progress>=1) {
+            w.progress--;
+            w.step++;
+            if (w.step===2*(w.paths[w.trip].length-1)) {
+                w.step=0;
+                w.trip=(w.trip+1)%w.paths.length;
+            }
+        }
+        const path=w.paths[w.trip],end=path.length-1;
+        const stop=step=>path[end-Math.abs(end-step)];
+        w.at=stop(w.step);
+        w.next=stop(w.step+1);
+        position(w);
     }
     function position(v) {
         const dx=column(v.next)-column(v.at),dy=row(v.next)-row(v.at);
@@ -213,7 +444,7 @@ export function tinyTown(toy,sound) {
         const y=100*(row(v.at)+.5+dy*v.progress)/10;
         v.el.style.left=(wide?y:x)+'%';
         v.el.style.top=(wide?x:y)+'%';
-        v.el.style.rotate=(wide?Math.atan2(dx,dy):Math.atan2(dy,dx))+'rad';
+        if (v.type) v.el.style.rotate=(wide?Math.atan2(dx,dy):Math.atan2(dy,dx))+'rad';
     }
     function draw(e) {
         if (pointer!==e.pointerId) return;
@@ -225,6 +456,7 @@ export function tinyTown(toy,sound) {
         previous=i;
     }
     function release() {
+        if (pointer!==undefined) save();
         previous=pointer=undefined;
     }
     grid.onpointerdown=e=>{
@@ -238,6 +470,7 @@ export function tinyTown(toy,sound) {
     function animate(now) {
         const dt=Math.min(.1,(now-(last??now))/1000);
         last=now;
+        for (const w of walkers) walk(w,dt);
         for(const v of fleet) {
             move(town,v,dt*(v.type==='rail'?1.45:2));
             position(v);

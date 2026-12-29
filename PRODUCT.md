@@ -26,10 +26,14 @@ On devices without WebGL 2, Brick City opens the builder directly.
 
 ## Tiny Town
 
-Tap the train picture. Choose a house or a park, then tap the grass to build.
-Drag streets and rails across the map. A car or train starts when two matching lots connect.
+Tap the train picture. Pick a tool and tap or drag across the grass.
+Each home starts with one resident. Add a park, bakery, school or pond to welcome another resident for each kind.
+Build next door or connect places with streets or tracks. Families travel between home and the places they can reach.
+Streets and tracks cross. Cars and trains follow their own routes. A pair of matching lots starts a vehicle.
+Tap the child's wish to pick the matching picture and light up lots that help.
+Tap the sun to light the windows at night. Tap the moon to bring back the sun.
 Use the eraser on one lot or the bin on the whole town. Undo restores the last stroke or clear.
-Home keeps the town until reload.
+Keep the town and the last 32 edits on this device. If storage fails, keep playing in memory.
 
 ## Space Pilot
 

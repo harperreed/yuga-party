@@ -2,7 +2,7 @@
 // ABOUTME: Run with node tests/town.mjs without opening a browser.
 
 import assert from 'node:assert/strict';
-import {stroke,traffic,move} from '../town.js';
+import {stroke,traffic,move,neighborhood,readTown} from '../town.js';
 
 const lots=Array(80).fill('grass');
 stroke(lots,0,2,'road');
@@ -35,3 +35,61 @@ assert.equal(engine.at,79,'A fast diagonal drag leaves one connected path');
 lots.fill('grass');
 assert.deepEqual(traffic(lots,fleet),[]);
 console.log('Tiny Town roads, rails, turns, split routes and continuous strokes passed.');
+
+const census=()=>neighborhood(lots);
+assert.equal(census().population,0);
+assert.equal(census().wish,'house');
+lots[7]='house';
+lots[8]='park';
+assert.equal(census().population,1,'Opposite edges are not neighbours');
+lots[6]=lots[15]='park';
+assert.equal(census().population,2,'Two parks give one benefit');
+stroke(lots,5,3,'road');
+lots[2]='bakery';
+assert.equal(census().population,2,'A park cannot carry traffic');
+lots[6]='road';
+lots[4]='rail';
+assert.equal(census().population,2,'Trains cannot run on roads');
+lots[4]='road';
+assert.equal(census().population,3);
+assert.deepEqual(census().homes.get(7).trips.get('bakery'),[7,6,5,4,3,2]);
+assert.equal(census().wish,'school');
+assert(census().sites.has(11) && !census().sites.has(9),'Suggest only reachable grass');
+lots[11]='school';
+lots[12]='pond';
+lots[14]='house';
+assert.equal(census().population,10,'Two families share four destinations');
+assert.equal(census().wish,'house','Happy families invite neighbours');
+stroke(lots,3,6,'rail');
+assert.equal(census().population,10,'Railways link houses too');
+lots[5]='grass';
+assert.equal(census().population,4,'Losing a connection affects both families');
+lots.fill('house');
+assert.equal(census().wish,null,'No hint to overwrite a full map');
+console.log('Tiny Town families, journeys, growth and building hints passed.');
+
+const saved=JSON.stringify([lots,Array(80).fill('grass')]);
+assert.deepEqual(readTown(saved)[0],lots);
+for (const invalid of ['{','[]','[["road"]]',JSON.stringify([Array(80).fill('bogus')])]) {
+    assert.throws(()=>readTown(invalid));
+}
+
+lots.fill('grass');
+stroke(lots,3,19,'rail');
+stroke(lots,9,13,'road');
+assert.equal(lots[11],'crossing','Keep both routes through a crossing');
+lots[8]='house';
+lots[27]='school';
+assert.equal(census().population,2,'Switch between rail and road at a crossing');
+const crossing=traffic(lots);
+assert.equal(crossing.length,2);
+for (const vehicle of crossing) {
+    move(lots,vehicle,vehicle.type==='road'?4:2);
+    assert.equal(vehicle.at,vehicle.type==='road'?13:19,'Vehicles keep to their own routes');
+}
+stroke(lots,11,11,'grass');
+assert.equal(census().population,1);
+assert.equal(traffic(lots).length,2,'The rail ends are isolated and the road splits');
+stroke(lots,9,13,'road');
+stroke(lots,3,19,'rail');
+assert.equal(lots[11],'crossing','Lay the track last too');

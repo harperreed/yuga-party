@@ -105,6 +105,8 @@ Show active singers on yellow platforms. Lift the selected brick and outline it 
 Give the car a chase camera. Keep Go green and Stop red. Put the brick picture on a roadside sign.
 Let players tap the scene to steer. Keep the arrows available and light the active direction.
 Keep Tiny Town lots square. Use picture keys and show traffic on connected roads and rails.
+Match the child's wish to a picture key. Mark open lots with gold plus signs.
+Keep the population visible. Light the windows when the sky turns dark.
 Keep the three friends on the flight deck. Use the gold planet key for the illustrated map.
 Honor reduced motion by keeping those cues without bouncing the toys.
 Keep the kart above the steering keys. Pair the position with a trophy and the lap with a checkered flag.
