@@ -129,6 +129,15 @@ async function run() {
     home();
     check(!wings.children.length,'Release Star Wings through Home');
     open('guide');
+    const session=doc.defaultView.navigator.audioSession;
+    if(session) {
+        const previous=session.type;
+        if(!Number(get('#volume').value)) tap('#mute');
+        tap('#guide-listen');
+        check(session.type==='playback','Route Guide speech to media playback on Safari');
+        tap('#mute');
+        check(session.type===previous,'Mute restores the previous audio session');
+    }
     const page=()=>get('#guide h3').textContent;
     const firstPage=page(), firstFact=get('#guide p').textContent;
     tap('#guide-picture');
@@ -144,6 +153,20 @@ async function run() {
     check(page()!==firstPage && get('#guide-picture').ariaPressed==='false','Turn to a fresh diagram');
     tap('#guide-back');
     check(page()===firstPage && get('#guide p').textContent===firstFact,'Read the first explanation again');
+    tap('#guide-index');
+    tap('#guide-back');
+    tap('#guide-atlas [data-topic=radio]');
+    check(page()==='Radio' && !get('#guide p [data-topic=waves]'),'Radio waves stay separate from ocean waves');
+    tap('#guide-index');
+    tap('#guide-back');
+    tap('#guide-atlas [data-topic=springs]');
+    tap('#guide-picture');
+    check(page()==='Springs' && !get('#guide p [data-topic=wind]'),'Wind up toys stay separate from weather');
+    tap('#guide-index');
+    tap('#guide-books');
+    tap('#guide-atlas [data-shelf="7"]');
+    tap('#guide-atlas [data-topic=sanddunes]');
+    check(get('#guide p [data-topic=wind]'),'Wind still links from sand dunes');
     home();
     check(!get('#guide').children.length,'Release the Guide through Home');
     await letterPatrol(doc);

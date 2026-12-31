@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {statSync} from 'node:fs';
 import {entry,entries} from '../guide.js';
 
-assert(entries.length>=16);
+assert(entries.length>=216,'Add at least 200 topics to the original sixteen');
+assert.equal(new Set(entries.flatMap(p=>[p.fact,p.extra])).size,2*entries.length);
 const byId=new Map(entries.map(page=>[page.id,page]));
 assert.equal(byId.size,entries.length);
 for(const start of entries) {
@@ -25,7 +26,13 @@ assert.equal(new Set(entries.map(p=>p.drawing)).size,entries.length);
 for(const [i,page] of entries.entries()) {
     assert.equal(entry(i),page);
     assert(page.drawing.length>0);
-    for(const suffix of ['.webp','.mp3','-more.mp3']) {
+    if(page.sheet) {
+        assert(statSync(new URL('../'+page.sheet,import.meta.url)).size>1000);
+        assert.equal(page.tracks.length,2);
+        for(const [start,end] of page.tracks) {
+            assert(end>start+1000 && start>=0 && end<=statSync(new URL('../'+page.audio,import.meta.url)).size);
+        }
+    } else for(const suffix of ['.webp','.mp3','-more.mp3']) {
         assert(statSync(new URL('../toys/guide/'+page.id+suffix,import.meta.url)).size>1000);
     }
     assert.notEqual(page.fact,page.extra);

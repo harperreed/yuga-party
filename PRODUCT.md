@@ -25,10 +25,13 @@ Refresh an untouched desktop automatically. After play, offer Reload at Home and
 Open the orange book on page three. The Guide reads each topic aloud.
 Tap the illustration for a diagram and another explanation. Tap again to go back.
 Follow a glowing word or one of three pictures. The hooked arrow retraces visits, including the diagram.
-Use the grid to choose any topic. Check marks show what you’ve visited since opening the book.
+Use the grid to browse 16 pictures at a time. Tap the yellow books for all 14 shelves.
+The arrows change shelves while browsing. Close the grid to return to the same explanation.
+Check marks show what you’ve visited since opening the book.
 Turn pages with the straight arrows. Keep real science and make-believe clearly labelled.
 The yellow key stops or replays narration. Mute, Home and leaving the app stop it too.
 Keep all recordings on the offline disk. If one cannot play, try an installed English voice.
+On Safari, play narration as media. Release the audio session when the narration stops.
 
 ## Brick City
 

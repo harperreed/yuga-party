@@ -4,7 +4,7 @@
 const scope = self.registration.scope;
 const basePath = new URL(scope).pathname;
 const prefix = 'vogon-offline:' + scope + ':';
-const version = '31';
+const version = '32';
 const cacheName = prefix + version;
 // A CDN can still serve the previous release at a bare path during a rollout.
 const bundleURL = path => new URL(path + '?bundle=' + version, scope);
@@ -25,6 +25,9 @@ const bundled = new Set([
     'toys/worlds.webp', 'toys/probes.webp', 'wings.js', 'wings-view.js', 'wings.css', 'toys/wings.webp', 'toys/planes.webp', 'toys/skies.webp',
     'tower.js', 'tower-view.js', 'tower-visitors.js', 'tower.css', 'toys/tower.webp',
     'guide.js', 'guide-voice.js', 'guide.css', 'reader.js', 'toys/guide.webp',
+    'guide-library.js',
+    ...Array.from({length:13},(_,i)=>'toys/guide/book-'+(i+1))
+        .flatMap(path=>[path+'.webp',path+'.mp3']),
     ...['earth','moon','rockets','orbit','saturn','holes','lava','tower',
         'poetry','towels','sun','gravity','stars','comets','mars','sound']
         .flatMap(id=>['.webp','.mp3','-more.mp3'].map(suffix=>'toys/guide/'+id+suffix)),

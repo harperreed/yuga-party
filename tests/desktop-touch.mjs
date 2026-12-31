@@ -56,6 +56,19 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     click('#guide-index');
     click('#guide-atlas [data-topic=mars]');
     assert.equal(title(),'Mars');
+    click('#guide-index');
+    click('#guide-next');
+    click('#guide-atlas [data-topic=mercury]');
+    assert.equal(title(),'Mercury');
+    click('#guide-picture');
+    click('#guide-index');
+    click('#guide-books');
+    click('#guide-atlas [data-shelf="11"]');
+    click('#guide-index');
+    assert.equal(title(),'Mercury');
+    assert(read('document.querySelector("#guide-picture").ariaPressed==="true"'));
+    click('#guide-return');
+    assert.equal(title(),'Mars');
     for(const [width,height] of [[320,568],[568,320],[1280,844],[390,844]]) {
         await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
         assert(read(`[...document.querySelectorAll("#guide button:not([hidden])")].filter(b=>b.offsetWidth).every(b=>{

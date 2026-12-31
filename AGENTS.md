@@ -11,6 +11,9 @@ Use the yuga-party team collection on https://artifacts.porpoise-alkaline.ts.net
 
 Run `node tests/desktop.mjs` for taps, drags and swipes in toy-pages.js.
 Run `node tests/guide.mjs` for entries, picture routes and the art and speech pairs in toys/guide/.
+It checks the shelves in guide-library.js and the byte ranges of both recordings per topic.
+The universe check verifies Safari media routing and release on mute when Audio Session is available.
+Check the yellow books in portrait and landscape. Choose a shelf and close it without losing the current fact.
 The desktop touch check covers guide.js, guide.css, linked words, history, the picture index and Home.
 The offline check decodes every image and recording and exercises playback in guide-voice.js.
 Test an incomplete local copy without toys/guide/earth.mp3. Stop the device voice and turn to the Moon.

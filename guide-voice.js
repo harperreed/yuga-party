@@ -4,7 +4,8 @@
 import {localReader} from './reader.js';
 
 export function narrator(key,volume,signal) {
-    let context,gain,source,request,fallback;
+    let context,gain,source,request,fallback,previous;
+    const session=navigator.audioSession;
     const options={signal};
     function level() {
         if(gain) gain.gain.value=Number(volume.value)/100;
@@ -16,10 +17,12 @@ export function narrator(key,volume,signal) {
         source?.stop();
         source=null;
         fallback?.quiet();
+        if(previous && session.type==='playback') session.type=previous;
+        previous=null;
         key.ariaPressed='false';
         key.ariaLabel='Read aloud';
     }
-    async function read(url,text) {
+    async function read(url,text,clip) {
         stop();
         if(!Number(volume.value) || document.hidden || signal.aborted) return;
         const pending=request=new AbortController();
@@ -29,6 +32,11 @@ export function narrator(key,volume,signal) {
             stop();
         }
         try {
+            // Safari's automatic Web Audio route can fall silent with the ringer off.
+            if(session?.type==='auto') {
+                previous=session.type;
+                session.type='playback';
+            }
             if(!context) {
                 context=new AudioContext();
                 gain=context.createGain();
@@ -38,7 +46,9 @@ export function narrator(key,volume,signal) {
             // Resume in the tap handler. Decode a complete cached file without a media range request.
             const [,response]=await Promise.all([context.resume(),fetch(url,{signal:pending.signal})]);
             if(!response.ok) throw Error('Missing narration');
-            const buffer=await context.decodeAudioData(await response.arrayBuffer());
+            const bytes=await response.arrayBuffer();
+            if(pending.signal.aborted) return;
+            const buffer=await context.decodeAudioData(clip?bytes.slice(...clip):bytes);
             if(pending.signal.aborted) return;
             source=context.createBufferSource();
             source.buffer=buffer;

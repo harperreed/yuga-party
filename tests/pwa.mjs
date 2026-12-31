@@ -434,6 +434,35 @@ try {
         return topics.length;
     })()`);
     assert.equal(decoded,16,'All Guide pictures and both narrations per topic work offline');
+    const library=await evaluate(`(async()=>{
+        const {entries}=await import('./guide.js');
+        const decoder=new OfflineAudioContext(1,1,24000);
+        let count=0,data,file;
+        for(const page of entries.filter(p=>p.sheet)) {
+            if(file!==page.audio) {
+                const image=new Image();
+                image.src=page.sheet;
+                await image.decode();
+                file=page.audio;
+                data=await (await fetch(file)).arrayBuffer();
+            }
+            for(const clip of page.tracks) {
+                const buffer=await decoder.decodeAudioData(data.slice(...clip));
+                if(buffer.duration<2 || !buffer.getChannelData(0).some(n=>Math.abs(n)>.05)) return page.id;
+            }
+            count++;
+        }
+        return count;
+    })()`);
+    assert.equal(library,208,'Decode the extra illustrations and both stories offline');
+    await browser('click','#guide-books');
+    await browser('click','#guide-atlas [data-shelf="11"]');
+    await browser('click','#guide-atlas [data-topic=stegosaurus]');
+    await browser('wait','--fn','document.querySelector("#guide-listen").ariaPressed==="true"');
+    await browser('click','#guide-picture');
+    await browser('wait','--fn','document.querySelector("#guide-listen").ariaPressed==="true"');
+    await browser('click','#guide-return');
+    await browser('click','#guide-index');
     await browser('click','#guide-atlas [data-topic=sound]');
     await browser('wait','--fn','document.querySelector("#guide-listen").ariaPressed==="true"');
     await browser('click','#guide-listen');
