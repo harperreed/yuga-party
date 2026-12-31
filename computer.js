@@ -2,6 +2,7 @@
 // ABOUTME: Send every exit through the same cleanup, including power and Surprise.
 
 import { play } from './music.js';
+import { bandStage } from './band-stage.js';
 import { toyPages } from './toy-pages.js';
 import { cometKarts } from './kart.js';
 import { paint } from './paint.js';
@@ -29,7 +30,8 @@ let audio;
 let stream;
 let lastApp;
 let cleanup;
-const leave = {rocket: rocketLab(sound), band: alienBand(sound), whale: bubbleBay(sound)};
+const stopChoir = alienBand(sound);
+const leave = {rocket: rocketLab(sound), whale: bubbleBay(sound)};
 brickCity(sound);
 let drive;
 
@@ -163,6 +165,7 @@ function openToy(button) {
     sound('bell');
     get('close').focus({preventScroll: true});
     if (app === 'kart') cleanup = cometKarts(toy,sound);
+    if (app === 'band') cleanup = bandStage(toy,volume,stopChoir);
     if (app === 'paint') cleanup = paint(toy);
     if (app === 'town') cleanup = tinyTown(toy,sound);
     if (app === 'wings') cleanup = starWings(toy,sound);
@@ -209,8 +212,4 @@ document.addEventListener('keydown', event => {
         else home();
     }
     if (event.key === '`' && !event.repeat && !desktop.hidden) startFleet();
-});
-
-document.addEventListener('visibilitychange', () => {
-    if (document.hidden && !get('band').hidden) leave.band();
 });

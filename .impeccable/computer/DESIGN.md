@@ -110,6 +110,8 @@ Keep the paper's shape when the screen turns. Mark the selected color and tool w
 Pair a full-colour illustration with a bright diagram on the Guide’s dark grid. Use amber titles.
 Underline linked words. Show three related pictures so a child can explore before reading.
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
+Give each string a fixed star outline above a raised key. Make the whole lane tappable.
+Show which finger to use on a left palm. Match its colour to the fingerboard and the key.
 Give the car a chase camera. Keep Go green and Stop red. Put the brick picture on a roadside sign.
 Let players tap the scene to steer. Keep the arrows available and light the active direction.
 Show Sky Tower from above at an angle. Let the child turn it without dropping a floor.

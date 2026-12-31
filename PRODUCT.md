@@ -20,6 +20,16 @@ Check for toy updates on launch, on return, on reconnect and every five minutes 
 Tap the OS name at the top left to check now. Keep the installed toys if a download fails.
 Refresh an untouched desktop automatically. After play, offer Reload at Home and warn before clearing Paint.
 
+## Alien Band
+
+Tap a lane when the star reaches its outline. The first star waits. Two missed notes let the player catch up.
+Start with the four violin strings, from G to E. Tap the song name to choose a round.
+On the D and A strings, show the left hand and the distance between finger positions.
+Zero means an open string. Use the index, middle and ring fingers for one, two and three.
+The high second finger sits close to the third. Play the pitch on each catch.
+Use D, F, J and K on a keyboard. Pause when the page hides. Show the score and a replay key after each song.
+Tap the music notes to play freely with the six singers. The arrow returns to the concert.
+
 ## Galaxy Guide
 
 Open the orange book on page three. The Guide reads each topic aloud.

@@ -86,6 +86,20 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     assert.deepEqual(visible(),third);
     await swipe('letters', 70);
     assert.deepEqual(visible(), second);
+    click('[data-app=band]');
+    for(const [width,height] of [[320,568],[390,844],[568,320],[1280,844]]) {
+        await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
+        assert(read(`[...document.querySelectorAll('#band button')].filter(b=>b.offsetWidth).every(b=>{
+            const r=b.getBoundingClientRect();
+            return r.width>=44 && r.height>=44 && r.left>=0 && r.bottom<=innerHeight && r.right<=innerWidth;
+        })`),'Keep the band playable at '+width);
+    }
+    const pad=read('document.querySelector("#band [data-lane=\\\"1\\\"]").getBoundingClientRect().toJSON()');
+    await touch('Start',pad.x+pad.width/2,pad.y+pad.height/2);
+    await touch('End');
+    assert.equal(read('document.querySelector("#band-score").value'),'1');
+    click('#home');
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
     await swipe('band', 90);
     assert.deepEqual(visible(), first, 'Swipe back over an icon');
     await swipe('town', 3);
