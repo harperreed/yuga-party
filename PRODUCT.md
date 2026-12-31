@@ -8,8 +8,8 @@ Visitors can play right away without an account. Keep the previous game's local 
 
 ## Desktop
 
-Show six toys at a time. Swipe sideways or tap an arrow or dot to change pages.
-Tap a toy to open it. Home returns to its page. The dice chooses another toy from either page.
+Show up to six toys at a time. Swipe sideways or tap an arrow or dot to change pages.
+Tap a toy to open it. Home returns to its page. The dice chooses another toy from any page.
 Keep the brick board and rocket intact during app switches. Reset them on reload.
 Close the band and the flight loop when their windows close.
 The volume knob and mute key control all toys.
@@ -24,6 +24,15 @@ Tap the car to stop. The green key and arrow keys also work.
 Collect gold stars and cross blue speed pads. Tap the loop to return to the start.
 Open the builder with the castle key. Your picture appears on a sign beside the road.
 On devices without WebGL 2, Brick City opens the builder directly.
+
+## Sky Tower
+
+Build a skyscraper to space, one studded brick at a time.
+Choose red homes, green gardens or blue aquariums. Tap the sky or the yellow arrow to add one floor.
+Every brick lands. Centre a brick over the star to earn it.
+Drag to turn the building. Tap the frame to see the whole tower or return to the crane.
+Use the curved arrow to lift the last floor off. Keep the tower on this device through Home and reloads.
+At 30 floors, fly above Earth. Tap the replay arrow to start again.
 
 ## Tiny Town
 

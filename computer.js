@@ -7,6 +7,7 @@ import { cometKarts } from './kart.js';
 import { paint } from './paint.js';
 import { brickDrive } from './bricks.js';
 import { tinyTown } from './town.js';
+import { skyTower } from './tower.js';
 import { spacePilot } from './pilot.js';
 import { sandLab } from './sand.js';
 import { letterPatrol } from './letters.js';
@@ -162,6 +163,7 @@ function openToy(button) {
     if (app === 'kart') cleanup = cometKarts(toy,sound);
     if (app === 'paint') cleanup = paint(toy);
     if (app === 'town') cleanup = tinyTown(toy,sound);
+    if (app === 'tower') cleanup = skyTower(toy,sound);
     if (app === 'blocks') {
         drive ??= brickDrive(toy,sound);
         cleanup = drive();

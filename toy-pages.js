@@ -32,7 +32,8 @@ export function toyPages(space) {
         event.preventDefault();
         const slot = [...space.querySelectorAll('.toy-page:not([hidden]) button')].indexOf(event.target);
         turn(event.key === 'ArrowRight' ? 'next' : 'previous');
-        if (slot >= 0) space.querySelectorAll('.toy-page:not([hidden]) button')[slot].focus();
+        const toys = space.querySelectorAll('.toy-page:not([hidden]) button');
+        if (slot >= 0) toys[Math.min(slot, toys.length - 1)].focus();
     };
 
     let start, dragged;

@@ -83,7 +83,8 @@ Keep the desktop title in its illustrated lettering.
 
 ## Layout
 
-Put six toys on each page. Use three columns on wide screens and two on tall screens.
+Put six toys on the first page, four on the second and three on the third.
+Use up to three columns on wide screens and two on tall screens.
 Put the title above the toys and the page keys below. On short landscape screens, put both on the left.
 Mark the current page with a yellow dot. Keep both dots and arrows tappable.
 At widths up to 720px, hide the badge and speaker vents to keep the keys accessible.
@@ -105,6 +106,8 @@ Keep the paper's shape when the screen turns. Mark the selected color and tool w
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
 Give the car a chase camera. Keep Go green and Stop red. Put the brick picture on a roadside sign.
 Let players tap the scene to steer. Keep the arrows available and light the active direction.
+Show Sky Tower from above at an angle. Let the child turn it without dropping a floor.
+Outline the chosen brick in white. Put the replay arrow away from the drop key.
 Keep Tiny Town lots square. Use picture keys and show traffic on connected roads and rails.
 Mark the current 8 by 10 lots with a gold outline on the city map. Map taps only move the view.
 In map mode, put zoom, the blue target and the other layer's picture above the map.

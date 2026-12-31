@@ -115,6 +115,13 @@ try {
     assert.equal(await evaluate("fetch('/not-a-vogon-page').then(() => true, () => false)"), false);
 
     assert(await evaluate(`[...document.querySelectorAll('[data-app] img')].every(img=>img.naturalWidth>0)`));
+    await browser('click','[data-app=tower]');
+    await browser('click','#tower [data-room=reef]');
+    await browser('click','#tower-site');
+    await browser('reload');
+    await browser('click','[data-app=tower]');
+    assert.equal(await evaluate('document.querySelector("#tower-height").value'),'1 / 30','Keep an aquarium offline');
+    await browser('click','#home');
     await browser('click','[data-app=paint]');
     await browser('click','#paint canvas');
     const center = `(() => {
@@ -340,7 +347,7 @@ try {
     await browser('click','#home');
     await browser('set','media','reduced-motion');
     assert(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'));
-    await browser('click', '#next-toys');
+    await browser('click', '#previous-toys');
     await browser('click', '[data-app="letters"]');
     assert(await evaluate('document.querySelector("#letters img").naturalWidth>0'));
     for (const score of [1,2]) {

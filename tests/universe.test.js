@@ -20,16 +20,22 @@ async function run() {
     }
     function open(app) {
         const selector = '[data-app="' + app + '"]';
-        if (!get(selector).offsetWidth) tap('#next-toys');
+        if (!get(selector).offsetWidth) {
+            const page = all('.toy-page').indexOf(get(selector).parentElement) + 1;
+            tap('#toy-pages button[aria-label="Page '+page+'"]');
+        }
         tap(selector);
     }
     const home = () => tap('#home');
-    check(all('[data-app]').length === 12, 'Desktop offers twelve toys');
+    check(all('[data-app]').length === 13, 'Desktop offers thirteen toys');
     const visible = () => all('[data-app]').filter(el => el.offsetWidth);
     const first = visible();
     check(first.length === 6 && first.includes(get('[data-app=town]')), 'Six toys including Tiny Town on the first page');
     tap('#next-toys');
-    check(visible().length === 6 && visible().every(el => !first.includes(el)), 'The other six toys on the second page');
+    check(visible().length === 4 && visible().every(el => !first.includes(el)), 'Four toys on the second page');
+    get('[data-app=kart]').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+    check(visible().length === 3 && visible().includes(doc.activeElement), 'Move focus to a shorter page');
+    tap('#previous-toys');
     tap('#previous-toys');
     check(visible()[0] === first[0], 'Previous returns to the first page');
     tap('#toy-pages button[aria-label="Page 2"]');
@@ -40,6 +46,22 @@ async function run() {
     check(visible().includes(doc.activeElement) && first.includes(doc.activeElement), 'Keyboard paging keeps focus on a visible toy');
     tap('#mute');
     check(get('#volume').value === '0', 'Mute turns the knob down');
+    open('tower');
+    const height = () => get('#tower-height').value;
+    check(height() === '0 / 30', 'Start on the ground');
+    tap('#tower [data-room=garden]');
+    tap('#tower-site');
+    if (!frame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        check(get('#tower-drop').disabled, 'Lock the drop key until the floor lands');
+        tap('#tower-site');
+    }
+    check(height() === '1 / 30', 'A second tap cannot interrupt the drop');
+    const site = get('#tower-site');
+    home();
+    check(!site.isConnected, 'Home releases the crane');
+    open('tower');
+    check(height() === '1 / 30', 'Keep the garden when leaving mid-drop');
+    home();
     await sandLab(doc);
     open('paint');
     const paper=get('#paint canvas');
@@ -83,7 +105,7 @@ async function run() {
     tap('#pilot-go');
     check(get('#pilot-go').ariaPressed==='false','Stop guided flight');
     home();
-    tap('#next-toys');
+    tap('#toy-pages button[aria-label="Page 3"]');
     await letterPatrol(doc);
     await starSums(doc);
     open('kart');
@@ -535,11 +557,11 @@ async function starSums(doc) {
         frame.width=w;
         frame.height=h;
         const screen=get('#screen').getBoundingClientRect();
-        for (const page of [1,2]) {
+        for (const page of [1,2,3]) {
             click('#toy-pages button[aria-label="Page '+page+'"]');
             const keys=[...doc.querySelectorAll('[data-app],#toy-pages button')].filter(el=>el.offsetWidth);
             const boxes=keys.map(key=>key.getBoundingClientRect());
-            check(boxes.length===10 && boxes.every((r,i)=>r.width>=44 && r.height>=44 &&
+            check(boxes.length===[11,9,8][page-1] && boxes.every((r,i)=>r.width>=44 && r.height>=44 &&
                 r.top>=screen.top && r.bottom<=screen.bottom && r.left>=screen.left && r.right<=screen.right &&
                 boxes.every((s,j)=>i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),
                 'Separate and fit all toy and page keys on page '+page+' at '+w);

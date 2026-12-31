@@ -25,8 +25,13 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     assert.deepEqual(visible(), first, 'A cancelled or reversed swipe never launches the toy');
     await swipe('town', -90);
     const second = visible();
-    assert.equal(second.length, 6);
-    assert.equal(new Set([...first,...second]).size, 12, 'Reach every toy by swiping');
+    assert.equal(second.length, 4);
+    await swipe('whale', -80);
+    const third = visible();
+    assert.equal(third.length, 3);
+    assert.equal(new Set([...first,...second,...third]).size, 13, 'Reach every toy by swiping');
+    await swipe('letters', 70);
+    assert.deepEqual(visible(), second);
     await swipe('band', 90);
     assert.deepEqual(visible(), first, 'Swipe back over an icon');
     await swipe('town', 3);

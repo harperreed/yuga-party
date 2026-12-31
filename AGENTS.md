@@ -11,7 +11,7 @@ Use the yuga-party team collection on https://artifacts.porpoise-alkaline.ts.net
 
 Run `node tests/desktop.mjs` for taps, drags and swipes in toy-pages.js.
 Run `node tests/desktop-touch.mjs SITE_URL` with agent-browser for touch navigation and cancellation on the desktop.
-The universe check covers both pages, keyboard focus, Home and key sizes in index.html, computer.js, toy-pages.js and computer.css.
+The universe check covers all three pages, keyboard focus, Home and key sizes in index.html, computer.js, toy-pages.js and computer.css.
 The offline check switches toy pages after the server stops.
 Run `node tests/pwa.mjs dist` on a Pages build to check that sw.js rejects a mismatched computer.js.
 The Pages check covers the desktop fingerprints that scripts/disks adds to the published worker.
@@ -26,6 +26,9 @@ It draws a street and railway in town.js and checks traffic, family trips and re
 It checks that drags extend a road, place a single wish and dismiss prizes without painting.
 It checks town.js for off-board drags, interrupted edits, switching tabs, malformed saves and offline Redo.
 Run `node tests/town.mjs` for routes, crossings, bridges, split railways, growth, hints and save validation in town.js.
+Run `node tests/tower.mjs` for placement, saves, stars, the camera and replay in tower.js and tower-view.js.
+Run `node tests/tower-play.mjs SITE_URL` with agent-browser for the full climb, rotation and tower.css at five sizes.
+The universe check leaves Sky Tower mid-drop. The offline check restores a floor after a reload.
 It checks that a mouse click pours sand and D tilts it right in sand.js.
 It checks that Letter Patrol clears consecutive shots with reduced motion in letters.js and computer.css.
 This covers pwa.js, sw.js, vogon.webmanifest and icons/. Pass a Pages output directory to test that build.

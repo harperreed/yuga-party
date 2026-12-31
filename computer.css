@@ -63,6 +63,10 @@ h1 img { width: 100%; }
     display: grid; grid-template: repeat(2,minmax(0,1fr)) / repeat(3,minmax(0,1fr));
     width: min(96cqw,121cqh,1300px); height: 100%; place-items: center;
 }
+.toy-page:has(:nth-child(4):last-child) {
+    grid-template-columns: repeat(2,1fr); width: min(85cqw,85cqh,900px);
+}
+.toy-page:has(:nth-child(3):last-child) { grid-template-rows: 1fr; }
 [data-app] {
     font-size: clamp(14px,min(3.7cqw,3.1cqh),32px); text-shadow: 0 2px 4px #000;
     gap: .7cqh; border-radius: 16px; transition: transform .2s; white-space: nowrap;
@@ -99,13 +103,17 @@ h1 img { width: 100%; }
     #space { --picture: min(32cqw,14cqh); grid-template-rows: 16% minmax(0,1fr) max(58px,10cqh); }
     h1 { width: min(50cqw,25cqh); }
     .toy-page { grid-template: repeat(3,minmax(0,1fr)) / repeat(2,minmax(0,1fr)); }
+    .toy-page:has(:nth-child(3):last-child),.toy-page:has(:nth-child(4):last-child) {
+        grid-template-rows: 1fr 1fr; height: 84%; width: 96cqw;
+    }
+    .toy-page > :nth-child(3):last-child { grid-column: span 2; }
     [data-app] { font-size: clamp(14px,4.5cqw,26px); }
 }
 @container (height < 370px) and (width > 450px) {
-    #space { --picture: min(15cqw,26cqh); grid-template: 1fr 1fr / max(186px,30%) 1fr; gap: 12px 0; }
+    #space { --picture: min(15cqw,26cqh); grid-template: 1fr 1fr / max(222px,30%) 1fr; gap: 12px 0; }
     h1 { width: 84%; align-self: end; }
     #toy-pages { align-self: start; }
-    .toy-page { grid-area: 1/2/3; width: 100%; }
+    #space .toy-page { grid-area: 1/2/3; width: 100%; }
 }
 #panel {
     display: flex; gap: min(2.5vw, 40px); align-items: center; padding: 0 1.2vw 8px; color: #403e3d;
