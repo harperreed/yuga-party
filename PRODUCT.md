@@ -22,10 +22,13 @@ Refresh an untouched desktop automatically. After play, offer Reload at Home and
 
 ## Galaxy Guide
 
-Open the orange book on page three. Turn pages with the triangles or the left and right arrow keys.
-Tap a diagram for a second explanation. Tap again to go back.
-Separate real science from make-believe. Read aloud with the speaker when the device has a local English voice.
-Stop reading on a page turn, Mute, Home or leaving the app.
+Open the orange book on page three. The Guide reads each topic aloud.
+Tap the illustration for a diagram and another explanation. Tap again to go back.
+Follow a glowing word or one of three pictures. The hooked arrow retraces visits, including the diagram.
+Use the grid to choose any topic. Check marks show what you’ve visited since opening the book.
+Turn pages with the straight arrows. Keep real science and make-believe clearly labelled.
+The yellow key stops or replays narration. Mute, Home and leaving the app stop it too.
+Keep all recordings on the offline disk. If one cannot play, try an installed English voice.
 
 ## Brick City
 

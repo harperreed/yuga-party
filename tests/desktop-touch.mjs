@@ -45,12 +45,29 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     assert.notEqual(title(),firstEntry);
     click('#guide-next');
     assert.equal(title(),firstEntry);
+    click('#guide p [data-topic=sun]');
+    assert.equal(title(),'The Sun');
+    click('#guide-links [data-topic=stars]');
+    assert.equal(title(),'Stars');
+    click('#guide-return');
+    assert.equal(title(),'The Sun');
+    click('#guide-return');
+    assert.equal(title(),firstEntry);
+    click('#guide-index');
+    click('#guide-atlas [data-topic=mars]');
+    assert.equal(title(),'Mars');
     for(const [width,height] of [[320,568],[568,320],[1280,844],[390,844]]) {
         await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
-        assert(read(`[...document.querySelectorAll("#guide button:not([hidden])")].every(b=>{
+        assert(read(`[...document.querySelectorAll("#guide button:not([hidden])")].filter(b=>b.offsetWidth).every(b=>{
             const r=b.getBoundingClientRect();
             return r.width>=44 && r.height>=44 && r.left>=0 && r.bottom<=innerHeight && r.right<=innerWidth;
         })`),'Keep Guide controls reachable at '+width);
+        click('#guide-index');
+        assert(read(`[...document.querySelectorAll("#guide-atlas button")].every(b=>{
+            const r=b.getBoundingClientRect();
+            return r.width>=44 && r.height>=44 && r.left>=0 && r.bottom<=innerHeight && r.right<=innerWidth;
+        })`),'Fit every index picture at '+width);
+        click('#guide-index');
     }
     click('#home');
     assert.deepEqual(visible(),third);

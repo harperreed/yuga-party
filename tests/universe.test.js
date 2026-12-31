@@ -133,6 +133,13 @@ async function run() {
     const firstPage=page(), firstFact=get('#guide p').textContent;
     tap('#guide-picture');
     check(get('#guide p').textContent!==firstFact,'A picture tap explains one more thing');
+    tap('#guide-links [data-topic=moon]');
+    check(page()==='The Moon','Open a related picture');
+    tap('#guide-return');
+    check(page()===firstPage && get('#guide-picture').ariaPressed==='true','Return to the exact diagram');
+    tap('#guide-index');
+    check(all('#guide-atlas .visited').length===2,'The index shows both visited topics');
+    tap('#guide-index');
     get('#guide-picture').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
     check(page()!==firstPage && get('#guide-picture').ariaPressed==='false','Turn to a fresh diagram');
     tap('#guide-back');

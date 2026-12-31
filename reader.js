@@ -7,20 +7,22 @@ export function localReader(volume,listen,options,onReady) {
     function voices() {
         const available=speech?.getVoices().filter(v=>v.localService && /^en\b/i.test(v.lang)) || [];
         voice=available.find(v=>v.default) || available[0];
-        listen.hidden=!voice;
+        if(listen) listen.hidden=!voice;
     }
     function quiet() {
         if(voice) speech.cancel();
     }
-    function speak(text) {
-        if(!voice || !Number(volume.value) || document.hidden) return;
+    function speak(text,finished) {
+        if(!voice || !Number(volume.value) || document.hidden) return false;
         quiet();
         const line=new SpeechSynthesisUtterance(text);
         line.voice=voice;
         line.lang=voice.lang;
         line.rate=.83;
         line.volume=Number(volume.value)/100;
+        if(finished) line.onend=line.onerror=finished;
         speech.speak(line);
+        return true;
     }
     voices();
     speech?.addEventListener('voiceschanged',()=>{

@@ -1,7 +1,7 @@
 // ABOUTME: Turn the pages of a pocket guide to real space and imaginary space travel.
 // ABOUTME: Each diagram answers a second question when tapped.
 
-import {localReader} from './reader.js';
+import {narrator} from './guide-voice.js';
 
 const earth=`<circle r="74" fill="#092252"/>
     <path d="M-74 0H74M0-74V74" opacity=".5"/>
@@ -22,6 +22,7 @@ const dots=Array.from({length:18},(_,i)=>`<circle cx="${40+(i*71)%275}" cy="${25
 
 export const entries=[
     {
+        id:'earth',links:['moon','sun','gravity'],
         title:'Earth',fact:'Earth spins. The side facing the Sun has day.',
         extra:'On the other side, it’s night. Time for the owls to get up.',
         drawing:`<g transform="translate(122 122)">${earth}
@@ -31,6 +32,7 @@ export const entries=[
             <path class="gold flow" d="M255 98H209M248 122H218M255 146H209"/>`
     },
     {
+        id:'moon',links:['earth','comets','rockets'],
         title:'The Moon',fact:'The Moon shines because sunlight bounces off it.',
         extra:'Space rocks made these round holes. They’re called craters.',
         drawing:`<g transform="translate(185 123)">${moon}</g>
@@ -39,6 +41,7 @@ export const entries=[
             <circle cx="155" cy="98" r="20"/><circle cx="216" cy="142" r="26"/></g>`
     },
     {
+        id:'rockets',links:['orbit','mars','gravity'],
         title:'Rockets',fact:'A rocket pushes hot gas down. The gas pushes the rocket up.',
         extra:'A rocket can fly in empty space. It needs no air to push against.',
         drawing:`<g class="launch"><g transform="translate(180 102)">${rocket}
@@ -48,6 +51,7 @@ export const entries=[
             <g class="extra"><path d="M197 117L256 79H308M197 134L256 111H308"/><circle cx="195" cy="117" r="4"/><circle cx="195" cy="134" r="4"/></g>`
     },
     {
+        id:'orbit',links:['gravity','earth','tower'],
         title:'Orbit',fact:'Gravity pulls a space station toward Earth as it flies sideways.',
         extra:'It flies so fast that it keeps missing the ground. That’s an orbit!',
         drawing:`<g transform="translate(180 122) scale(.62)">${earth}</g>
@@ -58,6 +62,7 @@ export const entries=[
             <path class="extra hot" d="M0 18V44L-7 35M0 44L7 35"/></g></g>`
     },
     {
+        id:'saturn',links:['comets','sun','holes'],
         title:'Saturn',fact:'Saturn wears rings made of countless pieces of ice and rock.',
         extra:'Some pieces are tiny grains. Others are as big as houses.',
         drawing:`<g transform="translate(180 122) rotate(-18)">
@@ -69,6 +74,7 @@ export const entries=[
             <circle r="31" fill="#0b1835"/><path d="M-18-6L-4-17L4-3L-8 2ZM5 8L13 2L20 12L9 16Z"/></g></g>`
     },
     {
+        id:'holes',links:['stars','gravity','orbit'],
         title:'Black holes',fact:'A black hole pulls so hard that even light can’t get out once it falls in.',
         extra:'Far enough away, a star can orbit a black hole without falling in.',
         drawing:`<g transform="translate(180 122) rotate(-17)">
@@ -78,6 +84,7 @@ export const entries=[
             <g class="spin"><g transform="translate(180 24) scale(.5)">${sun}</g></g></g>`
     },
     {
+        id:'lava',links:['earth','mars','tower'],
         title:'Lava',fact:'Melted rock under the ground is magma. When it comes out, we call it lava.',
         extra:'As lava cools, it turns into solid rock. A very slow way to make a brick.',
         drawing:`<path d="M12 194H348M26 194L145 75H209L334 194M68 174L123 158M250 159L288 165"/>
@@ -87,6 +94,7 @@ export const entries=[
             <path class="extra" fill="#112740" d="M44 193L56 165L78 159L97 181L113 194M243 194L253 166L289 163L311 194"/>`
     },
     {
+        id:'tower',links:['gravity','lava','rockets'],
         title:'Space towers',toy:true,fact:'In Sky Tower, a floor that sticks out makes the top lean.',
         extra:'Build on the other side to balance it. A gold brace helps every ten floors.',
         drawing:`<path d="M30 215H330M176 15V213" stroke-dasharray="5 6"/>
@@ -96,6 +104,7 @@ export const entries=[
             <path class="hot less" d="M249 20H313L301 8M313 20L301 32"/>`
     },
     {
+        id:'poetry',links:['sound','towels','stars'],
         title:'Vogon poetry',toy:true,fact:'A Vogon poem is a long string of words that makes your ears ask to leave.',
         extra:'The best bits of a Vogon poem are the quiet spaces between the words.',
         drawing:`<path d="M42 32H157L187 62V208H42ZM157 32V62H187M66 82H157M66 106H138M66 130H159M66 154H135M66 178H151"/>
@@ -104,72 +113,193 @@ export const entries=[
             <path class="extra" d="M260 58L341 166M342 58L259 166"/>`
     },
     {
+        id:'towels',links:['poetry','sun','lava'],
         title:'Towels',toy:true,fact:'A space traveller packs a towel. It works as a blanket, a flag or a tiny tent.',
         extra:'In an emergency, you can even use it to dry yourself.',
         drawing:`<g class="less"><path d="M40 198L126 58H241L325 198H40L126 58L211 198M86 198L126 124L166 198"/>
             <path class="gold" d="M64 160H92M198 170H304M191 157H298M126 58V14L169 29L126 42"/></g>
             <g class="extra"><path d="M101 29H259V209H101ZM101 55H259M101 66H259M101 169H259M101 181H259"/>
             <path class="gold" d="M180 86Q132 151 180 151T180 86Z"/></g>`
+    },
+    {
+        id:'sun',links:['stars','earth','comets'],
+        title:'The Sun',fact:'The Sun is a star. Its light warms Earth and helps plants grow.',
+        extra:'Sunlight takes about eight minutes to reach us. Even light needs travel time!',
+        drawing:`<g transform="translate(180 122) scale(2.8)">${sun}<path class="hot" d="M-16-9Q-5-30 4-18Q8-6-3-7M16 10Q29 6 17-5"/></g>`
+    },
+    {
+        id:'gravity',links:['orbit','holes','earth'],
+        title:'Gravity',fact:'Drop an apple. Earth pulls it down. That pull is called gravity.',
+        extra:'The apple pulls on Earth too. Earth is so big that its tiny move is hard to see.',
+        drawing:`<g transform="translate(180 247) scale(1.8)">${earth}</g>
+            <g class="hot"><path d="M180 49C118 8 148 114 180 96C214 114 245 8 180 49ZM180 49Q164 20 188 15"/>
+            <path class="land" d="M186 35Q193 9 222 22Q207 40 186 35Z"/></g>
+            <path class="gold" d="M180 111V157L167 141M180 157L193 141"/>`
+    },
+    {
+        id:'stars',links:['sun','holes','sound'],
+        title:'Stars',fact:'Stars are huge balls of hot gas. Most look tiny because they’re so far away.',
+        extra:'Look up at night. You see light that left some stars before you were born.',
+        drawing:`<g transform="translate(53 119) scale(1.1)">${sun}</g>
+            <path class="gold flow" d="M104 117H273M104 132L271 161M104 102L271 73"/>
+            <g transform="translate(316 117) scale(.45)">${earth}</g>`
+    },
+    {
+        id:'comets',links:['sun','saturn','moon'],
+        title:'Comets',fact:'A comet is a ball of ice and dust that travels around the Sun.',
+        extra:'Near the Sun, a comet grows tails. They point away from the Sun.',
+        drawing:`<g transform="translate(311 158)">${sun}</g><circle cx="183" cy="125" r="19" fill="#164459"/>
+            <path class="flow" d="M176 142L29 119M173 116L31 64M178 107Q131 52 69 18M168 127L32 88"/>
+            <path class="gold" d="M272 156L219 137L229 149M219 137L232 132"/>`
+    },
+    {
+        id:'mars',links:['earth','rockets','lava'],
+        title:'Mars',fact:'Mars looks red because its dust is rusty. A rover is a robot that drives on Mars.',
+        extra:'A rover takes pictures and checks rocks for clues about water long ago.',
+        drawing:`<path class="hot" d="M12 151L79 94L142 153H277L320 117L351 146M12 198H348"/>
+            <path d="M100 119H251L231 165H120ZM174 118V66H219V91H174M186 66V36M130 151H220"/>
+            <g class="gold"><circle cx="126" cy="180" r="17"/><circle cx="178" cy="180" r="17"/><circle cx="230" cy="180" r="17"/><circle cx="207" cy="78" r="6"/></g>`
+    },
+    {
+        id:'sound',links:['poetry','orbit','towels'],
+        title:'Sound',fact:'Sound starts with a wiggle. A speaker wiggles the air all the way to your ears.',
+        extra:'In empty space there’s no air to wiggle. A very good place for Vogon poetry.',
+        drawing:`<path d="M39 103H76L119 66V178L76 141H39ZM76 103V141"/>
+            <path class="gold" d="M140 92Q163 122 140 152M165 65Q212 122 165 179M195 42Q262 122 195 202"/>
+            <path class="hot" d="M260 111Q241 50 305 57Q351 71 312 130L297 170Q267 213 259 161M271 110Q268 67 299 80Q327 92 297 118L284 138"/>`
     }
 ];
 
 export const entry=i=>entries[(i%entries.length+entries.length)%entries.length];
+
+const topics=new Map(entries.map(page=>[page.id,page]));
+const terms={
+    earth:'earth',moon:'moon',sun:'sun',sunlight:'sun',star:'stars',stars:'stars',
+    gravity:'gravity',orbit:'orbit',ice:'comets',brick:'tower',air:'sound',
+    'sky tower':'tower','space station':'orbit','vogon poetry':'poetry','space rocks':'comets'
+};
+const words=new RegExp('\\b('+Object.keys(terms).join('|')+')\\b','gi');
+const image=id=>'toys/guide/'+id+'.webp';
+
+function linksIn(text,current) {
+    const used=new Set([current]);
+    return text.replace(words,word=>{
+        const id=terms[word.toLowerCase()];
+        if(used.has(id)) return word;
+        used.add(id);
+        return `<a href="#topic-${id}" data-topic="${id}">${word}</a>`;
+    });
+}
 
 export function galaxyGuide(toy,sound,volume) {
     toy.innerHTML=`<div class="guide-page">
         <header><span>Hitchhiker’s Guide</span><output></output></header>
         <button id="guide-picture" aria-pressed="false"></button>
         <div class="guide-copy" aria-live="polite"><small></small><h3></h3><p></p></div>
+        <div id="guide-links" role="group" aria-label="Explore next"></div>
+        <div id="guide-atlas" role="group" aria-label="All topics" hidden></div>
         <nav aria-label="Guide pages">
-            <button id="guide-back" aria-label="Previous entry">◀</button>
-            <button id="guide-listen" aria-label="Read aloud" hidden>
+            <button id="guide-return" aria-label="Go back">↩</button>
+            <button id="guide-back" aria-label="Previous entry">←</button>
+            <button id="guide-listen" aria-label="Read aloud">
                 <svg viewBox="0 0 30 30"><path d="M3 11H8L15 5V25L8 19H3ZM20 10Q25 15 20 20M24 5Q33 15 24 25"/></svg>
             </button>
-            <button id="guide-next" aria-label="Next entry">▶</button>
+            <button id="guide-next" aria-label="Next entry">→</button>
+            <button id="guide-index" aria-label="All topics" aria-pressed="false">▦</button>
         </nav>
     </div>`;
     const get=selector=>toy.querySelector(selector);
-    const diagram=get('#guide-picture'),listen=get('#guide-listen');
+    const diagram=get('#guide-picture'),listen=get('#guide-listen'),related=get('#guide-links');
+    const atlas=get('#guide-atlas'),index=get('#guide-index'),back=get('#guide-return');
     const events=new AbortController();
-    const {speak,quiet}=localReader(volume,listen,{signal:events.signal});
-    let page=entry(0);
-    function explain(extra) {
+    const voice=narrator(listen,volume,events.signal);
+    const trail=[],seen=new Set();
+    let page=entry(0),extra=false;
+    function tile(topic) {
+        const {title,id}=topic;
+        return `<button data-topic="${id}" class="${seen.has(id)?'visited':''}">
+            <img src="${image(id)}" alt=""><span>${title}</span></button>`;
+    }
+    function read() {
+        voice.read('toys/guide/'+page.id+(extra?'-more':'')+'.mp3',page.title+'. '+get('p').textContent);
+    }
+    function explain() {
         diagram.ariaPressed=String(extra);
-        diagram.ariaLabel=page.title+(extra?' • Show first picture':' • Find out more');
-        get('p').textContent=extra?page.extra:page.fact;
+        diagram.ariaLabel=page.title+(extra?' • Show illustration':' • Show diagram');
+        diagram.querySelector('span').textContent=extra?'Picture':'Diagram';
+        get('p').innerHTML=linksIn(extra?page.extra:page.fact,page.id);
+        read();
+    }
+    function grid(open) {
+        voice.stop();
+        atlas.hidden=!open;
+        index.ariaPressed=String(open);
+        index.ariaLabel=open?'Close topics':'All topics';
+        index.textContent=open?'×':'▦';
+        for(const button of [listen,get('#guide-back'),get('#guide-next')]) button.disabled=open;
+        back.disabled=!open && !trail.length;
+        get('output').value=open?seen.size+' / '+entries.length+' seen':
+            String(entries.indexOf(page)+1).padStart(2,'0')+' / '+entries.length;
+        if(open) atlas.innerHTML=entries.map(tile).join('');
+        else atlas.replaceChildren();
     }
     function show() {
-        get('output').value=String(entries.indexOf(page)+1).padStart(2,'0')+' / '+entries.length;
+        seen.add(page.id);
+        grid(false);
         get('small').textContent=page.toy?'Make-believe':'Real world';
         get('h3').textContent=page.title;
-        diagram.innerHTML=`<svg viewBox="0 0 360 244" aria-hidden="true">
+        diagram.innerHTML=`<img src="${image(page.id)}" alt="">
+            <svg viewBox="0 0 360 244" aria-hidden="true">
             <g opacity=".48" stroke="none">${dots}</g>
             <path class="corners" d="M7 30V7H30M330 7H353V30M7 214V237H30M330 237H353V214"/>
             ${page.drawing}
             </svg><span aria-hidden="true"></span>`;
-        explain(false);
+        related.innerHTML=page.links.map(id=>tile(topics.get(id))).join('');
+        explain();
+    }
+    function visit(destination) {
+        if(destination!==page) {
+            trail.push({page,extra});
+            if(trail.length>100) trail.shift();
+            page=destination;
+            extra=false;
+        }
+        show();
     }
     function turn(step) {
-        quiet();
-        page=entry(entries.indexOf(page)+step);
-        show();
-        sound('snap');
+        visit(entry(entries.indexOf(page)+step));
     }
+    function choose(event) {
+        const link=event.target.closest('[data-topic]');
+        if(!link) return;
+        event.preventDefault();
+        visit(topics.get(link.dataset.topic));
+        diagram.focus({preventScroll:true});
+    }
+    get('p').onclick=atlas.onclick=related.onclick=choose;
+    back.onclick=()=>{
+        if(!atlas.hidden) return grid(false);
+        if(!trail.length) return;
+        ({page,extra}=trail.pop());
+        show();
+    };
+    index.onclick=()=>{
+        grid(atlas.hidden);
+        sound('snap');
+    };
     get('#guide-back').onclick=()=>turn(-1);
     get('#guide-next').onclick=()=>turn(1);
-    listen.onclick=()=>speak(page.title+'. '+get('p').textContent);
+    listen.onclick=()=>listen.ariaPressed==='true'?voice.stop():read();
     diagram.onclick=()=>{
-        quiet();
-        explain(diagram.ariaPressed!=='true');
-        sound('bell');
+        extra=!extra;
+        explain();
     };
     document.addEventListener('keydown',event=>{
-        if(event.target===volume || event.altKey || event.ctrlKey || event.metaKey) return;
+        if(!atlas.hidden || event.target===volume || event.altKey || event.ctrlKey || event.metaKey) return;
         if(event.key!=='ArrowLeft' && event.key!=='ArrowRight') return;
         event.preventDefault();
         turn(event.key==='ArrowLeft'?-1:1);
     },{signal:events.signal});
-    document.addEventListener('visibilitychange',()=>{ if(document.hidden) quiet(); },{signal:events.signal});
     show();
     return ()=>{
         events.abort();

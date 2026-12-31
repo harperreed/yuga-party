@@ -405,11 +405,39 @@ try {
     assert(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'));
     await browser('click', '#previous-toys');
     await browser('click','[data-app=guide]');
+    await browser('wait','--fn','document.querySelector("#guide-listen").ariaPressed==="true"');
+    await browser('click','#guide p [data-topic=sun]');
+    await browser('wait','--fn','document.querySelector("#guide-listen").ariaPressed==="true" && document.querySelector("#guide-picture img").naturalWidth>0');
+    await browser('click','#guide-return');
+    await browser('click','#mute');
+    assert.equal(await evaluate('document.querySelector("#guide-listen").ariaPressed'),'false','Mute stops the narrator');
+    await browser('click','#mute');
     const fact=await evaluate('document.querySelector("#guide p").textContent');
     await browser('click','#guide-picture');
     assert.notEqual(await evaluate('document.querySelector("#guide p").textContent'),fact);
+    await browser('wait','--fn','document.querySelector("#guide-listen").ariaPressed==="true"');
     await browser('click','#guide-next');
     assert(await evaluate('!!document.querySelector("#guide-picture svg")'),'Show the next diagram offline');
+    await browser('click','#guide-index');
+    assert.equal(await evaluate('document.querySelector("#guide-listen").ariaPressed'),'false','Opening the atlas cancels the story');
+    const decoded=await evaluate(`(async()=>{
+        const decoder=new OfflineAudioContext(1,1,32000);
+        const topics=[...document.querySelectorAll('#guide-atlas button')];
+        for(const tile of topics) {
+            await tile.querySelector('img').decode();
+            for(const suffix of ['.mp3','-more.mp3']) {
+                const response=await fetch('toys/guide/'+tile.dataset.topic+suffix);
+                const buffer=await decoder.decodeAudioData(await response.arrayBuffer());
+                if(buffer.duration<2 || !buffer.getChannelData(0).some(n=>Math.abs(n)>.05)) return tile.dataset.topic;
+            }
+        }
+        return topics.length;
+    })()`);
+    assert.equal(decoded,16,'All Guide pictures and both narrations per topic work offline');
+    await browser('click','#guide-atlas [data-topic=sound]');
+    await browser('wait','--fn','document.querySelector("#guide-listen").ariaPressed==="true"');
+    await browser('click','#guide-listen');
+    assert.equal(await evaluate('document.querySelector("#guide-listen").ariaPressed'),'false','Stop narration');
     await browser('click','#home');
     await evaluate('localStorage.setItem("vogon-wings-route-v1","1");true');
     await browser('click','[data-app=wings]');

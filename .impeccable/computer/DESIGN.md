@@ -107,7 +107,8 @@ Keep Star Wings shots gold and incoming bubbles pink. Separate the pause key fro
 Use the OS name for update checks. Show the yellow Reload key in the same spot only when ready.
 Show the three sky keys before takeoff. Mark locked skies with a padlock and hide the keys in flight.
 Keep the paper's shape when the screen turns. Mark the selected color and tool with a white ring.
-Give Galaxy Guide a dark grid, bright line drawings and amber titles. Keep the explanation in large, plain type.
+Pair a full-colour illustration with a bright diagram on the Guide’s dark grid. Use amber titles.
+Underline linked words. Show three related pictures so a child can explore before reading.
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
 Give the car a chase camera. Keep Go green and Stop red. Put the brick picture on a roadside sign.
 Let players tap the scene to steer. Keep the arrows available and light the active direction.

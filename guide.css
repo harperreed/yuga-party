@@ -2,8 +2,8 @@
 /* ABOUTME: Stack the diagram and text on phones and pair them on wide screens. */
 #guide { background:#030912; color:#68fff0; }
 .guide-page {
-    display:grid; height:100%; padding:4cqmin; gap:3cqmin;
-    grid-template:"head head" auto "picture copy" minmax(0,1fr) "picture keys" auto / 55fr 45fr;
+    display:grid; height:100%; padding:3cqmin; gap:2.5cqmin;
+    grid-template:"head head" auto "picture copy" minmax(0,1fr) "picture links" 21% "picture keys" auto / minmax(0,55fr) minmax(0,45fr);
     background:radial-gradient(ellipse at 30% 50%,#07233780,transparent 70%);
 }
 #guide header {
@@ -15,33 +15,60 @@
 #guide-picture {
     grid-area:picture; position:relative; min-height:0; min-width:0;
     background:linear-gradient(90deg,#269ca51a 1px,transparent 1px),linear-gradient(#269ca51a 1px,transparent 1px);
-    background-size:5cqmin 5cqmin; border:1px solid #29979a80;
+    background-size:5cqmin 5cqmin; border:1px solid #29979a80; overflow:hidden; border-radius:8px;
 }
+#guide-picture img { position:absolute; width:100%; height:100%; object-fit:contain; }
 #guide-picture svg { position:absolute; width:100%; height:100%; stroke-width:2; filter:drop-shadow(0 0 3px #00fff452); }
+#guide-picture[aria-pressed=false] svg,#guide-picture[aria-pressed=true] img { display:none; }
+#guide-picture:focus-visible { outline-offset:-3px; }
 #guide .hot { stroke:#ff557d; }
 #guide .gold { stroke:#ffd24a; }
 #guide .land { stroke:#acff60; fill:#225542; }
 #guide .ice { stroke:#f9fbff; }
 #guide .corners { stroke:#47bdbe; stroke-width:3; }
-#guide-picture[aria-pressed=false] .extra,#guide-picture[aria-pressed=true] .less { display:none; }
+#guide-picture[aria-pressed=true] .less { display:none; }
 #guide-picture span {
-    position:absolute; bottom:3%; right:3%; width:clamp(32px,9cqmin,52px); aspect-ratio:1;
-    background:#ffbe3c; color:#11192b; border-radius:50%; display:grid; place-items:center;
-    font:bold clamp(24px,6cqmin,38px)/1 monospace;
+    position:absolute; bottom:3%; right:3%; padding:4px 9px; border:1px solid;
+    background:#071127e8; color:#ffdc74; border-radius:6px;
+    font:clamp(17px,4cqmin,28px)/1 VT323,monospace; text-transform:uppercase;
 }
-#guide-picture span::after { content:'+'; }
-#guide-picture[aria-pressed=true] span::after { content:'−'; }
+#guide-picture span::before { content:'⊕ '; }
+#guide-picture[aria-pressed=true] span::before { content:'◉ '; }
 .guide-copy { grid-area:copy; align-self:center; }
 #guide small { color:#ff7f9c; text-transform:uppercase; letter-spacing:.1em; font-size:clamp(12px,3cqmin,20px); }
 #guide h3 { margin:.08em 0 .18em; font:clamp(30px,min(7.2cqw,11cqh),78px)/.95 VT323,monospace; text-transform:uppercase; color:#ffcb50; }
-#guide p { margin:0; color:#f7f6dc; font-size:clamp(15px,min(3.2cqw,5cqh),32px); line-height:1.25; }
-#guide nav { grid-area:keys; display:flex; justify-content:space-evenly; gap:3cqmin; }
+#guide p { margin:0; color:#f7f6dc; font-size:clamp(15px,min(2.7cqw,4.5cqh),32px); line-height:1.25; }
+#guide p a { color:#68fff0; text-decoration:underline; text-underline-offset:.13em; }
+#guide-links,#guide-atlas { display:grid; gap:1.7cqmin; }
+#guide-links { grid-area:links; grid-template-columns:repeat(3,minmax(0,1fr)); }
+#guide-atlas { grid-area:atlas; grid-template:repeat(4,1fr)/repeat(4,1fr); }
+#guide button[data-topic] {
+    position:relative; overflow:hidden; border:1px solid #358383; border-radius:8px;
+    color:#fff7d6; background:#081d2d; min-height:44px; min-width:44px;
+}
+#guide [data-topic] img { position:absolute; width:100%; height:100%; object-fit:cover; }
+#guide [data-topic] span {
+    align-self:end; position:relative; width:100%; background:linear-gradient(transparent,#010617de 34%);
+    font-size:clamp(12px,3cqmin,21px); padding:10px 0 3px; line-height:1.05;
+}
+#guide .visited::after {
+    content:'✓'; position:absolute; top:4px; right:4px; background:#ffcf4c; color:#051528;
+    border-radius:50%; width:1.25em; font-size:clamp(12px,3cqmin,18px);
+}
+.guide-page:has(#guide-atlas:not([hidden])) {
+    grid-template:"head" auto "atlas" minmax(0,1fr) "keys" auto / minmax(0,1fr);
+}
+#guide .guide-page:has(#guide-atlas:not([hidden])) :is(#guide-picture,.guide-copy,#guide-links) { display:none; }
+#guide nav { grid-area:keys; display:flex; justify-content:space-evenly; gap:1.6cqmin; }
 #guide nav button {
-    width:clamp(62px,19cqmin,124px); height:clamp(44px,12cqmin,76px); border-radius:12px;
-    font-size:clamp(20px,5cqmin,34px); color:#031024; background:#51e9dd;
+    width:clamp(44px,17cqmin,106px); min-width:44px; height:clamp(44px,12cqmin,70px); border-radius:12px;
+    font-size:clamp(25px,6cqmin,40px); color:#031024; background:#51e9dd;
     box-shadow:inset 0 3px #b3fff7,inset 0 -5px #138985;
 }
 #guide nav button:active { transform:translateY(2px); }
+#guide nav button:disabled { opacity:.38; }
+#guide-listen[aria-pressed=true] svg { display:none; }
+#guide-listen[aria-pressed=true]::after { content:'■'; }
 #guide #guide-listen { background:#ffcb50; box-shadow:inset 0 3px #ffecaf,inset 0 -5px #cc791d; }
 #guide .flow { stroke-dasharray:7 5; animation:guide-flow .7s linear infinite; }
 #guide .spin { transform-origin:180px 122px; animation:guide-orbit 18s linear infinite; }
@@ -50,12 +77,16 @@
 @keyframes guide-orbit { to { transform:rotate(360deg); } }
 @keyframes guide-thrust { to { transform:translateY(-9px); } }
 @container (aspect-ratio < 1.2) {
-    .guide-page { grid-template:"head" auto "picture" minmax(0,1fr) "copy" auto "keys" auto / 1fr; }
+    .guide-page { grid-template:"head" auto "picture" minmax(0,1fr) "copy" auto "links" 15% "keys" auto / minmax(0,1fr); }
     #guide h3 { font-size:clamp(32px,12cqmin,64px); }
-    #guide p { font-size:clamp(16px,5.6cqmin,28px); min-height:3.75em; }
+    #guide p { font-size:clamp(16px,5.4cqmin,28px); min-height:3.75em; }
+    #guide-atlas { grid-template:repeat(4,minmax(0,1fr))/repeat(4,minmax(0,1fr)); }
 }
-@container (height < 325px) and (width > 420px) {
-    .guide-page { padding:2cqmin 4cqmin; grid-template:"picture copy" minmax(0,1fr) "picture keys" auto / 45fr 55fr; }
+@container (height < 365px) and (width > 420px) {
+    .guide-page { padding:2cqmin 4cqmin; grid-template:"picture copy" minmax(0,1fr) "links keys" 26% / 45fr 55fr; }
+    .guide-page:has(#guide-atlas:not([hidden])) { grid-template:"atlas" minmax(0,1fr) "keys" auto / 1fr; }
+    #guide-atlas { grid-template:repeat(2,1fr)/repeat(8,minmax(0,1fr)); }
+    #guide [data-topic] span { font-size:11px; }
     #guide header { display:none; }
     #guide h3 { font-size:28px; }
     #guide p { font-size:15px; }
