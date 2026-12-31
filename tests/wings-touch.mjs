@@ -13,6 +13,8 @@ await withTouch(process.argv[2],async ({send,browser,read,click})=>{
     click('[data-app=wings]');
     wait('document.querySelector("#wings").dataset.mode==="ready"');
     const screen=()=>read('document.querySelector("#wings canvas").getBoundingClientRect().toJSON()');
+    assert.equal(read('document.querySelector("#wings-wave").value'),'1 / 21');
+    assert(read('document.querySelector("[data-route=ice]").disabled'));
     const touch=(type,x=0)=>send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:x?[{x,y:460}]:[]});
     await touch('Start',100);
     await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:100,y:460,id:0},{x:225,y:460,id:1}]});
@@ -37,7 +39,7 @@ await withTouch(process.argv[2],async ({send,browser,read,click})=>{
     // Follow the gold rim of a dropped power without lifting between waves.
     await touch('Start',195);
     let joined=false;
-    for(let j=0;j<650;j++) {
+    for(let j=0;j<1900;j++) {
         const [mode,wingmen,target]=read(`(()=>{
             const c=document.querySelector('#wings canvas'),r=c.getBoundingClientRect();
             const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
@@ -62,6 +64,15 @@ await withTouch(process.argv[2],async ({send,browser,read,click})=>{
     click('#wings-again');
     assert.equal(read('document.querySelector("#wings canvas").ariaDescription'),'0 wingmen');
     assert.equal(read('document.querySelector("#wings-score").value'),'0');
+    assert.equal(read('document.querySelector("#wings-wave").value'),'1 / 21');
+    click('#home');
+    browser('reload');
+    click('[aria-label="Page 3"]');
+    click('[data-app=wings]');
+    wait('document.querySelector("#wings").dataset.mode==="ready"');
+    assert.equal(read('document.querySelector("#wings-wave").value'),'15 / 21');
+    click('[data-route=ice]');
+    assert.equal(read('document.querySelector("#wings-wave").value'),'8 / 21');
     click('#home');
     assert(read('!document.querySelector("#wings canvas") && !!document.querySelector("[data-app=wings]").offsetWidth'));
     assert.equal(browser('errors'),'');

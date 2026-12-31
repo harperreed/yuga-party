@@ -4,7 +4,7 @@
 const scope = self.registration.scope;
 const basePath = new URL(scope).pathname;
 const prefix = 'vogon-offline:' + scope + ':';
-const version = '28';
+const version = '29';
 const cacheName = prefix + version;
 // A CDN can still serve the previous release at a bare path during a rollout.
 const bundleURL = path => new URL(path + '?bundle=' + version, scope);
@@ -22,7 +22,7 @@ const bundled = new Set([
     'tapes.js', 'terminal.js', 'toys.js', 'bricks.js', 'city-view.js', 'sums.js', 'toys/star.webp', 'letters.js', 'toys/owl.webp',
     'sand.js', 'toys/sand.webp', 'paint.js', 'paint.css', 'toys/paint.webp', 'pilot.js', 'pilot.css', 'toys/pilot.webp',
     'town.js', 'town-map.js', 'town.css', 'toys/town.webp',
-    'toys/worlds.webp', 'toys/probes.webp', 'wings.js', 'wings-view.js', 'wings.css', 'toys/wings.webp', 'toys/planes.webp',
+    'toys/worlds.webp', 'toys/probes.webp', 'wings.js', 'wings-view.js', 'wings.css', 'toys/wings.webp', 'toys/planes.webp', 'toys/skies.webp',
     'tower.js', 'tower-view.js', 'tower-visitors.js', 'tower.css', 'toys/tower.webp',
     'fonts/chewy.ttf', 'fonts/nunito.ttf', 'fonts/vt323.ttf',
     'art/chicago.webp', 'art/cover.webp', 'art/greeley.webp', 'art/kofu.webp', 'art/party.webp', 'art/sleep.webp',

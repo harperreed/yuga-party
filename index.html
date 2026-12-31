@@ -10,9 +10,9 @@
     <link rel="icon" href="star.svg">
     <link rel="manifest" href="vogon.webmanifest">
     <link rel="apple-touch-icon" href="icons/vogon-192.png">
-    <link rel="stylesheet" href="computer.css?tower">
-    <link rel="stylesheet" href="tower.css">
-    <link rel="stylesheet" href="wings.css">
+    <link rel="stylesheet" href="computer.css?updates">
+    <link rel="stylesheet" href="tower.css?lift">
+    <link rel="stylesheet" href="wings.css?routes">
     <link rel="stylesheet" href="town.css?navigation">
     <link rel="stylesheet" href="paint.css">
     <link rel="stylesheet" href="pilot.css?orbit">
@@ -22,6 +22,10 @@
         {
             "imports": {
                 "./toy-pages.js": "./toy-pages.js?tower",
+                "./tower.js": "./tower.js?lift",
+                "./tower-view.js": "./tower-view.js?lift",
+                "./wings.js": "./wings.js?routes",
+                "./wings-view.js": "./wings-view.js?routes",
                 "./race.js": "./race.js?courses",
                 "./kart.js": "./kart.js?steering",
                 "./bricks.js": "./bricks.js?steering",
@@ -47,7 +51,7 @@
         }
     </script>
     <script type="module" src="computer.js?wings"></script>
-    <script type="module" src="pwa.js"></script>
+    <script type="module" src="pwa.js?updates"></script>
 </head>
 <body>
 <main id="computer">
@@ -56,7 +60,9 @@
             <div id="desktop">
                 <div id="status">
                     <svg viewBox="0 0 33 24" fill="#97f390" aria-hidden="true"><path fill-rule="evenodd" d="M6 0h3v3H6zM24 0h3v3h-3zM9 3h3v3H9zM21 3h3v3h-3zM6 6h21v3h3v3h3v9h-3v-6h-3v6h-3v-3H9v3H6v-6H3v6H0v-9h3V9h3zm3 5v4h3v-4zm12 0v4h3v-4zM9 21h6v3H9zm9 0h6v3h-6z"/></svg>
-                    <span id="system-name">Vogon OS</span>
+                    <button id="update" aria-label="Check for updates" disabled>
+                        <span id="system-name">Vogon OS</span><span id="update-state" aria-live="polite"></span>
+                    </button>
                     <time></time>
                     <button id="terminal" title="Boot Constructor Fleet OS (backtick)" aria-label="Boot Fleet OS"><span>&gt;_</span> Fleet OS</button>
                 </div>

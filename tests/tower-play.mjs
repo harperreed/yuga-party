@@ -50,7 +50,7 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     assert.deepEqual(floors().map(f=>f.room),['garden','reef']);
     for (const [w,h] of [[320,568],[568,320],[844,390],[1280,900],[390,844]]) {
         await resize(w,h);
-        assert(read(`[...document.querySelectorAll('#tower button:not([hidden])')].every(b=>{
+        assert(read(`[...document.querySelectorAll('#tower-site,#tower-view,#tower-tools button')].every(b=>{
             const r=b.getBoundingClientRect();
             return r.width>=44 && r.height>=44 && r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight;
         })`),'Toy controls fit at '+w);
@@ -78,6 +78,43 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     browser('eval','for(let i=31;i<90;i++)document.querySelector("#tower-drop").click();true');
     assert.equal(height(),'90 / 120');
     assert.equal(world(),'Mars');
+    const saved=floors();
+    click('#tower-view');
+    assert.equal(height(),'90 / 90');
+    click('#tower-ground');
+    assert.equal(height(),'0 / 90');
+    assert.equal(world(),'Sky');
+    await turn('Start',160,280);
+    await turn('Move',160,485);
+    await turn('End');
+    const floor=()=>read('Number(document.querySelector("#tower-lift").value)');
+    assert(floor()>0 && floor()<30);
+    const track=read('document.querySelector("#tower-lift").getBoundingClientRect().toJSON()');
+    await tap(track.x+track.width/2,track.y+track.height/2);
+    assert(Math.abs(floor()-45)<=1);
+    assert.equal(world(),'Earth');
+    const mid=floor();
+    click('#tower-up');
+    assert.equal(floor(),mid+1);
+    click('#tower-down');
+    assert.equal(floor(),mid);
+    for(const [w,h] of [[320,568],[568,320],[844,390],[1280,900],[390,844]]) {
+        await resize(w,h);
+        assert(read(`[...document.querySelectorAll('#tower-tour button,#tower-lift,#tower-view')].every(b=>{
+            const r=b.getBoundingClientRect();
+            return r.width>=44 && r.height>=44 && r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight;
+        })`),'Lift controls fit at '+w);
+        assert.equal(floor(),mid);
+    }
+    await tap(165,340);
+    await turn('Start',150,320);
+    await turn('Move',240,310);
+    await turn('Cancel');
+    click('#tower-roof');
+    assert.equal(height(),'90 / 90');
+    click('#tower-build');
+    assert.deepEqual(floors(),saved,'Exploring never edits the tower');
+    assert.equal(height(),'90 / 120');
     click('#home');
     browser('reload');
     open();
@@ -93,6 +130,19 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     assert.equal(read('document.querySelector("#tower-level").value'),0);
     await tap(165,345);
     assert.equal(height(),'91 / 120','Keep playing after falling');
+    click('#home');
+    browser('eval',`localStorage.setItem('vogon-tower-v1', JSON.stringify(Array.from({length:120},()=>({room:'home',offset:0}))));true`);
+    open();
+    click('#tower-view');
+    const lift=read('document.querySelector("#tower-lift").getBoundingClientRect().toJSON()');
+    await tap(lift.x+lift.width/2,lift.y+lift.height/2);
+    const selected=floor();
+    const site=read('document.querySelector("#tower-site").getBoundingClientRect().toJSON()');
+    // This side faces the camera. Its centre projects below the middle of the screen.
+    await tap(site.x+site.width/2-15,site.y+site.height/2+16);
+    assert.equal(floor(),selected,'A tap on the side wall stays on the selected floor');
+    await tap(site.x+site.width/2-15,site.y+site.height/2-16);
+    assert.equal(floor(),selected+1,'Tap the room above to visit it');
     assert.equal(browser('errors'),'');
     console.log('Sky Tower touch, keyboard, resize, persistence, space and planets passed.');
 });

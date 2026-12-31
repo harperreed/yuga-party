@@ -1,7 +1,7 @@
 // ABOUTME: Stack one studded storey at a time and keep the tower on this device.
 // ABOUTME: A tap drops a brick. A drag orbits the tower without placing anything.
 
-import {drawTower, interval, worldAt, brace} from './tower-view.js';
+import {drawTower, drawGuide, towerCamera, interval, worldAt, brace} from './tower-view.js';
 import {visitorName, visitorSpot} from './tower-visitors.js';
 
 const limit = 5;
@@ -78,7 +78,7 @@ export function skyTower(toy, sound) {
     toy.innerHTML = `<button id="tower-site" aria-label="Drop a floor or drag to turn"><canvas></canvas></button>
         <div id="tower-stats">
             <span>▤ <output id="tower-height" aria-label="Floors"></output></span>
-            <button id="tower-view" aria-label="See whole tower">${icon('<path stroke="currentColor" fill="none" stroke-width="6" d="M8 24V9h15m18 0h15v15M8 40v15h15m18 0h15V40M23 47V24h18v23Z"/>')}</button>
+            <button id="tower-view" aria-label="Explore tower">${icon('<path stroke="currentColor" fill="none" stroke-width="6" d="M8 24V9h15m18 0h15v15M8 40v15h15m18 0h15V40M23 47V24h18v23Z"/>')}</button>
             <span>⭐ <output id="tower-stars" aria-label="Stars"></output></span>
         </div>
         <div id="tower-tools">
@@ -86,29 +86,52 @@ export function skyTower(toy, sound) {
             <button id="tower-drop" aria-label="Drop floor">${icon('<path fill="#26234a" d="M24 7h16v24h14L32 54 10 31h14Z"/>')}</button>
             <button id="tower-undo" aria-label="Remove top floor">↶</button>
         </div>
+        <div id="tower-guide" hidden>
+            <canvas width="32" height="640" aria-hidden="true"></canvas>
+            <input id="tower-lift" type="range" min="0" aria-label="Visit floor">
+        </div>
+        <div id="tower-tour" hidden>
+            <button id="tower-ground" aria-label="Ground floor">🏠</button>
+            <button id="tower-down" aria-label="One floor down">▼</button>
+            <button id="tower-build" aria-label="Back to building">Build</button>
+            <button id="tower-up" aria-label="One floor up">▲</button>
+            <button id="tower-roof" aria-label="Roof">🚩</button>
+        </div>
         <output id="tower-world"></output>
         <div id="tower-balance"><meter id="tower-level" aria-label="Lean" min="-${limit}" max="${limit}" value="0"></meter></div>
         <small id="tower-warning" hidden>Not saved</small>`;
     const get = selector => toy.querySelector(selector);
     const site = get('#tower-site'), canvas = get('canvas'), ctx = canvas.getContext('2d');
     const drop = get('#tower-drop'), undo = get('#tower-undo'), view = get('#tower-view'), level = get('#tower-level');
+    const lift=get('#tower-lift'), tour=get('#tower-tour'), guide=get('#tower-guide');
     const options = [...toy.querySelectorAll('[data-room]')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let room = 'home', angle = .57, full = false, time = 0, offset = 0, flash = 0;
+    let room = 'home', angle = .57, floor = null, time = 0, offset = 0, flash = 0;
     let drag, frame, last, trick = 0;
 
     function controls() {
         const n = tower.floors.length;
-        get('#tower-height').value = n+' / '+(n-n%interval+interval);
-        get('#tower-world').textContent = worldAt(n).name;
+        const looking=floor!==null;
+        get('#tower-height').value = looking ? floor+' / '+n : n+' / '+(n-n%interval+interval);
+        get('#tower-tools').hidden=level.parentElement.hidden=looking;
+        guide.hidden=tour.hidden=!looking;
+        if(looking) {
+            lift.max=n;
+            lift.value=floor;
+            lift.disabled=!n;
+            get('#tower-up').disabled=get('#tower-roof').disabled=floor===n;
+            get('#tower-down').disabled=get('#tower-ground').disabled=floor===0;
+        }
+        get('#tower-world').textContent = worldAt(floor??n).name;
         level.value = tower.lean;
         level.parentElement.style.setProperty('--bubble',50+level.value*50/limit+'%');
         level.parentElement.classList.toggle('danger',Math.abs(level.value) >= limit-1);
-        site.ariaDescription = visitorName(n) || null;
+        site.ariaLabel=looking?'Drag up or down to explore. Drag sideways to turn':'Drop a floor or drag to turn';
+        site.ariaDescription = visitorName(floor??n) || null;
         get('#tower-stars').value = tower.stars;
         get('#tower-warning').hidden = saved !== undefined;
-        view.ariaPressed = String(full);
-        view.ariaLabel = full ? 'See the roof' : 'See whole tower';
+        view.ariaPressed = String(looking);
+        view.ariaLabel = looking ? 'Back to building' : 'Explore tower';
         for (const b of options) b.ariaPressed = String(b.dataset.room === room);
         undo.disabled = !!tower.falling || !tower.floors.length;
     }
@@ -130,7 +153,7 @@ export function skyTower(toy, sound) {
         controls();
     }
     function place(aim = offset) {
-        full = false;
+        if(floor!==null) return;
         trick = flash = 0;
         tower.drop(room, aim);
         save();
@@ -142,15 +165,33 @@ export function skyTower(toy, sound) {
     }
     drop.onclick = () => place();
     undo.onclick = () => {
-        if (!tower.undo()) return;
+        if (floor!==null || !tower.undo()) return;
         trick = flash = 0;
         sound('pop');
         save();
     };
-    view.onclick = () => {
-        full = !full;
+    function ride(value) {
+        if(floor===null) return;
+        const next=Math.max(0,Math.min(tower.floors.length,Math.round(value)));
+        if(next===floor) return;
+        floor=next;
+        trick=0;
         controls();
+    }
+    view.onclick = () => {
+        drag=null;
+        trick=0;
+        floor=floor===null?tower.floors.length:null;
+        if(floor!==null) drawGuide(guide.querySelector('canvas'),tower.floors);
+        controls();
+        site.focus({preventScroll:true});
     };
+    lift.oninput=()=>ride(lift.valueAsNumber);
+    get('#tower-ground').onclick=()=>ride(0);
+    get('#tower-roof').onclick=()=>ride(tower.floors.length);
+    get('#tower-up').onclick=()=>ride(floor+1);
+    get('#tower-down').onclick=()=>ride(floor-1);
+    get('#tower-build').onclick=()=>view.click();
     for (const b of options) b.onclick = () => {
         room = b.dataset.room;
         sound('snap');
@@ -160,23 +201,33 @@ export function skyTower(toy, sound) {
         if (!e.isPrimary || e.button !== 0) return;
         site.setPointerCapture(e.pointerId);
         const r = site.getBoundingClientRect();
-        const spot = visitorSpot(r.width,r.height,tower.floors.length,time,trick,reduced.matches);
+        const spot = visitorSpot(r.width,r.height,floor??tower.floors.length,time,trick,reduced.matches);
         const x = e.clientX-r.left;
-        const visitor = tower.floors.length && Math.hypot(x-spot.x,e.clientY-r.top-spot.y) <= spot.radius;
-        drag = {visitor, aim:x/r.width-.5, id:e.pointerId, x:e.clientX, y:e.clientY, angle, moved:false};
+        const visitor = (floor??tower.floors.length) && Math.hypot(x-spot.x,e.clientY-r.top-spot.y) <= spot.radius;
+        drag = {visitor, floor, aim:x/r.width-.5, id:e.pointerId, x:e.clientX, y:e.clientY, angle, moved:false};
     };
     site.onpointermove = e => {
         if (drag?.id !== e.pointerId) return;
         const dx = e.clientX - drag.x;
-        if (Math.hypot(dx, e.clientY - drag.y) >= 9) drag.moved = true;
-        if (drag.moved) angle = drag.angle + dx * 5 / site.clientWidth;
+        const dy=e.clientY-drag.y;
+        if(!drag.moved && Math.hypot(dx,dy)>=9) {
+            drag.moved=drag.floor!==null && Math.abs(dy)>Math.abs(dx)?'ride':'turn';
+        }
+        if(drag.moved==='ride') {
+            const {step}=towerCamera(site.clientWidth,site.clientHeight,tower.floors.length,floor);
+            ride(drag.floor+dy/step);
+        } else if(drag.moved==='turn') angle=drag.angle+dx*5/site.clientWidth;
     };
     site.onpointerup = e => {
         if (drag?.id !== e.pointerId) return;
         site.onpointermove(e);
         if (!drag.moved) {
             if (drag.visitor) cheer();
-            else place(drag.aim);
+            else if(floor!==null) {
+                const r=site.getBoundingClientRect();
+                const selected=draw({x:e.clientX-r.left,y:e.clientY-r.top});
+                if(selected!==undefined) ride(selected);
+            } else place(drag.aim);
         }
         drag = null;
     };
@@ -184,17 +235,24 @@ export function skyTower(toy, sound) {
         if (drag?.id === e.pointerId) drag = null;
     };
     function cheer() {
-        if (!tower.floors.length) return;
+        if (!(floor??tower.floors.length)) return;
         trick = 1;
         sound('bell');
     }
     site.onclick = e => { if (!e.detail) place(); };
     site.onkeydown = e => {
+        if(floor!==null && ['ArrowUp','ArrowDown','Home','End'].includes(e.key)) {
+            e.preventDefault();
+            return ride({ArrowUp:floor+1,ArrowDown:floor-1,Home:0,End:tower.floors.length}[e.key]);
+        }
         if (e.repeat) return e.preventDefault();
         if (e.key === 't') cheer();
         if (e.key === 'ArrowLeft') angle -= Math.PI / 8;
         if (e.key === 'ArrowRight') angle += Math.PI / 8;
     };
+    function draw(point) {
+        return drawTower(ctx, {tower, trick, room, angle, floor, time, offset, flash, reduced:reduced.matches},point);
+    }
     function animate(now) {
         const dt = Math.min(.1, (now - (last ?? now)) / 1000);
         last = now;
@@ -205,7 +263,7 @@ export function skyTower(toy, sound) {
         tower.advance(dt);
         if (dropping && !tower.falling) land();
         offset = reduced.matches ? 0 : .46 * Math.sin(time * 1.68);
-        drawTower(ctx, {tower, trick, room, angle, full, time, offset, flash, reduced:reduced.matches});
+        draw();
         frame = requestAnimationFrame(animate);
     }
     controls();

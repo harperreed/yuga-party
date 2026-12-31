@@ -10,10 +10,18 @@ Use the yuga-party team collection on https://artifacts.porpoise-alkaline.ts.net
 ## Checks
 
 Run `node tests/desktop.mjs` for taps, drags and swipes in toy-pages.js.
+Run `node tests/tower.mjs` for stability, saves and the lift camera in tower.js and tower-view.js.
+Run `node tests/tower-play.mjs SITE_URL` for touch, keys, rotation, lift travel and tower.css.
+Run `node tests/wings.mjs` for all 21 stages, bosses, rescues and pickups in wings.js.
+Run `node tests/wings-touch.mjs SITE_URL` for flight, checkpoints, replay, wings-view.js and wings.css.
+The universe check covers returning to Build and hiding the sky keys after takeoff.
+The offline check visits the ground floor and flies from an ice checkpoint.
 Run `node tests/desktop-touch.mjs SITE_URL` with agent-browser for touch navigation and cancellation on the desktop.
 The universe check covers all three pages, keyboard focus, Home and key sizes in index.html, computer.js, toy-pages.js and computer.css.
 The offline check switches toy pages after the server stops.
 Run `node tests/pwa.mjs dist` on a Pages build to check that sw.js rejects a mismatched computer.js.
+Run `node tests/pwa-update.mjs` for the reload rules in pwa.js.
+The PWA browser check swaps releases mid-game and tests Reload, failed art, reconnect and the update key in index.html.
 The Pages check covers the desktop fingerprints that scripts/disks adds to the published worker.
 
 Run `node tests/pwa.mjs` with agent-browser to check the install manifest.

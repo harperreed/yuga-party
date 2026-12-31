@@ -16,6 +16,9 @@ The volume knob and mute key control all toys.
 Tap the purple radio beside the speaker to play [Radio Free Home](https://radio.yuga.party/).
 The radio connects only on request. It follows the knob and mute key across toys.
 Tap the radio again or turn off the computer to disconnect. If the connection fails, tap to retry.
+Check for toy updates on launch, on return, on reconnect and every five minutes while visible.
+Tap the OS name at the top left to check now. Keep the installed toys if a download fails.
+Refresh an untouched desktop automatically. After play, offer Reload at Home and warn before clearing Paint.
 
 ## Brick City
 
@@ -32,7 +35,9 @@ Pick a red home, green garden or blue aquarium. Tap the sky to choose the side.
 Tap the yellow arrow to drop from the moving crane. Centre a brick to earn a star and steady the tower.
 Watch the bubble. Tap the opposite side to balance the tower.
 Five steps off centre topple the loose floors. Each tenth floor locks in a gold brace.
-Drag to turn the building. Tap the frame to see the whole tower. Tap a visitor for a trick.
+Drag sideways to turn the building. Tap a visitor for a trick.
+Tap the frame to explore. Drag up or down to visit floors or slide along the little tower.
+Jump to the ground with the house or the roof with the flag. Tap Build to keep stacking.
 Use the curved arrow to lift the last floor off. Keep the tower on this device through Home and reloads.
 Reach Earth orbit at floor 30. Visit the Moon at 60 and Mars at 90. Keep visiting worlds every 30 floors.
 
@@ -76,7 +81,9 @@ Pop flying robots while dodging pink bubbles. A rescue restores hearts without l
 The last robot in each formation drops a gold pickup. Fly into it to collect the power.
 Little planes fly beside you and shoot with you. Catch up to two per flight.
 Other drops give wider shots, faster shots or a shield. Miss a drop and keep flying.
-Face the crystal airship after six formations.
+Fly 21 stages through islands, ice and volcanoes. Every seventh stage brings a boss.
+Beat the crystal airship, ice ray and fire dragon. Keep flying between skies.
+The device remembers unlocked skies. Before takeoff, tap a sky to start there without upgrades.
 Pause and resume with the round key or P. Tap Again after winning for a fresh flight.
 
 ## Paint

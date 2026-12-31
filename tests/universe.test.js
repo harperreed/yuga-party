@@ -59,6 +59,12 @@ async function run() {
     check(!site.isConnected, 'Home releases the crane');
     open('tower');
     check(height() === '2 / 30', 'Keep both gardens when leaving mid-drop');
+    tap('#tower-view');
+    tap('#tower-down');
+    tap('#tower-site');
+    check(height()==='1 / 2' && get('#tower-tools').hidden,'Visit a garden without placing a brick');
+    tap('#tower-build');
+    check(height()==='2 / 30','Return to the same roof');
     home();
     await sandLab(doc);
     open('paint');
@@ -115,7 +121,9 @@ async function run() {
     const wings=get('#wings');
     for(let i=0;i<100 && wings.dataset.mode!=='ready';i++) await new Promise(r=>setTimeout(r,50));
     check(wings.dataset.mode==='ready','Load the plane and drone art');
+    check(get('#wings-wave').value==='1 / 21' && get('[data-route=fire]').disabled,'Begin on the island route');
     tap('#wings canvas');
+    check(get('#wings-routes').hidden,'Leave the sky clear for steering');
     tap('#wings-pause');
     check(wings.dataset.mode==='paused','Pause Star Wings');
     home();

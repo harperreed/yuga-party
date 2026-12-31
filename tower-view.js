@@ -216,7 +216,7 @@ function wall(g,span,room,index) {
     }
 }
 
-function model(g,angle,scale,center,base,pitch) {
+function model(g,angle,scale,center,base,pitch,floor,tap) {
     const c=Math.cos(angle),s=Math.sin(angle);
     const depth=(x,z)=>z*c-x*s;
     const p=(x,y,z)=>[center+(x*c+z*s)*scale,base+(depth(x,z)*pitch-y)*scale];
@@ -231,6 +231,12 @@ function model(g,angle,scale,center,base,pitch) {
             if(to[0]-from[0]<.3) return;
             g.save();
             g.transform((to[0]-from[0])/span,(to[1]-from[1])/span,0,scale,...from);
+            // Test the same projected walls the child sees, including the tower's lean.
+            if(tap && index!==undefined) {
+                g.beginPath();
+                g.rect(0,0,span,h);
+                if(g.isPointInPath(tap.x,tap.y)) tap.floor=index;
+            }
             box(g,0,0,span,h,paint);
             box(g,0,0,span,.06,'#ffffff65');
             box(g,0,h-.08,span,.08,'#171c5050');
@@ -239,11 +245,17 @@ function model(g,angle,scale,center,base,pitch) {
                 box(g,-.08,h-.26,span+.16,.28,'#fc9e20');
                 box(g,-.08,h-.26,span+.16,.1,'#fff689');
             }
+            if(index===floor) {
+                g.lineWidth=.15;
+                g.strokeStyle='#fff36b';
+                g.strokeRect(0,0,span,h);
+            }
             g.restore();
         }
         face(a,b,w,front);
         face(l,r,d,side);
         shape(g,top,a,b,p(right,y+h,-edge),p(left,y+h,-edge));
+        if(tap && index!==undefined && g.isPointInPath(tap.x,tap.y)) tap.floor=index;
         if (!studs || scale<5) return;
         const dots=[];
         for(let i=left+.5;i<right;i++) for(let j=.5-end;j<end;j++)
@@ -282,16 +294,36 @@ function crane(g,w,h,x,y,scale) {
 }
 
 const height=1.65;
-export function towerCamera(w,h,rise,full) {
+export function towerCamera(w,h,rise,floor=null) {
     const stack=(rise+1)*height;
-    const fit=.43;
-    const pitch=.36+.145*Math.sin(rise*.146+.2);
-    const scale=Math.min(w/14,h/15,full ? h*fit/(stack+2) : Infinity);
-    const base=full ? Math.min(h*.91,h-3.5*scale) : Math.max(h*.835,h*.59+stack*scale);
-    return {scale,base,pitch};
+    let pitch=.36+.145*Math.sin(rise*.146+.2);
+    let scale=Math.min(w/14,h/15);
+    let base=Math.max(h*.835,h*.59+stack*scale);
+    if(floor!==null) {
+        // Fit short towers. On long ones, follow the lift and stop at either end.
+        pitch=.29;
+        scale=Math.min(w/16,h/12,Math.max(Math.min(w/18,h/22),h*.79/(stack+5)));
+        const ground=h-3.6*scale;
+        const roof=Math.max(ground,stack*scale+h*.17+1.5*scale);
+        base=Math.min(roof,Math.max(ground,h*.5+(floor+.5)*height*scale));
+    }
+    const step=height*scale;
+    return {base,scale,pitch,step,first:Math.max(0,Math.floor((base-h)/step)-4),
+        end:Math.min(Math.ceil(rise),Math.ceil(base/step)+3)};
 }
 
-export function drawTower(g,{tower,trick,room,angle,full,time,offset,flash,reduced}) {
+// Sample the whole building once when the lift opens, even at six figures.
+export function drawGuide(canvas,floors) {
+    const g=canvas.getContext('2d'), h=canvas.height;
+    for(let y=0;y<h;y++) {
+        const floor=floors[Math.floor(y*floors.length/h)];
+        const [front,side]=colors[floor?.room || 'lobby'];
+        box(g,0,h-y-1,canvas.width,1,front);
+        box(g,0,h-y-1,canvas.width*.28,1,side);
+    }
+}
+
+export function drawTower(g,{tower,trick,room,angle,floor,time,offset,flash,reduced},point) {
     const canvas=g.canvas, w=canvas.clientWidth, h=canvas.clientHeight;
     if(!w || !h) return;
     const density=Math.min(devicePixelRatio,2);
@@ -300,29 +332,29 @@ export function drawTower(g,{tower,trick,room,angle,full,time,offset,flash,reduc
         canvas.height=Math.round(h*density);
     }
     g.setTransform(density,0,0,density,0,0);
-    const {floors,falling,wreck}=tower;
+    const tour=floor!==null;
+    const {floors}=tower;
+    const falling=tour ? 0 : tower.falling, wreck=tour ? null : tower.wreck;
     const n=floors.length, count=falling?n-1:n;
     const tumble= wreck && !reduced ? (wreck.floors.length-1)*(1-smooth(wreck.progress)) : 0;
     const rise=n-smooth(falling)+tumble;
-    const {base,scale,pitch}=towerCamera(w,h,rise,full);
+    const {base,scale,pitch,first,end}=towerCamera(w,h,rise,floor);
     const mid=w/2;
     const turn=angle+.76*Math.sin(rise*.067);
-    const {brick,p}=model(g,turn,scale,mid,base,pitch);
-    sky(g,w,h,rise,time,turn);
+    const tap=point && {x:point.x*density,y:point.y*density};
+    const {brick,p}=model(g,turn,scale,mid,base,pitch,floor,tap);
+    sky(g,w,h,floor??rise,time,turn);
     if (base<h+4*scale) {
         oval(g,mid,base+.8*scale,scale*6.6,scale*1.8,'#28245733');
         brick(0,-.62,10,.62,8,'lawn',true);
         brick(0,0,6,height,4,'lobby',!count,0);
     }
     const shift=f=>Math.sign(f.offset);
-    // Draw just the visible floors. A tiny overview samples at most one floor per pixel.
-    const stride=Math.max(1,Math.ceil(1/(height*scale)));
-    const first=Math.max(0,Math.floor((base-h)/(height*scale))-4);
     const loose=count-count%brace;
     const roof=base-(count+1)*height*scale;
     const lean=tower.lean;
     g.save();
-    for(let j=first;j<count;j+=stride) {
+    for(let j=first;j<Math.min(count,end);j++) {
         if (lean && j===Math.max(first,loose)) {
             const pivot=base-(loose+1)*height*scale;
             g.translate(mid,pivot);
@@ -330,10 +362,19 @@ export function drawTower(g,{tower,trick,room,angle,full,time,offset,flash,reduc
             g.translate(-mid,-pivot);
         }
         const f=floors[j], top=j===count-1 || shift(f)!==shift(floors[j+1]);
-        if(stride>1) box(g,mid-3,base-(j+2)*height*scale,6,2,colors[f.room][0]);
-        else brick(shift(f),(j+1)*height,6,height,4,f.room,top,j+1);
+        brick(shift(f),(j+1)*height,6,height,4,f.room,top,j+1);
+    }
+    if(tour && roof>-scale) {
+        const [x,y]=p(count?shift(floors[count-1]):0,(count+1)*height,0);
+        const flag=Math.min(1.8*scale,h*.12);
+        box(g,x-1.5,y-flag,3,flag,'#fffde3');
+        shape(g,'#ff315a',[x,y-flag],[x+flag*.72,y-flag*.77],[x,y-flag*.52]);
     }
     g.restore();
+    if(tour) {
+        drawVisitor(g,w,h,floor,time,trick,reduced);
+        return tap?.floor;
+    }
     if(wreck) {
         const t=reduced ? .46 : wreck.progress;
         const pivot=roof+height*scale;

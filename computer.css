@@ -51,6 +51,15 @@ svg { width: 1.2em; stroke: currentColor; stroke-width: 2.5; fill: none; stroke-
     font-size: clamp(15px, 2.45cqmin, 24px); gap: 10px; font-variant-numeric: tabular-nums;
 }
 #status svg { width: 1.5em; fill: #a3f58d; stroke: none; }
+#update { display:flex; height:100%; white-space:nowrap; }
+#update:enabled #system-name::after { content:' ↻'; color:#a3f58d; }
+#update:has(#update-state:not(:empty)) #system-name { display:none; }
+#update-state:not(:empty) { border-radius:24px; padding:4px 7px; background:#24224e; }
+#update.ready #update-state { background:#ffdf56; color:#231949; }
+@container (width < 340px) {
+    #status { gap:5px; }
+    #status svg { display:none; }
+}
 time { margin-left: auto; }
 #space {
     --picture: min(23cqw,21cqh,212px);

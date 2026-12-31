@@ -104,12 +104,16 @@ Center each toy's name in its window bar. Put the blue Home symbol at the left.
 Keep the picture controls within reach. Give each station a matching friend on the flight deck.
 Use the same rendered destinations on the dark map and in the windshield.
 Keep Star Wings shots gold and incoming bubbles pink. Separate the pause key from the flight area.
+Use the OS name for update checks. Show the yellow Reload key in the same spot only when ready.
+Show the three sky keys before takeoff. Mark locked skies with a padlock and hide the keys in flight.
 Keep the paper's shape when the screen turns. Mark the selected color and tool with a white ring.
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
 Give the car a chase camera. Keep Go green and Stop red. Put the brick picture on a roadside sign.
 Let players tap the scene to steer. Keep the arrows available and light the active direction.
 Show Sky Tower from above at an angle. Let the child turn it without dropping a floor.
 Shift the camera with altitude. Leave the roof in reach and the drop key in place.
+When exploring, keep rooms large and outline the visited floor. Show the whole stack beside the lift.
+Hide the building tools until the child returns to the roof with Build.
 Outline the chosen brick in white. Show a bubble level and point toward the safe side before a fall.
 Keep Tiny Town lots square. Use picture keys and show traffic on connected roads and rails.
 Mark the current 8 by 10 lots with a gold outline on the city map. Map taps only move the view.

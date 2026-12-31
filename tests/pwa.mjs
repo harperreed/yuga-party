@@ -19,11 +19,14 @@ const mime = {
     '.ttf': 'font/ttf', '.wasm': 'application/wasm'
 };
 let portal = false;
+let release = 'first';
+let missingArt = false;
 let mismatchedLauncher = redirects.size > 0;
 const desktopRequests = [];
 const server = createServer(async (request, response) => {
     if (portal) return response.writeHead(503, {'Content-Type': 'text/html'}).end('Connect to Wi-Fi');
     const {pathname, search} = new URL(request.url, 'http://localhost');
+    if (missingArt && pathname === '/toys/skies.webp') return response.writeHead(503).end();
     if (pathname === '/computer.js') desktopRequests.push(search);
     // Serve the built site's HTML aliases the way Cloudflare Pages does.
     if (redirects.has(pathname)) {
@@ -36,6 +39,10 @@ const server = createServer(async (request, response) => {
         if (!path.startsWith(root + sep)) throw Error('Outside site');
         const bytes = await readFile(path);
         response.writeHead(200, {'Content-Type': mime[extname(path)] || 'application/octet-stream'});
+        // Give successive real installs distinct cache names on this disposable origin.
+        if (pathname === '/sw.js' && release) {
+            return response.end(bytes.toString().replace("const version = '", "const version = '"+release+"-"));
+        }
         if (mismatchedLauncher && pathname === '/computer.js') response.write('// Different release\n');
         response.end(bytes);
     } catch {
@@ -95,11 +102,53 @@ try {
         'Neither the desktop nor its installer asks the CDN for the unversioned launcher');
     assert.equal(await evaluate("fetch('/pc/library/index.json', {cache: 'no-store'}).then(r => r.status)"), 200);
     assert.equal(await evaluate("fetch('/not-a-vogon-page').then(r => r.status)"), 404);
+    const stamp = () => evaluate('performance.timeOrigin');
+    const original = await stamp();
+    await browser('click','[data-app=tower]');
+    release = 'second';
+    await evaluate(`new Promise(async resolve=>{
+        navigator.serviceWorker.addEventListener('controllerchange',()=>resolve(true),{once:true});
+        await (await navigator.serviceWorker.ready).update();
+    })`);
+    assert.equal(await stamp(),original,'Keep the running toy when an update lands');
+    await browser('click','#home');
+    const update = 'document.querySelector("#update")';
+    assert.equal(await evaluate(update+'?.innerText.trim() ?? null'),'Reload','Offer the new toys at Home');
+    await browser('click','#update');
+    await browser('wait','--fn','performance.timeOrigin!=='+original+' && !!'+update);
+    const paged = await stamp();
+    await browser('click','#next-toys');
+    release = 'paged';
+    await browser('click','#update');
+    await browser('wait','--fn','performance.timeOrigin!=='+paged+' || '+update+'?.innerText.trim()==="Reload"');
+    assert.equal(await stamp(),paged,'Keep the chosen toy page until the player taps Reload');
+    await browser('click','#update');
+    await browser('wait','--fn','performance.timeOrigin!=='+paged+' && !!'+update);
+    const second = await stamp();
+    release = '';
+    missingArt = true;
+    await browser('click','#update');
+    await browser('wait','--fn',update+'.innerText.trim()==="Retry"');
+    assert.equal(await stamp(),second,'Keep the last install when an asset is missing');
+    assert(await evaluate('fetch("/toys/skies.webp").then(r=>r.ok)'),'Old art still works');
+    missingArt = false;
+    await browser('set','offline','on');
+    await browser('wait','--fn','!navigator.onLine');
+    await browser('click','#update');
+    assert.equal(await evaluate(update+'.innerText.trim()'),'Offline','Report airplane mode immediately');
+    await browser('set','offline','off');
+    await browser('wait','--fn','performance.timeOrigin!=='+second+' && !!'+update);
+    assert(await evaluate('caches.keys().then(keys=>keys.length===1 && !keys[0].includes("paged-"))'),
+        'Reconnect installs the complete bundle and refreshes untouched Home');
+    await browser('click','#update');
+    await browser('wait','--fn',update+'.innerText.trim()==="Current"');
     await browser('eval', `localStorage.setItem('vogon-drive-v1',
         JSON.stringify({stars: 5, total: 5, at: Date.now(), boost: 0, auto: 0}))`);
 
     // A plane's Wi-Fi can return a portal page even when the internet is unreachable.
     portal = true;
+    await browser('click','#update');
+    await browser('wait','--fn',update+'.innerText.trim()==="Offline"');
     const cached = await evaluate(`(async () => {
         const response = await fetch('/computer.js?plane', {cache: 'no-store'});
         return [response.status, response.headers.get('content-type')];
@@ -122,6 +171,10 @@ try {
     await browser('click','[data-app=tower]');
     assert.equal(await evaluate('document.querySelector("#tower-height").value'),'1 / 30','Keep an aquarium offline');
     assert.equal(await evaluate('document.querySelector("#tower-site").ariaDescription'),'Bumblebee','Restore the visitor offline');
+    await browser('click','#tower-view');
+    await browser('click','#tower-ground');
+    assert.equal(await evaluate('document.querySelector("#tower-height").value'),'0 / 1','Ride the lift offline');
+    await browser('click','#tower-build');
     await browser('click','#home');
     await browser('click','[data-app=paint]');
     await browser('click','#paint canvas');
@@ -351,8 +404,10 @@ try {
     await browser('set','media','reduced-motion');
     assert(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'));
     await browser('click', '#previous-toys');
+    await evaluate('localStorage.setItem("vogon-wings-route-v1","1");true');
     await browser('click','[data-app=wings]');
     await browser('wait','--fn','document.querySelector("#wings").dataset.mode==="ready"');
+    assert.equal(await evaluate('document.querySelector("#wings-wave").value'),'8 / 21','Resume the ice route offline');
     await browser('click','#wings canvas');
     await browser('wait','--fn','Number(document.querySelector("#wings-score").value)>0');
     await browser('click','#home');

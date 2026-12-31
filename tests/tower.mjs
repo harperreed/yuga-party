@@ -88,11 +88,21 @@ assert(visitors.every(Boolean));
 assert.equal(new Set(visitors).size, goal, 'Each floor gets a different visitor');
 assert.equal(visitors.at(-1), 'Solar monarch');
 for (const [w,h] of [[350,690],[530,190],[1180,665]]) {
-    assert.notEqual(towerCamera(w,h,2,false).pitch,towerCamera(w,h,45,false).pitch);
-    const high = towerCamera(w,h,100000,false);
+    assert.notEqual(towerCamera(w,h,2).pitch,towerCamera(w,h,45).pitch);
+    const high = towerCamera(w,h,100000);
     assert(Math.abs(high.base - 100001*1.65*high.scale - h*.59)<.001);
-    const {base,scale} = towerCamera(w,h,goal,true);
-    assert(base + 4*scale < h, 'See the base plate at the finish');
-    assert(base - 31*1.65*scale > h*.2, 'Leave room for the crane');
+    const short=towerCamera(w,h,3,3);
+    assert(short.base+3*short.scale<h && short.base-4*1.65*short.scale>0,'Fit the whole short tower');
+    for(const floors of [30,120,100000]) {
+        for(const floor of [0,floors/2,floors]) {
+            const {base,scale,first,end}=towerCamera(w,h,floors,floor);
+            const y=base-(floor+.5)*1.65*scale;
+            assert(scale>=8 && y>0 && y<h,'Keep the selected room visible and detailed');
+            assert(end-first<45,'Only draw the floors near the camera');
+            assert(first<=floor && end>=floor);
+            if(!floor) assert(base+3*scale<h,'See the lawn');
+            if(floor===floors) assert(y>h*.15,'See the flag');
+        }
+    }
 }
 console.log('Sky Tower taps, worlds, camera, visitors and tall saves passed.');

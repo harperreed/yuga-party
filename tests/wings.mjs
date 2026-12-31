@@ -93,9 +93,31 @@ for(let wave=0;wave<7;wave++) {
     }
 }
 assert.equal(bosses,1);
-assert.equal(game.mode,'won');
+assert.equal(game.mode,'flying','Defeating the airship starts the ice route');
+assert.equal(game.wave,7);
 assert.equal(game.stars,55);
 assert(!game.pickups.length);
+for(let wave=7;wave<21;wave++) {
+    assert.equal(game.wave,wave);
+    const boss=game.enemies[0].kind==='boss';
+    assert.equal(boss,wave===13 || wave===20);
+    if(boss) bosses++;
+    for(let i=0;i<3600 && game.wave===wave && game.mode==='flying';i++) {
+        game.fly(game.enemies[0].x,460);
+        tick();
+        assert(game.enemies.every(e=>e.x>=e.r && e.x<=game.width-e.r && e.y+e.r<290));
+        assert(game.wingman<=2);
+    }
+}
+assert.equal(bosses,3);
+assert.equal(game.mode,'won');
+assert(!game.pickups.length);
+for(const route of [1,2]) {
+    const start=new Squadron(route);
+    assert.equal(start.wave,route*7);
+    assert.equal(start.mode,'ready');
+    assert.equal(start.wingman,0,'Starting from a checkpoint still requires collecting allies');
+}
 const missed=new Squadron();
 missed.fly(40,480);
 for(let i=0;i<1800 && missed.wave===0;i++) {
@@ -108,4 +130,4 @@ for(let i=0;i<420;i++) missed.advance(1/60);
 assert.equal(missed.pickups.length,0);
 assert.equal(missed.wingman,0,'An uncollected ship flies past');
 assert.equal(missed.mode,'flying');
-console.log('Star Wings flight, recovery, 6 upgrades, boss and finish passed.');
+console.log('Star Wings flight, recovery, pickups, three routes and 21 stages passed.');
