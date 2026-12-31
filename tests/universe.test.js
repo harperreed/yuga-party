@@ -452,13 +452,18 @@ async function run() {
     check(all('#band [data-lane]').length===4,'Four violin strings');
     check(get('#band-track [aria-current="true"]')?.ariaLabel==='D string','Name the first waiting string');
     check(get('#band-track [aria-current="true"]').getAttribute('aria-keyshortcuts')==='F','Announce its key');
-    const {bow}=await import('../band-audio.js');
+    const {bow,pluck}=await import('../band-audio.js');
     const recording=new OfflineAudioContext(1,24000,24000);
     bow(recording.destination,440);
     const samples=(await recording.startRendering()).getChannelData(0);
     const energy=hz=>Math.abs(samples.reduce((sum,v,i)=>sum+v*Math.sin(2*Math.PI*hz*i/24000),0));
     check(energy(440)>100 && energy(440)>energy(410)*10,'Play an audible concert A');
     check(samples.slice(-1000).every(n=>n===0),'Release the string after the note');
+    const pizzicato=new OfflineAudioContext(1,24000,24000);
+    pluck(pizzicato.destination,440);
+    const short=(await pizzicato.startRendering()).getChannelData(0);
+    check(short.slice(0,1200).some(n=>Math.abs(n)>.01) && short.slice(9600).every(n=>n===0),
+        'Pluck a short note for Eggs');
     tap('#band [data-lane="1"]');
     check(get('#band-score').value==='1','Catch the first star');
     tap('#band-pause');
@@ -472,6 +477,12 @@ async function run() {
     check(get('#band-hand [data-finger="1"].lit'),'Point out the index finger for E');
     tap('#band-pause');
     check(get('#band-track').inert,'Paused pads reject stray taps and keyboard focus');
+    tap('#band-title');
+    tap('#band [data-song="8"]');
+    check(get('#band-position').offsetHeight && get('#band-hint').textContent.includes('Eggs'),'Prepare to pluck Eggs');
+    check(get('#band-track [aria-current="true"]').ariaLabel==='E string','Start on the highest string');
+    tap('#band [data-lane="3"]');
+    check(get('#band-score').value==='1','Score the first pluck');
     tap('#band-jam');
     check(all('#choir button').length === 6, 'Six alien instruments');
     tap('#choir button');

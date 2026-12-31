@@ -410,6 +410,27 @@ try {
     await browser('click','[data-lane="0"]');
     assert.equal(await evaluate('document.querySelector("#band-score").value'),'1');
     assert(await evaluate('Promise.all([...document.querySelectorAll("#band-stage img")].map(i=>i.decode())).then(()=>true)'));
+    await browser('click','#band-title');
+    await browser('click','[data-song="8"]');
+    const eggs=await evaluate(`(async()=>{
+        const lyrics=[];
+        for(const lane of [3,2,1,0]) {
+            for(let tap=0;tap<3;tap++) {
+                const pad=document.querySelector('[data-lane="'+lane+'"]');
+                const deadline=performance.now()+2500;
+                while(!pad.classList.contains('lit')) {
+                    if(performance.now()>deadline) return 'No cue for '+lane;
+                    await new Promise(requestAnimationFrame);
+                }
+                if(!tap) lyrics.push(document.querySelector('#band-hint').textContent);
+                pad.click();
+            }
+        }
+        return [lyrics,document.querySelector('#band-score').value,document.querySelector('#band').dataset.mode];
+    })()`);
+    assert.deepEqual(eggs,[['Eggs, eggs, eggs.','Flying through the air, air, air.',
+        'Landing in the dirt, dirt, dirt.','Rolling on the ground, ground, ground.'],'12','finished']);
+    await browser('click','#band-repeat');
     await browser('click','#band-pause');
     await browser('click','#band-jam');
     await browser('click','#choir button');

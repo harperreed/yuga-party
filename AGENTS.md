@@ -18,6 +18,8 @@ Run `node tests/band.mjs` for concert timing, violin pitches and finger spacing 
 The universe check renders band-audio.js and checks the hand, pads, pause and free play in band-stage.js.
 The desktop touch check covers band.css at four screen sizes. The offline check starts a finger song.
 Finish Fireflies with ten taps. Try Next, D F J K, Mute and Home. Hide the page during a song.
+The universe check renders the short pluck in band-audio.js. The offline check plays all twelve notes of Eggs.
+Check that the ninth song fits the chooser at 320, 390, 568 and 1280 pixels.
 Run `node tests/guide.mjs` for entries, picture routes and the art and speech pairs in toys/guide/.
 It checks the shelves in guide-library.js and the byte ranges of both recordings per topic.
 The universe check verifies Safari media routing and release on mute when Audio Session is available.

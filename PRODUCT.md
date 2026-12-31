@@ -35,6 +35,8 @@ Start with the four violin strings, from G to E. Tap the song name to choose a r
 On the D and A strings, show the left hand and the distance between finger positions.
 Zero means an open string. Use the index, middle and ring fingers for one, two and three.
 The high second finger sits close to the third. Play the pitch on each catch.
+In Eggs, pluck each open string three times. Start at E, then move to A, D and G.
+Show the hand position before the first tap. Display one line of the song per string.
 Use D, F, J and K on a keyboard. Pause when the page hides. Show the score and a replay key after each song.
 Tap the music notes to play freely with the six singers. The arrow returns to the concert.
 
