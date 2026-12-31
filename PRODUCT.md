@@ -20,6 +20,13 @@ Check for toy updates on launch, on return, on reconnect and every five minutes 
 Tap the OS name at the top left to check now. Keep the installed toys if a download fails.
 Refresh an untouched desktop automatically. After play, offer Reload at Home and warn before clearing Paint.
 
+## Galaxy Guide
+
+Open the orange book on page three. Turn pages with the triangles or the left and right arrow keys.
+Tap a diagram for a second explanation. Tap again to go back.
+Separate real science from make-believe. Read aloud with the speaker when the device has a local English voice.
+Stop reading on a page turn, Mute, Home or leaving the app.
+
 ## Brick City
 
 Tap the road to drive. Tap or hold either side to steer. Drag across the screen to change direction.

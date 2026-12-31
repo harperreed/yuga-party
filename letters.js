@@ -1,6 +1,8 @@
 // ABOUTME: Defend the owl by matching initial letters, spelling pictures and reading words.
 // ABOUTME: Give typing and taps the same three moving targets and shield rules.
 
+import {localReader} from './reader.js';
+
 const pictures={
     apple:'🍎', bear:'🐻', cat:'🐱', dog:'🐶', egg:'🥚', fish:'🐟', goat:'🐐', hat:'🎩', 'ice cream':'🍦',
     jeans:'👖', kite:'🪁', lion:'🦁', moon:'🌙', nest:'🪺', octopus:'🐙', pig:'🐷', queen:'👸',
@@ -84,37 +86,15 @@ export function letterPatrol(toy,sound,volume) {
     const help=get('letter-help');
     const tip=get('letter-tip');
     const spelling=get('letter-spelling');
-    const speech=window.speechSynthesis;
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     const events=new AbortController();
     const options={signal:events.signal};
-    let game,frame,lastTime,delay,voice,paused;
-
-    function quiet() {
-        if (voice) speech.cancel();
-    }
-
-    function speak(text) {
-        if (!voice || !Number(volume.value) || document.hidden) return;
-        quiet();
-        const line=new SpeechSynthesisUtterance(text);
-        line.voice=voice;
-        line.lang=voice.lang;
-        line.rate=.83;
-        line.volume=Number(volume.value)/100;
-        speech.speak(line);
-    }
+    let game,frame,lastTime,delay,paused;
+    const {quiet,speak}=localReader(volume,listen,options,clue);
 
     function clue() {
         const word=game.items[game.score];
         if (word && !paused && !delay && next.hidden) speak(word);
-    }
-
-    function voices() {
-        const available=speech?.getVoices().filter(v=>v.localService && /^en\b/i.test(v.lang)) || [];
-        voice=available.find(v=>v.default) || available[0];
-        listen.hidden=!voice;
-        if (game && voice) clue();
     }
 
     function status() {
@@ -258,9 +238,6 @@ export function letterPatrol(toy,sound,volume) {
         else clue();
     }
 
-    voices();
-    speech?.addEventListener('voiceschanged',voices,options);
-    volume.addEventListener('silence',quiet,options);
     listen.onclick=clue;
     help.onclick=()=>{
         const match=target(game);
@@ -284,7 +261,6 @@ export function letterPatrol(toy,sound,volume) {
         cancelAnimationFrame(frame);
         clearTimeout(delay);
         clearBeams();
-        quiet();
         for (const button of toy.querySelectorAll('button')) button.onclick=null;
     };
 }

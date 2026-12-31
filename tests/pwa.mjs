@@ -404,6 +404,13 @@ try {
     await browser('set','media','reduced-motion');
     assert(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'));
     await browser('click', '#previous-toys');
+    await browser('click','[data-app=guide]');
+    const fact=await evaluate('document.querySelector("#guide p").textContent');
+    await browser('click','#guide-picture');
+    assert.notEqual(await evaluate('document.querySelector("#guide p").textContent'),fact);
+    await browser('click','#guide-next');
+    assert(await evaluate('!!document.querySelector("#guide-picture svg")'),'Show the next diagram offline');
+    await browser('click','#home');
     await evaluate('localStorage.setItem("vogon-wings-route-v1","1");true');
     await browser('click','[data-app=wings]');
     await browser('wait','--fn','document.querySelector("#wings").dataset.mode==="ready"');

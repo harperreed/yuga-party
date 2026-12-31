@@ -83,7 +83,7 @@ Keep the desktop title in its illustrated lettering.
 
 ## Layout
 
-Put six toys on the first page and four on each of the next two pages.
+Put six toys on the first page, four on the second and five on the third.
 Use up to three columns on wide screens and two on tall screens.
 Put the title above the toys and the page keys below. On short landscape screens, put both on the left.
 Mark the current page with a yellow dot. Keep both dots and arrows tappable.
@@ -107,6 +107,7 @@ Keep Star Wings shots gold and incoming bubbles pink. Separate the pause key fro
 Use the OS name for update checks. Show the yellow Reload key in the same spot only when ready.
 Show the three sky keys before takeoff. Mark locked skies with a padlock and hide the keys in flight.
 Keep the paper's shape when the screen turns. Mark the selected color and tool with a white ring.
+Give Galaxy Guide a dark grid, bright line drawings and amber titles. Keep the explanation in large, plain type.
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
 Give the car a chase camera. Keep Go green and Stop red. Put the brick picture on a roadside sign.
 Let players tap the scene to steer. Keep the arrows available and light the active direction.

@@ -28,9 +28,32 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     assert.equal(second.length, 4);
     await swipe('whale', -80);
     const third = visible();
-    assert.equal(third.length, 4);
+    assert.equal(third.length, 5);
     assert(third.includes('wings'));
-    assert.equal(new Set([...first,...second,...third]).size, 14, 'Reach every toy by swiping');
+    assert.equal(new Set([...first,...second,...third]).size, 15, 'Reach every toy by swiping');
+    await swipe('guide',2);
+    browser('wait','--fn','!!document.querySelector("#guide-picture")');
+    const title=()=>read('document.querySelector("#guide h3").textContent');
+    const firstEntry=title();
+    const volume=()=>read('Number(document.querySelector("#volume").value)');
+    const before=volume();
+    browser('focus','#volume');
+    browser('press','ArrowRight');
+    assert.equal(volume(),before+1,'Arrow keys still adjust the focused volume slider');
+    assert.equal(title(),firstEntry);
+    click('#guide-back');
+    assert.notEqual(title(),firstEntry);
+    click('#guide-next');
+    assert.equal(title(),firstEntry);
+    for(const [width,height] of [[320,568],[568,320],[1280,844],[390,844]]) {
+        await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
+        assert(read(`[...document.querySelectorAll("#guide button:not([hidden])")].every(b=>{
+            const r=b.getBoundingClientRect();
+            return r.width>=44 && r.height>=44 && r.left>=0 && r.bottom<=innerHeight && r.right<=innerWidth;
+        })`),'Keep Guide controls reachable at '+width);
+    }
+    click('#home');
+    assert.deepEqual(visible(),third);
     await swipe('letters', 70);
     assert.deepEqual(visible(), second);
     await swipe('band', 90);

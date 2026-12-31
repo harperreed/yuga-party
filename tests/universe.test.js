@@ -27,14 +27,14 @@ async function run() {
         tap(selector);
     }
     const home = () => tap('#home');
-    check(all('[data-app]').length === 14, 'Desktop offers fourteen toys');
+    check(all('[data-app]').length === 15, 'Desktop offers fifteen toys');
     const visible = () => all('[data-app]').filter(el => el.offsetWidth);
     const first = visible();
     check(first.length === 6 && first.includes(get('[data-app=town]')), 'Six toys including Tiny Town on the first page');
     tap('#next-toys');
     check(visible().length === 4 && visible().every(el => !first.includes(el)), 'Four toys on the second page');
     get('[data-app=kart]').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
-    check(visible().length === 4 && doc.activeElement===get('[data-app=wings]'), 'Keep focus in slot four on page three');
+    check(visible().length === 5 && doc.activeElement===get('[data-app=wings]'), 'Keep focus in slot four on page three');
     tap('#previous-toys');
     tap('#previous-toys');
     check(visible()[0] === first[0], 'Previous returns to the first page');
@@ -128,6 +128,17 @@ async function run() {
     check(wings.dataset.mode==='paused','Pause Star Wings');
     home();
     check(!wings.children.length,'Release Star Wings through Home');
+    open('guide');
+    const page=()=>get('#guide h3').textContent;
+    const firstPage=page(), firstFact=get('#guide p').textContent;
+    tap('#guide-picture');
+    check(get('#guide p').textContent!==firstFact,'A picture tap explains one more thing');
+    get('#guide-picture').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+    check(page()!==firstPage && get('#guide-picture').ariaPressed==='false','Turn to a fresh diagram');
+    tap('#guide-back');
+    check(page()===firstPage && get('#guide p').textContent===firstFact,'Read the first explanation again');
+    home();
+    check(!get('#guide').children.length,'Release the Guide through Home');
     await letterPatrol(doc);
     await starSums(doc);
     open('kart');
@@ -583,7 +594,7 @@ async function starSums(doc) {
             click('#toy-pages button[aria-label="Page '+page+'"]');
             const keys=[...doc.querySelectorAll('[data-app],#toy-pages button')].filter(el=>el.offsetWidth);
             const boxes=keys.map(key=>key.getBoundingClientRect());
-            check(boxes.length===[11,9,9][page-1] && boxes.every((r,i)=>r.width>=44 && r.height>=44 &&
+            check(boxes.length===[11,9,10][page-1] && boxes.every((r,i)=>r.width>=44 && r.height>=44 &&
                 r.top>=screen.top && r.bottom<=screen.bottom && r.left>=screen.left && r.right<=screen.right &&
                 boxes.every((s,j)=>i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),
                 'Separate and fit all toy and page keys on page '+page+' at '+w);

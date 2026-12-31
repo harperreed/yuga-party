@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="computer.css?updates">
     <link rel="stylesheet" href="tower.css?lift">
     <link rel="stylesheet" href="wings.css?routes">
+    <link rel="stylesheet" href="guide.css">
     <link rel="stylesheet" href="town.css?navigation">
     <link rel="stylesheet" href="paint.css">
     <link rel="stylesheet" href="pilot.css?orbit">
@@ -32,7 +33,7 @@
                 "./town.js": "./town.js?pinch",
                 "./town-map.js": "./town-map.js?pinch",
                 "./sums.js": "./sums.js?aim",
-                "./letters.js": "./letters.js?beams",
+                "./letters.js": "./letters.js?reader",
                 "./sand.js": "./sand.js?oil",
                 "./pilot.js": "./pilot.js?orbit",
                 "./circuit.js": "./circuit.js?drivers",
@@ -50,7 +51,7 @@
             }
         }
     </script>
-    <script type="module" src="computer.js?wings"></script>
+    <script type="module" src="computer.js?guide"></script>
     <script type="module" src="pwa.js?updates"></script>
 </head>
 <body>
@@ -87,6 +88,7 @@
                         <button data-app="letters"><img src="toys/owl.webp" alt="">Letter Patrol</button>
                         <button data-app="story"><img src="toys/story.webp" alt="">Story Time</button>
                         <button data-app="wings"><img src="toys/wings.webp" alt="">Star Wings</button>
+                        <button data-app="guide"><img src="toys/guide.webp" alt="">Galaxy Guide</button>
                     </div>
                     <nav id="toy-pages" aria-label="Toy pages">
                         <button id="previous-toys" aria-label="Previous toys"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -119,6 +121,7 @@
                 <section id="paint" hidden aria-label="Paint"></section>
                 <section id="town" hidden aria-label="Tiny Town"></section>
                 <section id="wings" hidden aria-label="Star Wings"></section>
+                <section id="guide" hidden aria-label="Galaxy Guide"></section>
                 <section id="tower" hidden aria-label="Sky Tower"></section>
                 <section id="pilot" hidden aria-label="Space Pilot">
                     <div id="windshield">
