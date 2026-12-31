@@ -73,7 +73,10 @@ Show the same rendered objects in flight. Leave a clear view when docked.
 
 Tap or drag to fly the red plane. Use the arrows on a keyboard. The plane shoots automatically.
 Pop flying robots while dodging pink bubbles. A rescue restores hearts without losing the mission.
-After each formation, choose wider shots, faster shots or a shield. Face the crystal airship after six formations.
+The last robot in each formation drops a gold pickup. Fly into it to collect the power.
+Little planes fly beside you and shoot with you. Catch up to two per flight.
+Other drops give wider shots, faster shots or a shield. Miss a drop and keep flying.
+Face the crystal airship after six formations.
 Pause and resume with the round key or P. Tap Again after winning for a fresh flight.
 
 ## Paint

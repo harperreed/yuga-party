@@ -34,25 +34,33 @@ await withTouch(process.argv[2],async ({send,browser,read,click})=>{
     click('#wings-hint');
     assert.equal(read('document.querySelector("#wings").dataset.mode'),'flying');
     browser('press','ArrowLeft');
-    for(let i=0;i<7;i++){
-        const expected=i===6?'won':'upgrade';
-        for(let j=0;j<130;j++){
-            if(read('document.querySelector("#wings").dataset.mode')===expected)break;
-            const x=195+110*Math.sin(j*.46);
-            await touch('Start',x);
-            await touch('End');
-            browser('wait','160');
-        }
-        assert.equal(read('document.querySelector("#wings").dataset.mode'),expected,'Wave '+(i+1));
-        if(i===6)break;
-        if(!i) {
-            await size(568,320);
-            assert(read('[...document.querySelectorAll("#wings [data-power]")].every(b=>{const r=b.getBoundingClientRect();return r.height>=44 && r.width>=44 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth})'));
-            await size(390,844);
-        }
-        click('[data-power='+['spread','rapid','shield'][i%3]+']');
+    // Follow the gold rim of a dropped power without lifting between waves.
+    await touch('Start',195);
+    let joined=false;
+    for(let j=0;j<650;j++) {
+        const [mode,wingmen,target]=read(`(()=>{
+            const c=document.querySelector('#wings canvas'),r=c.getBoundingClientRect();
+            const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+            let sum=0,count=0;
+            for(let i=0;i<pixels.length;i+=16) {
+                if(pixels[i]===255 && pixels[i+1]===232 && pixels[i+2]===51) {
+                    sum+=i/4%c.width;
+                    count++;
+                }
+            }
+            return [c.parentElement.dataset.mode,c.ariaDescription,count>8?r.x+sum/count*r.width/c.width:null];
+        })()`);
+        if(mode==='won') break;
+        assert.equal(mode,'flying','Keep flying between formations');
+        if(wingmen==='1 wingman') joined=true;
+        await touch('Move',target??195+110*Math.sin(j*.46));
+        browser('wait','120');
     }
+    await touch('End');
+    assert.equal(read('document.querySelector("#wings").dataset.mode'),'won');
+    assert(joined,'Pick up a wingman during flight');
     click('#wings-again');
+    assert.equal(read('document.querySelector("#wings canvas").ariaDescription'),'0 wingmen');
     assert.equal(read('document.querySelector("#wings-score").value'),'0');
     click('#home');
     assert(read('!document.querySelector("#wings canvas") && !!document.querySelector("[data-app=wings]").offsetWidth'));

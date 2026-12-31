@@ -1,4 +1,4 @@
-// ABOUTME: Play through all three skies with real aiming, shots and power choices.
+// ABOUTME: Play through all three skies with real aiming, shots and floating pickups.
 // ABOUTME: Exercise impacts, recovery, pause and resizing without a browser.
 import assert from 'node:assert/strict';
 import {Squadron} from '../wings.js';
@@ -43,25 +43,49 @@ for(let j=0;j<2;j++) {
 }
 assert.equal(game.hearts,3,'A rescue keeps the child in the game');
 assert.equal(game.mode,'flying');
-const choices=['spread','rapid','shield','rapid','shield','spread'];
+const powers=['wingman','spread','rapid','shield','wingman','spread'];
 let bosses=0;
 for(let wave=0;wave<7;wave++) {
     assert.equal(game.wave,wave);
     if(game.enemies.some(e=>e.kind==='boss')) bosses++;
-    for(let i=0;i<2400 && game.mode==='flying';i++) {
+    for(let i=0;i<2400 && game.wave===wave && game.mode==='flying';i++) {
         game.fly(game.enemies[0].x,480);
         tick();
     }
     if(wave===6) break;
-    assert.equal(game.mode,'upgrade','Clear wave '+wave);
-    const score=game.stars;
-    assert(score>0);
-    assert(!game.choose('other'));
-    assert(game.choose(choices[wave]));
-    assert(!game.choose('shield'),'Only one upgrade per wave');
-    if(wave===0) {tick();assert.equal(game.shots.length,3);}
-    if(wave===1) {tick();assert(game.cooldown>0 && game.cooldown<.22);}
-    if(wave===2) {
+    assert.equal(game.mode,'flying','No interruption between formations');
+    assert.equal(game.wave,wave+1);
+    const item=game.pickups[0],power=powers[wave];
+    assert.equal(item.power,power);
+    const before=game[power];
+    if(!wave) {
+        assert.equal(before,0,'A drop alone gives no wingman');
+        game.pause();
+        const y=item.y;
+        tick();
+        assert.equal(item.y,y);
+        game.pause();
+        const x=item.x;
+        game.resize(800);
+        assert.equal(item.x,2*x);
+        game.resize(400);
+    }
+    for(let i=0;i<380 && game.pickups.includes(item);i++) {
+        game.fly(item.x,395);
+        tick();
+    }
+    assert.equal(game[power],before+1,'Fly into '+power);
+    assert(!game.pickups.includes(item));
+    if(wave===0 || wave===4) {
+        assert.equal(game.escorts.length,wave===0?1:2);
+        const guns=game.escorts;
+        game.cooldown=0;
+        tick();
+        for(const gun of guns) assert(game.shots.some(s=>Math.abs(s.x-gun.x)<3),'Each little ship fires');
+    }
+    if(wave===1) assert.equal(game.spread,1);
+    if(wave===2) {game.cooldown=0;tick();assert(game.cooldown>0 && game.cooldown<.22);}
+    if(wave===3) {
         const hearts=game.hearts;
         hit();
         assert.equal(game.hearts,hearts);
@@ -70,5 +94,18 @@ for(let wave=0;wave<7;wave++) {
 }
 assert.equal(bosses,1);
 assert.equal(game.mode,'won');
-assert(game.stars>=30);
+assert.equal(game.stars,55);
+assert(!game.pickups.length);
+const missed=new Squadron();
+missed.fly(40,480);
+for(let i=0;i<1800 && missed.wave===0;i++) {
+    missed.fly(missed.enemies[0].x,480);
+    missed.advance(1/60);
+}
+assert.equal(missed.pickups.length,1);
+missed.fly(missed.pickups[0].x<200?360:40,510);
+for(let i=0;i<420;i++) missed.advance(1/60);
+assert.equal(missed.pickups.length,0);
+assert.equal(missed.wingman,0,'An uncollected ship flies past');
+assert.equal(missed.mode,'flying');
 console.log('Star Wings flight, recovery, 6 upgrades, boss and finish passed.');

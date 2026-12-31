@@ -1,5 +1,5 @@
-/* ABOUTME: Keep Star Wings steering clear of the pause and upgrade controls. */
-/* ABOUTME: Size the flight deck and power choices for short and tall screens. */
+/* ABOUTME: Keep Star Wings steering clear of the pause key. */
+/* ABOUTME: Size the flight deck and replay button for short and tall screens. */
 #wings { background:#13679d; }
 #wings canvas { display:block; width:100%; height:100%; cursor:crosshair; touch-action:none; }
 #wings-hud {
@@ -28,15 +28,10 @@
     background:#1715399e; text-shadow:0 3px #1c184c;
 }
 #wings-panel strong { font-weight:400; }
-#wings-powers { display:flex; gap:3cqmin; }
-#wings-panel button {
-    color:#251949; background:#ffda4a; border-radius:18px; padding:0 5px 6px;
-    min-width:clamp(72px,26cqmin,160px); min-height:clamp(74px,26cqmin,155px);
+#wings-again {
+    color:#251949; background:#ffda4a; border-radius:18px; padding:12px 28px;
+    min-width:clamp(72px,26cqmin,160px); min-height:54px;
     box-shadow:inset 0 4px #fff7cb,inset 0 -7px #df8420,0 5px #20164777;
     font:800 clamp(14px,4.6cqmin,25px) Nunito,sans-serif;
 }
-#wings-panel b { font-size:clamp(21px,7cqmin,48px); }
-#wings-panel [data-power=rapid] { background:#ff9e89; }
-#wings-panel [data-power=shield] { background:#76efdb; }
-#wings-panel #wings-again { min-height:54px; padding:12px 28px; }
 #wings button:active { transform:translateY(2px); }

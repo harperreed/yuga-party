@@ -1,10 +1,10 @@
 // ABOUTME: Fly a little plane through six drone formations and a crystal airship.
-// ABOUTME: Keep combat, rescues and power choices independent of the drawing clock.
+// ABOUTME: Keep combat, rescues and collectible powers independent of the drawing clock.
 
 import {drawSky} from './wings-view.js';
 
 const clamp=(value,lo,hi)=>Math.min(hi,Math.max(lo,value));
-const powers={spread:'Spread',rapid:'Turbo',shield:'Shield'};
+const drops=['wingman','spread','rapid','shield','wingman','spread'];
 export const height=560;
 
 export class Squadron {
@@ -13,7 +13,8 @@ export class Squadron {
         this.x=this.aimX=200;
         this.y=this.aimY=460;
         this.wave=this.stars=this.time=0;
-        this.spread=this.rapid=this.shield=0;
+        this.spread=this.rapid=this.shield=this.wingman=0;
+        this.pickups=[];
         this.hearts=3;
         this.grace=0;
         this.sparks=[];
@@ -27,7 +28,7 @@ export class Squadron {
         this.cooldown=this.elapsed=0;
         this.returnFire=2;
         this.salvo=0;
-        const boss=this.wave===6;
+        const boss=this.wave===drops.length;
         const count=boss?1:5+this.wave;
         this.enemies=Array.from({length:count},(_,i)=>{
             const kind=boss?'boss':this.wave && (i+this.wave)%3===0?'spinner':'drone';
@@ -52,7 +53,7 @@ export class Squadron {
     }
     resize(width) {
         const ratio=width/this.width;
-        for(const obj of [...this.shots,...this.bolts,...this.sparks]) obj.x*=ratio;
+        for(const obj of [...this.shots,...this.bolts,...this.sparks,...this.pickups]) obj.x*=ratio;
         this.x=clamp(this.x*ratio,31,width-31);
         this.aimX=clamp(this.aimX*ratio,31,width-31);
         this.width=width;
@@ -68,14 +69,11 @@ export class Squadron {
         if(this.mode==='flying') this.mode='paused';
         else if(this.mode==='paused') this.mode='flying';
     }
-    choose(power) {
-        if(this.mode!=='upgrade' || !Object.hasOwn(powers,power)) return false;
-        this[power]++;
-        this.wave++;
-        this.hearts=3;
-        this.grace=0;
-        this.formation();
-        return true;
+    get escorts() {
+        return Array.from({length:this.wingman},(_,i)=>{
+            const x=clamp(this.x+(i?46:-46),18,this.width-18);
+            return {x,y:Math.min(height-18,this.y+(Math.abs(x-this.x)<38?34:17))};
+        });
     }
     burst(x,y,color) {
         this.sparks.push({x,y,color,age:0});
@@ -88,6 +86,16 @@ export class Squadron {
         this.sparks=this.sparks.filter(p=>(p.age+=dt)<.55);
         this.x+=clamp(this.aimX-this.x,-this.width*dt*1.55,this.width*dt*1.55);
         this.y+=clamp(this.aimY-this.y,-dt*540,dt*540);
+        let collected=false;
+        this.pickups=this.pickups.filter(item=>{
+            item.y+=dt*68;
+            if(Math.hypot(item.x-this.x,item.y-this.y)>45) return item.y<height+27;
+            this[item.power]++;
+            collected=true;
+            this.burst(this.x,this.y-25,'#ffdf49');
+            this.cooldown=0;
+            return false;
+        });
         this.position();
         this.cooldown-=dt;
         if(this.cooldown<=0) {
@@ -95,6 +103,7 @@ export class Squadron {
             for(let i=-this.spread;i<=this.spread;i++) {
                 this.shots.push({x:this.x+4*i,y:this.y-24,vx:i*87});
             }
+            for(const ship of this.escorts) this.shots.push({x:ship.x,y:ship.y-16,vx:0});
         }
         this.returnFire-=dt;
         if(this.returnFire<=0) {
@@ -122,6 +131,7 @@ export class Squadron {
             }
             return false;
         });
+        let last;
         this.shots=this.shots.filter(b=>{
             b.y-=dt*575;
             b.x+=dt*b.vx;
@@ -130,6 +140,7 @@ export class Squadron {
             e.life--;
             e.hit=.1;
             if(!e.life) {
+                last=e;
                 this.stars+=e.kind==='boss'?10:1;
                 this.burst(e.x,e.y,'#ffe458');
             }
@@ -137,25 +148,30 @@ export class Squadron {
         });
         this.enemies=this.enemies.filter(e=>e.life);
         for(const e of this.enemies) if(e.hit>0) e.hit-=dt;
-        if(!this.enemies.length) {
-            this.mode=this.wave===6?'won':'upgrade';
+        if(!this.enemies.length && last.kind==='boss') {
+            this.mode='won';
             this.bolts=[];
             this.shots=[];
+            this.pickups=[];
+        } else if(!this.enemies.length) {
+            this.pickups.push({x:last.x,y:last.y,power:drops[this.wave]});
+            this.wave++;
+            this.hearts=3;
+            this.grace=0;
+            this.formation();
         }
+        return collected;
     }
 }
 
 export function starWings(toy,sound) {
-    const symbols={spread:'↖↑↗',rapid:'⚡',shield:'⬟'};
     toy.innerHTML=`<canvas tabindex="0" aria-label="Tap or drag to fly. Arrow keys steer. Shoot automatically."></canvas>
         <div id="wings-hud"><span>⭐ <output id="wings-score">0</output></span>
             <output id="wings-wave"></output><output id="wings-life"></output>
             <button id="wings-pause" aria-label="Pause">Ⅱ</button></div>
         <button id="wings-hint" disabled>Loading…</button>
         <div id="wings-panel" hidden>
-            <strong></strong>
-            <div id="wings-powers">${Object.entries(powers).map(([key,label])=>
-                `<button data-power="${key}"><b>${symbols[key]}</b>${label}</button>`).join('')}</div>
+            <strong>★ Sky Ace!</strong>
             <button id="wings-again">↻ Again</button>
         </div>`;
     const get=q=>toy.querySelector(q);
@@ -176,21 +192,18 @@ export function starWings(toy,sound) {
         toy.dataset.mode=loaded?mode:'loading';
         get('#wings-score').value=stars;
         get('#wings-life').value='♥'.repeat(hearts)+(shield?' ⬟'+shield:'');
-        get('#wings-wave').value=wave===6?'Boss':(wave+1)+' / 7';
+        get('#wings-wave').value=wave===drops.length?'Boss':(wave+1)+' / '+(drops.length+1);
+        canvas.ariaDescription=game.wingman===1?'1 wingman':game.wingman+' wingmen';
         pause.disabled=!loaded || !['flying','paused'].includes(mode);
         pause.ariaLabel=mode==='paused'?'Resume':'Pause';
         pause.textContent=mode==='paused'?'▶':'Ⅱ';
         hint.hidden=mode!=='ready' && mode!=='paused';
         hint.disabled=mode!=='paused';
         if(loaded) hint.textContent=mode==='paused'?'▶ Resume':'Tap to fly';
-        panel.hidden=mode!=='upgrade' && mode!=='won';
+        panel.hidden=mode!=='won';
         if(!panel.hidden) {
             release();
-            const won=mode==='won';
-            get('strong').textContent=won?'★ Sky Ace!':'Pick a power!';
-            get('#wings-powers').hidden=won;
-            again.hidden=!won;
-            (won?again:get('[data-power]')).focus({preventScroll:true});
+            again.focus({preventScroll:true});
         }
     }
     function toggle() {
@@ -203,12 +216,6 @@ export function starWings(toy,sound) {
     hint.onclick=()=>{
         if(game.mode==='paused') return toggle();
         if(toy.dataset.mode==='error') load();
-    };
-    for(const b of toy.querySelectorAll('[data-power]')) b.onclick=()=>{
-        if(!game.choose(b.dataset.power)) return;
-        sound('bell');
-        controls();
-        canvas.focus({preventScroll:true});
     };
     again.onclick=()=>{
         game=new Squadron();
@@ -268,11 +275,11 @@ export function starWings(toy,sound) {
             const dy=keys.has('ArrowDown')-keys.has('ArrowUp');
             if(dx || dy) game.fly(game.x+width*dt*dx,game.y+dt*dy*380);
             const {stars,hearts,shield}=game;
-            game.advance(dt);
-            if(game.mode!=='flying') sound('bell');
+            const collected=game.advance(dt);
+            if(collected || game.mode==='won') sound('bell');
             else if(stars!==game.stars) sound('pop');
             else if(hearts!==game.hearts || shield!==game.shield) sound('snap');
-            if(stars!==game.stars || hearts!==game.hearts || shield!==game.shield) controls();
+            if(collected || stars!==game.stars || hearts!==game.hearts || shield!==game.shield) controls();
         }
         g.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
         drawSky(g,game,art,reduced.matches);

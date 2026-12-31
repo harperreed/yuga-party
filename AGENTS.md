@@ -43,8 +43,8 @@ Open /tests/universe.html for index.html, computer.css, computer.js and toys.js.
 It checks paint.js and paint.css for fill, Clear, Undo and keeping the paper through Home.
 It checks pilot.js and pilot.css for manual flight, the map, docking at 18 destinations and Stop.
 It checks the rendered map cutouts and counts the grains in the first Sand Lab stroke.
-Run `node tests/wings.mjs` for shots, upgrades, rescue, resizing and the airship in wings.js.
-Run `node tests/wings-touch.mjs SITE_URL` for flight, pause, all upgrades, replay and Home in wings.js, wings-view.js and wings.css.
+Run `node tests/wings.mjs` for shots, missed pickups, wingmen, rescue, resizing and the airship in wings.js.
+Run `node tests/wings-touch.mjs SITE_URL` for continuous steering, catching a wingman, pause, replay and Home in wings.js, wings-view.js and wings.css.
 The universe check opens and closes Star Wings. The offline check shoots a drone and loads the Space Pilot art.
 It checks bricks.js for towns, steering, brakes, stars, speed pads and switching to the builder.
 It checks town.js and town.css for wishes, growth, night, erasing, Clear, Undo and leaving the town through Home.

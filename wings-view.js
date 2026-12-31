@@ -70,6 +70,38 @@ function aircraft(g,image,id,x,y,w,tilt=0) {
     g.restore();
 }
 
+function pickup(g,image,item,t) {
+    const {x,y,power}=item;
+    const radius=31+2*Math.sin(t*6);
+    oval(g,x,y,radius,radius,'#fff4ac80');
+    oval(g,x,y,27,27,'#29205a');
+    oval(g,x,y,25,25,'#ffe833');
+    oval(g,x,y,20,20,'#fef8dc');
+    if(power==='wingman') {
+        aircraft(g,image,0,x,y,44);
+        return;
+    }
+    g.save();
+    g.translate(x,y);
+    if(power==='spread') {
+        g.fillStyle='#9440db';
+        for(const a of [-.55,0,.55]) {
+            g.save();
+            g.translate(0,10);
+            g.rotate(a);
+            g.fill(new Path2D('M-2 0V-17H-5L0 -25L5 -17H2V0Z'));
+            g.restore();
+        }
+    } else if(power==='rapid') {
+        g.fillStyle='#fb6726';
+        g.fill(new Path2D('M1 -16H12L3 -3H12L-7 17L-3 3H-12Z'));
+    } else {
+        g.fillStyle='#197bed';
+        g.fill(new Path2D('M0 -16L14 -10Q14 10 0 16Q-14 10 -14 -10Z'));
+    }
+    g.restore();
+}
+
 export function drawSky(g,game,image,reduced) {
     sky(g,game,reduced);
     const {x,y,shots,bolts,enemies,shield,grace,time}=game;
@@ -99,6 +131,7 @@ export function drawSky(g,game,image,reduced) {
         for(let i=0;i<11;i++) oval(g,p.x+Math.sin(i*3.4)*p.age*83,p.y+Math.cos(i*3.4)*p.age*83,4,4,p.color);
         g.globalAlpha=1;
     }
+    for(const item of game.pickups) pickup(g,image,item,reduced?0:time);
     if(shield || grace) {
         oval(g,x,y,41,41,'#b1ffff56');
         g.strokeStyle=grace?'#ffeb90':'#a5ffff';
@@ -106,5 +139,9 @@ export function drawSky(g,game,image,reduced) {
         g.stroke();
     }
     for(const side of [-1,1]) oval(g,x+side*18,y+17,3,13+(reduced?0:3*Math.sin(time*23)),'#fffbe987');
+    for(const ship of game.escorts) {
+        oval(g,ship.x,ship.y+14,3,11,'#86ffffcc');
+        aircraft(g,image,0,ship.x,ship.y,42);
+    }
     aircraft(g,image,0,x,y,78,reduced?0:Math.max(-.27,Math.min(.27,(game.aimX-x)*.004)));
 }
