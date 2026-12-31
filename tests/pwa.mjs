@@ -442,6 +442,11 @@ try {
     assert.equal(await evaluate('document.querySelector("#roll-size").value'),'1 µm');
     await browser('click','#roll-go');
     await browser('wait','--fn','Number(document.querySelector("#roll-score").value)>0');
+    await browser('click','#roll-go');
+    await browser('wait','--fn','Number(document.querySelector("#roll-score").value)>=2');
+    await browser('click','#roll-go');
+    assert.equal(await evaluate('document.querySelector("#roll-go").ariaLabel'),'Show a prize');
+    assert.equal(await evaluate('document.querySelector("#roll-toast").textContent'),'Follow the arrow');
     await browser('click','#home');
     await browser('click','[data-app=roll]');
     assert(Number(await evaluate('document.querySelector("#roll-score").value'))>0);

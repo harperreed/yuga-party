@@ -908,6 +908,16 @@ async function checkRollFace() {
         check(!hasFace(),'Roll the face over the top before picking up a prize');
         for(let i=0;i<120 && ball.z<Math.PI*ball.diameter;i++) ball.step(1/60,0,1);
         check(hasFace(),'Bring the face back after one circumference');
+        const covered=new Dustball({level:4,count:0,worlds:[],art:Array(24).fill(0)});
+        covered.items=[];
+        // Put an early souvenir in front of one eye and the others on the far side.
+        covered.stuck.forEach(p=>Object.assign(p,{x:0,y:0,z:1}));
+        Object.assign(covered.stuck[0],{x:.3,y:.55,z:-.78});
+        view.draw(covered,3);
+        const n=canvas.width;
+        const region=canvas.getContext('2d').getImageData(n*.522,n*.55,n*.016,n*.02).data;
+        check(region.some((v,i)=>i%4===0 && v<90 && region[i+1]<50 && region[i+2]<90),
+            'An old prize shrinks enough to reveal the eye');
     } finally { canvas.remove(); }
 }
 

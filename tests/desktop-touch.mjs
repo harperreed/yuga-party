@@ -38,6 +38,8 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     await touch('Start',x,y);
     await touch('Move',x,y-24);
     browser('wait','--fn','Number(document.querySelector("#roll-score").value)>0');
+    browser('wait','--fn','document.querySelector("#roll-toast").textContent==="Too big! Go around"');
+    assert.equal(read('document.querySelector("#roll-score").value'),'1','Stop at the first wall');
     await touch('Cancel');
     click('#roll-pause');
     const score=read('document.querySelector("#roll-score").value');

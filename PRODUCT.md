@@ -24,7 +24,9 @@ Refresh an untouched desktop automatically. After play, offer Reload at Home and
 
 Start one micrometre across. Gather small objects until larger ones fit, from crumbs to planets.
 Tap a prize or hold and drag to steer. Arrow keys and WASD also roll the ball.
-Tap the yellow arrow to head for the nearest prize that fits. Larger objects bounce aside.
+Keep the surrounding objects in place as the camera pulls back. Roll into bigger prizes once they fit.
+Bounce off oversized objects. Let players steer along their edges.
+The yellow arrow helps with the first two catches. Then it points out a prize and lets the player steer.
 Keep the trip untimed. Save progress on this device after every catch.
 Collect all eight planets to finish. Confirm before restarting from Pause or the final screen.
 

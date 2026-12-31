@@ -35,7 +35,7 @@ export function cosmicRoll(toy,sound) {
         if(text===null || validTrip(saved)) baseline=text;
     } catch { /* Storage is optional. */ }
     let game=new Dustball(saved);
-    let pointer,aim,frame,previous,toastUntil=0,lastBump;
+    let pointer,aim,hint,frame,previous,toastUntil=0,lastBump;
     function save() {
         try {
             if(localStorage.getItem(checkpoint)!==baseline) throw Error('Trip changed');
@@ -51,13 +51,14 @@ export function cosmicRoll(toy,sound) {
         get('score').value=game.total;
         get('size').value=measure(game.metres);
         const meter=get('meter');
-        meter.querySelector('span').textContent=levels[game.level];
-        meter.querySelector('i').style.width=100*game.count/game.goal+'%';
-        tip.textContent=game.space?game.count+' / 8 planets':game.total?game.count+' / '+game.goal:'Tap or drag';
+        meter.querySelector('span').textContent=game.space?'Planets':'To space';
+        meter.querySelector('i').style.width=100*(game.space?game.count/game.goal:game.scale/(levels.length-1))+'%';
+        go.ariaLabel=game.total<2?'Roll to a prize':'Show a prize';
+        tip.textContent=game.space?game.count+' / 8 planets':game.total<2?'Tap or drag':'Tap a prize';
     }
     function release() {
         if(pointer && canvas.hasPointerCapture(pointer.id)) canvas.releasePointerCapture(pointer.id);
-        pointer=aim=null;
+        pointer=aim=hint=null;
         keys.clear();
         game.stop();
     }
@@ -90,8 +91,13 @@ export function cosmicRoll(toy,sound) {
     }
     function seek() {
         if(!card.hidden || pointer) return;
-        keys.clear();
-        aim=game.nearest();
+        if(game.total<2) {
+            keys.clear();
+            aim=game.nearest();
+        } else {
+            hint=game.nearest();
+            notice('Follow the arrow',1);
+        }
     }
     function toggle() {
         if(game.finished) return;
@@ -162,25 +168,26 @@ export function cosmicRoll(toy,sound) {
             x=aim.x;
             z=aim.z;
         }
-        const level=game.level;
+        const oldX=game.x,oldZ=game.z;
         const picked=game.step(dt,x,z);
         if(aim && aim.art===undefined) {
-            aim.x-=game.vx*dt;
-            aim.z-=game.vz*dt;
-            if(Math.hypot(aim.x,aim.z)<.35) aim=null;
+            aim.x-=game.x-oldX;
+            aim.z-=game.z-oldZ;
+            if(Math.hypot(aim.x,aim.z)<.35*game.diameter) aim=null;
+        } else if(aim && !game.items.includes(aim)) aim=null;
+        if(game.bump && game.bump!==lastBump) {
+            lastBump=game.bump;
+            aim=null;
+            sound('drum');
+            notice('Too big! Go around',.85);
         }
         if(picked) {
-            const bigger=game.level!==level;
-            if(bigger || picked===aim) aim=null;
-            view.collect(bigger);
-            notice(bigger?levels[game.level]+'!':'+ '+picked.name,bigger?1.5:.83);
-            sound(bigger || game.finished?'launch':game.space?'bell':'pop');
+            hint=null;
+            view.collect(picked.planet);
+            notice('+ '+picked.name,.83);
+            sound(game.finished?'launch':picked.planet?'bell':'pop');
             update();
             save();
-        } else if(game.bump && game.bump!==lastBump) {
-            lastBump=game.bump;
-            if(game.bump.item===aim) aim=null;
-            if(game.time>=toastUntil) notice('Grow a little more',.85);
         }
     }
     function run(now) {
@@ -190,9 +197,10 @@ export function cosmicRoll(toy,sound) {
         const steps=Math.ceil(dt*60);
         for(let i=0;i<steps;i++) move(dt/steps,now);
         if(game.time>=toastUntil && !get('toast').hidden) get('toast').hidden=true;
-        const next=game.nearest();
+        if(hint && !game.items.includes(hint)) hint=null;
+        const next=hint || game.nearest();
         if(next) go.querySelector('svg').style.rotate=Math.atan2(next.x,next.z)+'rad';
-        view.draw(game,dt,aim);
+        view.draw(game,dt,aim,hint);
         if(game.finished) return panel('won');
         frame=requestAnimationFrame(run);
     }

@@ -36,9 +36,37 @@ assert(!game.canTake(game.items.find(item=>item.size>game.diameter)));
 const obstacle=game.items.find(item=>!game.canTake(item));
 game.items=[obstacle];
 obstacle.x=0;
-obstacle.z=.7;
-game.step(1/60,0,1);
+obstacle.z=3;
+let rebounded=false;
+for(let i=0;i<120;i++) {
+    game.step(1/60,0,1);
+    assert(Math.abs(obstacle.z+game.z-3)<1e-8 && Math.abs(obstacle.x+game.x)<1e-8,
+        'A large obstacle stays where it was hit');
+    assert(obstacle.z>=(game.diameter+obstacle.size)/2-1e-8,'Holding forward cannot cross a wall');
+    if(game.vz<0) rebounded=true;
+}
+assert(rebounded,'Bounce back after a direct hit');
+for(let i=0;i<45;i++) game.step(1/60,1,0);
+assert(game.x>2,'Steer away from a wall');
 assert.equal(game.total,0,'A big item must wait until the ball grows');
+
+const crossing=new Dustball({level:0,count:7,worlds:[],art:[0,1,0,2,0,1,2]});
+const landmark={art:4,name:'Dust',x:0,z:3,size:1.96};
+const seed={art:2,name:'Crystal',x:0,z:.8,size:.9};
+crossing.items=[landmark,seed];
+assert(!crossing.canTake(landmark));
+const before=crossing.diameter;
+assert.equal(crossing.step(1/60,0,0),seed);
+assert(crossing.diameter>before && crossing.items.includes(landmark),'Grow in place across the old reset');
+assert.equal(crossing.stuck.length,8,'Keep the shell through growth');
+assert(crossing.canTake(landmark),'A former obstacle now fits');
+let collected;
+for(let i=0;i<50 && !collected;i++) collected=crossing.step(1/60,0,1);
+assert.equal(collected,landmark,'Return for the same landmark');
+const behind=new Dustball();
+const open={x:3,z:0,size:.6};
+behind.items=[open,{x:0,z:1.2,size:.6},{x:0,z:1.6,size:2}];
+assert.equal(behind.nearest(),open,'Do not point at a prize buried in the near edge of a wall');
 
 const trip=new Dustball();
 let size=trip.metres;
@@ -75,7 +103,7 @@ for(const bad of [null,{}, {level:-1},{level:900}, {...trip.save(),worlds:['Eart
     assert.equal(new Dustball(bad).total,0);
 }
 const run=new Dustball();
-for(let i=0;i<60*100 && !run.finished;i++) run.step(1/60,0,1);
-assert(run.level>1,'A child can simply hold forward to grow');
+for(let i=0;i<60*10;i++) run.step(1/60,0,1);
+assert.equal(run.total,1,'Holding forward earns a first prize, then requires a turn');
 assert.equal(new Dustball().total,0);
 console.log('Collected',score,'objects through',visited.size,'scales and all eight planets.');
