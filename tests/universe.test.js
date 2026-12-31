@@ -179,6 +179,7 @@ async function run() {
     check(get('#roll').dataset.mode==='rolling','Return without starting over');
     home();
     check(!get('#roll canvas'),'Release Cosmic Roll on Home');
+    await checkRollFace();
     await letterPatrol(doc);
     await starSums(doc);
     open('kart');
@@ -884,6 +885,30 @@ async function sandLab(doc) {
     click('[data-app=sand]');
     check(get('#sand-tilt').ariaPressed==='false','Return to normal gravity on each visit');
     click('#home');
+}
+
+async function checkRollFace() {
+    const {Dustball}=await import('../roll.js');
+    const {rollView}=await import('../roll-view.js');
+    const ball=new Dustball(),canvas=document.createElement('canvas');
+    ball.items=[];
+    canvas.style.cssText='position:fixed;left:-500px;width:400px;height:400px';
+    document.body.append(canvas);
+    try {
+        const view=rollView(canvas);
+        view.resize();
+        function hasFace() {
+            view.draw(ball,0);
+            const n=canvas.width;
+            const pixels=canvas.getContext('2d').getImageData(n*.44,n*.51,n*.12,n*.12).data;
+            return pixels.some((value,i)=>i%4===0 && value<90 && pixels[i+1]<50 && pixels[i+2]<90);
+        }
+        check(hasFace(),'Face the player at the start of Cosmic Roll');
+        for(let i=0;i<16;i++) ball.step(1/60,0,1);
+        check(!hasFace(),'Roll the face over the top before picking up a prize');
+        for(let i=0;i<120 && ball.z<Math.PI*ball.diameter;i++) ball.step(1/60,0,1);
+        check(hasFace(),'Bring the face back after one circumference');
+    } finally { canvas.remove(); }
 }
 
 async function letterPatrol(doc) {

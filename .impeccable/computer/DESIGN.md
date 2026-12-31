@@ -114,6 +114,7 @@ Give each string a fixed star outline above a raised key. Make the whole lane ta
 Show which finger to use on a left palm. Match its colour to the fingerboard and the key.
 Give the car a chase camera. Keep Go green and Stop red. Put the brick picture on a roadside sign.
 Keep the ball near the middle of Cosmic Roll. Point the yellow compass towards a reachable prize.
+Roll the face, antennae and markings with the prizes. Keep the light and ground shadow steady.
 Let players tap the scene to steer. Keep the arrows available and light the active direction.
 Show Sky Tower from above at an angle. Let the child turn it without dropping a floor.
 Shift the camera with altitude. Leave the roof in reach and the drop key in place.

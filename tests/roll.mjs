@@ -4,6 +4,19 @@ import assert from 'node:assert/strict';
 import {Dustball,planets,levels,measure} from '../roll.js';
 
 const game=new Dustball();
+for(const [x,z] of [[1,0],[0,1],[-.6,-.8]]) {
+    const ball=new Dustball();
+    ball.items=[];
+    for(let i=0;i<12;i++) ball.step(1/60,x,z);
+    const angle=Math.hypot(ball.x,ball.z)/(ball.diameter/2);
+    const top=ball.axes?.[1];
+    assert(top && Math.hypot(top.x-x*Math.sin(angle),top.y-Math.cos(angle),top.z-z*Math.sin(angle))<1e-9,
+        'The body turns with distance and heading before the first catch');
+    ball.stop();
+    const pose=structuredClone(ball.axes);
+    ball.step(1/60,0,0);
+    assert.deepEqual(ball.axes,pose,'The body rests when the ball stops');
+}
 assert.equal(game.metres,.000001);
 assert.equal(measure(game.metres),'1 µm');
 assert.equal(measure(.001),'1 mm');

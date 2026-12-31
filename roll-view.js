@@ -24,7 +24,7 @@ function oval(c,x,y,w,h,colour) {
     c.fill();
 }
 
-// Pre-render short tufts into a texture. The face stays upright as the shell rolls.
+// Keep the soft lighting in camera space as the markings roll across it.
 function fluff() {
     const texture=document.createElement('canvas');
     texture.width=texture.height=320;
@@ -135,6 +135,70 @@ export function rollView(canvas) {
         }
     }
 
+    function dustball(game) {
+        // Use the same camera tilt as the souvenirs. Positive depth faces the player.
+        const [right,up,away]=game.axes.map(p=>({x:p.x,y:-p.y*.86-p.z*.51,depth:p.y*.51-p.z*.86}));
+        function point(x,y,z) {
+            return {
+                x:right.x*x+up.x*y+away.x*z,
+                y:right.y*x+up.y*y+away.y*z,
+                depth:right.depth*x+up.depth*y+away.depth*z
+            };
+        }
+        function antennae(front) {
+            for(const sign of [-1,1]) {
+                const root=point(.4*sign,.87,-.28),tip=point(.6*sign,1.14,.16);
+                if((tip.depth>=0)!==front) continue;
+                c.strokeStyle='#086d76';
+                c.lineWidth=.068;
+                c.beginPath();
+                c.moveTo(root.x,root.y);
+                c.lineTo(tip.x,tip.y);
+                c.stroke();
+                circle(c,tip.x,tip.y,.155,'#ffba35');
+                circle(c,tip.x-.03,tip.y-.04,.09,'#fff074');
+            }
+        }
+        antennae(false);
+        c.drawImage(coat,-1.1,-1.1,2.2,2.2);
+        // Flatten each spot against the shell as it rounds the rim.
+        for(let i=0;i<15;i++) {
+            const y=(i-7)/7.5,r=Math.sqrt(1-y*y),z=r*Math.sin(i*2.4);
+            if(.51*y-.86*z>.72) continue;
+            const p=point(r*Math.cos(i*2.4),y,z);
+            if(p.depth<=0) continue;
+            const size=i%3===0?.16:.095;
+            c.fillStyle=i%3===0?'#007f95ab':'#bcfff2cd';
+            c.beginPath();
+            c.ellipse(p.x*.94,p.y*.94,size*p.depth,size,Math.atan2(p.y,p.x),0,tau);
+            c.fill();
+        }
+        // Each feature has its own tangent plane so the eyes disappear one at a time.
+        const down=point(0,-.86,-.51),front=point(0,.51,-.86);
+        function feature(x,y,draw) {
+            const z=Math.sqrt(1-x*x-y*y);
+            const p=point(x,.51*z-.86*y,-.86*z-.51*y);
+            if(p.depth<=0) return;
+            c.save();
+            c.transform(right.x-front.x*x/z,right.y-front.y*x/z,
+                down.x-front.x*y/z,down.y-front.y*y/z,p.x*.95,p.y*.95);
+            draw();
+            c.restore();
+        }
+        const blink=!reduced.matches && game.time%4.3>4.17;
+        for(const sign of [-1,1]) {
+            feature(.45*sign,.14,()=>oval(c,0,0,.13,.09,'#ff8c97'));
+            feature(.31*sign,-.1,()=>{
+                oval(c,0,0,.115,blink?.028:.15,'#281838');
+                if(!blink) circle(c,-.035,-.06,.045,'#fff');
+            });
+        }
+        feature(0,.105,()=>{
+            oval(c,0,0,.134,.115,'#471434');
+            oval(c,0,.06,.087,.05,'#ff7080');
+        });
+        antennae(true);
+    }
     function ball(game,r) {
         const x=width/2,y=base-r*.88;
         if(game.level<12) oval(c,x,base+1,r*1.13,r*.35,'#18113647');
@@ -147,31 +211,9 @@ export function rollView(canvas) {
         c.save();
         c.translate(x,y);
         c.scale(r,r);
-        for(const sign of [-1,1]) {
-            c.strokeStyle='#086d76';
-            c.lineWidth=.068;
-            c.beginPath();
-            c.moveTo(.4*sign,-.7);
-            c.lineTo(.6*sign,-1.07);
-            c.stroke();
-            circle(c,.6*sign,-1.07,.155,'#ffba35');
-            circle(c,.57*sign,-1.11,.09,'#fff074');
-        }
-        c.drawImage(coat,-1.1,-1.1,2.2,2.2);
+        dustball(game);
         c.restore();
         for(const p of layers) if(p.depth<0) attached(p);
-        c.save();
-        c.translate(x+game.vx*r*.025,y-game.vz*r*.018);
-        c.scale(r,r);
-        const blink=!reduced.matches && game.time%4.3>4.17;
-        for(const sign of [-1,1]) {
-            oval(c,.45*sign,.14,.13,.09,'#ff8c97');
-            oval(c,.31*sign,-.1,.115,blink?.028:.15,'#281838');
-            if(!blink) circle(c,.31*sign-.035,-.16,.045,'#fff');
-        }
-        oval(c,0,.105,.134,.115,'#471434');
-        oval(c,0,.165,.087,.05,'#ff7080');
-        c.restore();
     }
     function collect(big) {
         if(reduced.matches) return;

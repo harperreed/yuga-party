@@ -43,7 +43,7 @@ export function validTrip(save) {
         worlds.every((name,i)=>planets.some(p=>p.name===name && p.km<=sizes[i]));
 }
 
-// Rotate the stuck objects around the horizontal axle perpendicular to travel.
+// Rotate the body and its souvenirs about the axle perpendicular to travel.
 function tumble(items,dx,dz,radius) {
     const distance=Math.hypot(dx,dz);
     if(!distance) return;
@@ -62,6 +62,7 @@ export class Dustball {
     constructor(save) {
         this.level=this.count=this.x=this.z=this.vx=this.vz=this.time=0;
         this.worlds=[];
+        this.axes=[{x:1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:0,z:1}];
         if(validTrip(save)) {
             this.level=save.level;
             this.count=save.count;
@@ -147,7 +148,8 @@ export class Dustball {
         const dx=this.vx*dt,dz=this.vz*dt;
         this.x+=dx;
         this.z+=dz;
-        tumble(this.stuck,dx,dz,this.diameter/2);
+        tumble(this.axes,dx,dz,this.diameter/2);
+        if(this.stuck.length) tumble(this.stuck,dx,dz,this.diameter/2);
         let picked;
         for(const item of this.items) {
             item.x-=dx;

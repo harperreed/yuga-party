@@ -11,6 +11,7 @@ Use the yuga-party team collection on https://artifacts.porpoise-alkaline.ts.net
 
 Run `node tests/desktop.mjs` for taps, drags and swipes in toy-pages.js.
 Run `node tests/roll.mjs` for growth, rolling, checkpoints and collecting eight planets in roll.js.
+The universe check watches the face roll over the top in roll-view.js before the first catch.
 The universe and touch checks cover roll-game.js, pointer cancellation, pausing and Home.
 The offline check starts Cosmic Roll, restores a trip and resets it on a disposable origin.
 Inspect roll-view.js and roll.css in portrait and landscape. Tap a prize, drag to steer and follow the yellow arrow.
