@@ -107,7 +107,8 @@ Show active singers on yellow platforms. Lift the selected brick and outline it 
 Give the car a chase camera. Keep Go green and Stop red. Put the brick picture on a roadside sign.
 Let players tap the scene to steer. Keep the arrows available and light the active direction.
 Show Sky Tower from above at an angle. Let the child turn it without dropping a floor.
-Outline the chosen brick in white. Put the replay arrow away from the drop key.
+Shift the camera with altitude. Leave the roof in reach and the drop key in place.
+Outline the chosen brick in white. Show a bubble level and point toward the safe side before a fall.
 Keep Tiny Town lots square. Use picture keys and show traffic on connected roads and rails.
 Mark the current 8 by 10 lots with a gold outline on the city map. Map taps only move the view.
 In map mode, put zoom, the blue target and the other layer's picture above the map.

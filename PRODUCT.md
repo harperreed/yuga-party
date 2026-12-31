@@ -27,12 +27,14 @@ On devices without WebGL 2, Brick City opens the builder directly.
 
 ## Sky Tower
 
-Build a skyscraper to space, one studded brick at a time.
-Choose red homes, green gardens or blue aquariums. Tap the sky or the yellow arrow to add one floor.
-Every brick lands. Centre a brick over the star to earn it.
-Drag to turn the building. Tap the frame to see the whole tower or return to the crane.
+Build past space, one studded brick per tap. Keep counting taps while the crane moves.
+Pick a red home, green garden or blue aquarium. Tap the sky to choose the side.
+Tap the yellow arrow to drop from the moving crane. Centre a brick to earn a star and steady the tower.
+Watch the bubble. Tap the opposite side to balance the tower.
+Five steps off centre topple the loose floors. Each tenth floor locks in a gold brace.
+Drag to turn the building. Tap the frame to see the whole tower. Tap a visitor for a trick.
 Use the curved arrow to lift the last floor off. Keep the tower on this device through Home and reloads.
-At 30 floors, fly above Earth. Tap the replay arrow to start again.
+Reach Earth orbit at floor 30. Visit the Moon at 60 and Mars at 90. Keep visiting worlds every 30 floors.
 
 ## Tiny Town
 

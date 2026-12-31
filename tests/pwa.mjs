@@ -121,6 +121,7 @@ try {
     await browser('reload');
     await browser('click','[data-app=tower]');
     assert.equal(await evaluate('document.querySelector("#tower-height").value'),'1 / 30','Keep an aquarium offline');
+    assert.equal(await evaluate('document.querySelector("#tower-site").ariaDescription'),'Bumblebee','Restore the visitor offline');
     await browser('click','#home');
     await browser('click','[data-app=paint]');
     await browser('click','#paint canvas');

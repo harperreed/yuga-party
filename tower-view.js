@@ -1,6 +1,66 @@
 // ABOUTME: Project studded bricks, windows and the crane into a turnable toy skyline.
 // ABOUTME: Follow the roof through daylight, sunset, the stars and a view of the whole tower.
 
+import {drawVisitor} from './tower-visitors.js';
+
+export const brace = 10;
+export const interval = 30;
+const worlds = [
+    ['Sky',207], ['Earth',210], ['Moon',224], ['Mars',11], ['Jupiter',29],
+    ['Saturn',46], ['Neptune',223], ['Venus',38], ['Mercury',21], ['Uranus',176]
+];
+const names = ['Bubble','Jelly','Pepper','Disco','Marble','Toffee','Pickle','Rainbow'];
+export function worldAt(n) {
+    const id=Math.floor(n/interval);
+    const [name,hue]=worlds[id] || [names[id%names.length]+' '+(id-worlds.length+1),id*137%360];
+    return {id,name,hue};
+}
+
+function planet(g,w,h,n,time) {
+    const {id,hue}=worldAt(n);
+    const r=Math.min(w,h)*(.16+.05*Math.sin(Math.PI*(n%interval)/interval));
+    const x=w*.88, y=h*(.40+.24*(n%interval)/interval);
+    const grayscale=id===2 || id===8;
+    const paint=(l,shift=0)=>'hsl('+(hue+shift)+' '+(grayscale?12:83)+'% '+l+'%)';
+    g.save();
+    g.translate(x,y);
+    g.rotate(-.31+Math.sin(id)*.24);
+    const ring=id===5 || id===9 || (id>=10 && id%3===1);
+    function band(start) {
+        g.beginPath();
+        g.ellipse(0,0,1.6*r,.28*r,0,start,start+Math.PI);
+        g.lineWidth=r*.135; g.strokeStyle=paint(84,8); g.stroke();
+    }
+    if (ring) band(Math.PI);
+    oval(g,0,0,r*1.06,r*1.06,'#b9ebff55');
+    g.save();
+    oval(g,0,0,r,r,paint(grayscale?78:60));
+    g.clip();
+    if (id===1) {
+        for(let i=0;i<8;i++) {
+            const a=i*2.6+time*.065;
+            oval(g,r*Math.sin(a),r*Math.cos(i*4)*.74,r*.45,r*.22,'#63d885');
+        }
+        for(let i=-2;i<=2;i++) oval(g,r*Math.cos(i*15),r*i*.33,r*.63,r*.045,'#ffffffc7');
+    } else if(grayscale || id===3 || (id>=10 && id%2===0)) {
+        for(let i=0;i<13;i++) {
+            const a=i*2.4+id, d=r*.27*Math.sqrt(i), size=r*(.05+i%4*.038);
+            oval(g,d*Math.cos(a),d*Math.sin(a)+size*.18,size,size,paint(83));
+            oval(g,d*Math.cos(a),d*Math.sin(a),size,size,paint(44,id>9?i*24:0));
+        }
+        if(id===3) oval(g,0,-r,r*.68,r*.16,'#ffe0cd');
+    } else {
+        for(let i=-5;i<6;i++) box(g,-r,r*i*.19,r*2,r*(.03+(i+5)%3*.045),paint(72+i%3*6,i*3));
+        if(id===4 || id===6) oval(g,-r*.38,r*.26,r*.35,r*.14,id===4?'#d34821':'#2343af');
+    }
+    const shade=g.createRadialGradient(-r*.53,-r*.55,0,-r*.42,-r*.46,r*1.49);
+    shade.addColorStop(0,'#ffffff60'); shade.addColorStop(.58,'#30166a00'); shade.addColorStop(1,'#130f55a0');
+    box(g,-r,-r,2*r,2*r,shade);
+    g.restore();
+    if (ring) band(0);
+    g.restore();
+}
+
 const colors = {
     home:['#ff5441','#b82641','#ff8971'], garden:['#47c968','#138765','#8dec76'],
     reef:['#368aff','#2546b8','#63cbff'], lobby:['#ffb31d','#dc6919','#ffe66b'],
@@ -44,28 +104,32 @@ function fade(g,y,h,a,b) {
 
 function sky(g,w,h,n,time,angle) {
     box(g,0,0,w,h,fade(g,0,h,'#319dfb','#bdf6ff'));
-    g.globalAlpha=smooth((n-6)/9);
+    g.globalAlpha=smooth((n-3)/8);
     box(g,0,0,w,h,fade(g,0,h,'#7650c5','#ffb675'));
-    const night=smooth((n-14)/10);
+    const night=smooth((n-8)/10);
     g.globalAlpha=night;
     box(g,0,0,w,h,fade(g,0,h,'#0e1147','#3d278c'));
+    if(n>8) {
+        const hue=worldAt(n).hue;
+        for(let i=0;i<3;i++) {
+            const x=w*(.5+.55*Math.sin(n*.09+i*2)),y=h*(.42+.33*Math.cos(i*3+n*.1));
+            const mist=g.createRadialGradient(x,y,0,x,y,Math.min(w,h)*.75);
+            mist.addColorStop(0,'hsla('+(hue+i*63)+' 97% 61% / .57)');
+            mist.addColorStop(1,'#5422ff00');
+            box(g,0,0,w,h,mist);
+        }
+    }
     for(let i=0;i<110;i++) {
         const x=(i*.618%1)*w,y=(i*i*.341+n*.018)%1*h;
         if(i%9===0) star(g,x,y,3+Math.sin(time+i),'#fff9be');
         else oval(g,x,y,1.3,1.3,'white');
     }
-    if (n>18) {
-        const x=w*.8,y=h*(.16+(n-18)*.012),r=Math.min(w,h)*.12;
-        oval(g,x,y,r,r,fade(g,y-r,r*2,'#fff599','#ff8271'));
-        g.save();
-        g.translate(x,y);
-        g.rotate(-.34);
-        g.strokeStyle='#fff3b6';
-        g.lineWidth=r*.17;
-        g.beginPath();
-        g.ellipse(0,0,1.62*r,.35*r,0,-.85,Math.PI+.85);
-        g.stroke();
-        g.restore();
+    if(n>=interval) planet(g,w,h,n,time);
+    else if(n>13) {
+        for(let i=0;i<3;i++) {
+            const r=Math.min(w,h)*(.047+i*.013),x=w*(i===0?.15:.89),y=h*(.24+i*.22+.09*Math.sin(n*.2+i));
+            oval(g,x,y,r,r,fade(g,y-r,r*2,'#fff599',['#eb557c','#6655fc','#52ebd3'][i]));
+        }
     }
     g.globalAlpha=1-night;
     const sun=Math.min(w,h)*.082;
@@ -97,22 +161,11 @@ function sky(g,w,h,n,time,angle) {
         box(g,0,base-h*.04,w,h*.09,'#516084');
         for(let i=0;i<w;i+=42) box(g,i,base,20,3,'#ffea98');
     }
-    const x=(time*.06+.07)%1*(w+100)-50, y=h*(.28+.075*Math.sin(time*.65));
-    if (n<8) {
+    if (n<1) {
+        const y=h*(.28+.045*Math.sin(time*.65));
         oval(g,w*.13,y,18,22,'#fd4a64');
         oval(g,w*.13,y,9,22,'#ffdb44');
         box(g,w*.13-6,y+23,12,9,'#9b4f38',2);
-    } else if (n<18) {
-        shape(g,'#ed3258',[x-21,y],[x-30,y-18],[x-19,y-18],[x-4,y]);
-        box(g,x-24,y-6,56,14,'white',9);
-        box(g,x+17,y-4,10,6,'#304f8f',3);
-        shape(g,'#f34a44',[x+8,y],[x-9,y+18],[x-20,y+18],[x-9,y]);
-    } else {
-        oval(g,x,y-4,15,13,'#74f8ff');
-        oval(g,x,y-4,9,9,'#9fe957');
-        for(const s of [-1,1]) oval(g,x+4*s,y-6,2,3,'#233059');
-        oval(g,x,y+3,28,8,'#ac84ff');
-        for(let i=-2;i<=2;i++) oval(g,x+i*10,y+4,2.4,2.4,'#fff452');
     }
 }
 
@@ -124,6 +177,18 @@ function wall(g,span,room,index) {
         box(g,0,0,1.58,1.08,'#17235299',.12);
         box(g,.07,.09,1.44,.91,room==='reef'?'#21e1ef':'#235393',.1);
         box(g,.13,.15,1.32,.75,fade(g,.15,.78,'#3089d1','#9df6ff'),.07);
+        if(index>=10) {
+            const tint=(index*61+j*21)%360;
+            box(g,.13,.15,1.32,.75,'hsl('+tint+' 64% 29%)',.07);
+            star(g,.36,.32,.1,'#fffbd6');
+            if(index>=20 && j===1) {
+                oval(g,.79,.55,.42,.45,'#ffffffd4');
+                oval(g,.79,.54,.36,.35,'hsl('+tint+' 99% 68%)');
+                for(const x of [.65,.93]) oval(g,x,.54,.065,.09,'#292045');
+                g.restore();
+                continue;
+            }
+        }
         if (room==='reef') {
             const x=.72+(index+j)%2*.19;
             shape(g,'#ff9935',[x-.2,.56],[x-.51,.32],[x-.51,.78]);
@@ -151,8 +216,8 @@ function wall(g,span,room,index) {
     }
 }
 
-function model(g,angle,scale,center,base) {
-    const c=Math.cos(angle),s=Math.sin(angle),pitch=.39;
+function model(g,angle,scale,center,base,pitch) {
+    const c=Math.cos(angle),s=Math.sin(angle);
     const depth=(x,z)=>z*c-x*s;
     const p=(x,y,z)=>[center+(x*c+z*s)*scale,base+(depth(x,z)*pitch-y)*scale];
     function brick(x,y,w,h,d,room,studs,index) {
@@ -170,6 +235,10 @@ function model(g,angle,scale,center,base) {
             box(g,0,0,span,.06,'#ffffff65');
             box(g,0,h-.08,span,.08,'#171c5050');
             if (index!==undefined && scale>5) wall(g,span,room,index);
+            if (index && index%brace===0) {
+                box(g,-.08,h-.26,span+.16,.28,'#fc9e20');
+                box(g,-.08,h-.26,span+.16,.1,'#fff689');
+            }
             g.restore();
         }
         face(a,b,w,front);
@@ -213,38 +282,16 @@ function crane(g,w,h,x,y,scale) {
 }
 
 const height=1.65;
-export function towerCamera(w,h,rise,full,complete) {
+export function towerCamera(w,h,rise,full) {
     const stack=(rise+1)*height;
-    const fit=complete ? .64 : .43;
+    const fit=.43;
+    const pitch=.36+.145*Math.sin(rise*.146+.2);
     const scale=Math.min(w/14,h/15,full ? h*fit/(stack+2) : Infinity);
     const base=full ? Math.min(h*.91,h-3.5*scale) : Math.max(h*.835,h*.59+stack*scale);
-    return {scale,base};
+    return {scale,base,pitch};
 }
 
-function orbit(g,w,h,time) {
-    // A slice of Earth stays under the tower as the camera pulls back.
-    const radius=Math.max(w*.82,h*.65);
-    const horizon=h*.87;
-    oval(g,w/2,horizon+radius,radius+5,radius+5,'#81faff');
-    oval(g,w/2,horizon+radius,radius,radius,fade(g,horizon,h*.18,'#249cf6','#293dc4'));
-    oval(g,w*.44,h*.95,w*.14,h*.037,'#42cd93');
-    oval(g,w*.61,h*.99,w*.08,h*.045,'#48db9e');
-    g.save();
-    g.translate(w*.29,h*(.61+.06*Math.sin(time*2)));
-    g.rotate(.29);
-    const size=Math.min(w,h)*.002;
-    g.scale(size,size);
-    shape(g,'#ff8f26',[-10,26],[0,62+6*Math.sin(time*12)],[10,26]);
-    shape(g,'#ff5a54',[-12,-6],[-30,34],[0,18],[30,34],[12,-6]);
-    oval(g,0,-4,17,34,'#fff9dc');
-    shape(g,'#ff5356',[-15,-20],[0,-47],[15,-20]);
-    oval(g,0,-4,11,11,'#164582');
-    oval(g,-2,-6,7,7,'#58deff');
-    box(g,-12,22,24,7,'#604db2',3);
-    g.restore();
-}
-
-export function drawTower(g,{tower,goal,room,angle,full,time,offset,flash,reduced}) {
+export function drawTower(g,{tower,trick,room,angle,full,time,offset,flash,reduced}) {
     const canvas=g.canvas, w=canvas.clientWidth, h=canvas.clientHeight;
     if(!w || !h) return;
     const density=Math.min(devicePixelRatio,2);
@@ -253,27 +300,51 @@ export function drawTower(g,{tower,goal,room,angle,full,time,offset,flash,reduce
         canvas.height=Math.round(h*density);
     }
     g.setTransform(density,0,0,density,0,0);
-    const {floors,falling,complete}=tower;
+    const {floors,falling,wreck}=tower;
     const n=floors.length, count=falling?n-1:n;
-    const rise=n-smooth(falling);
-    const {base,scale}=towerCamera(w,h,rise,full,complete);
+    const tumble= wreck && !reduced ? (wreck.floors.length-1)*(1-smooth(wreck.progress)) : 0;
+    const rise=n-smooth(falling)+tumble;
+    const {base,scale,pitch}=towerCamera(w,h,rise,full);
     const mid=w/2;
-    const {brick,p}=model(g,angle,scale,mid,base);
-    sky(g,w,h,rise,time,angle);
-    if (complete && full) orbit(g,w,h,time);
+    const turn=angle+.76*Math.sin(rise*.067);
+    const {brick,p}=model(g,turn,scale,mid,base,pitch);
+    sky(g,w,h,rise,time,turn);
     if (base<h+4*scale) {
         oval(g,mid,base+.8*scale,scale*6.6,scale*1.8,'#28245733');
         brick(0,-.62,10,.62,8,'lawn',true);
         brick(0,0,6,height,4,'lobby',!count,0);
     }
     const shift=f=>Math.sign(f.offset);
-    for(let i=0;i<count;i++) {
-        if(base-(i+2)*height*scale>h+scale*2) continue;
-        const f=floors[i], top=i===count-1 || shift(f)!==shift(floors[i+1]);
-        brick(shift(f),(i+1)*height,6,height,4,f.room,top,i+1);
-    }
+    // Draw just the visible floors. A tiny overview samples at most one floor per pixel.
+    const stride=Math.max(1,Math.ceil(1/(height*scale)));
+    const first=Math.max(0,Math.floor((base-h)/(height*scale))-4);
+    const loose=count-count%brace;
     const roof=base-(count+1)*height*scale;
-    if (!complete) {
+    const lean=tower.lean;
+    g.save();
+    for(let j=first;j<count;j+=stride) {
+        if (lean && j===Math.max(first,loose)) {
+            const pivot=base-(loose+1)*height*scale;
+            g.translate(mid,pivot);
+            g.rotate(lean*.038);
+            g.translate(-mid,-pivot);
+        }
+        const f=floors[j], top=j===count-1 || shift(f)!==shift(floors[j+1]);
+        if(stride>1) box(g,mid-3,base-(j+2)*height*scale,6,2,colors[f.room][0]);
+        else brick(shift(f),(j+1)*height,6,height,4,f.room,top,j+1);
+    }
+    g.restore();
+    if(wreck) {
+        const t=reduced ? .46 : wreck.progress;
+        const pivot=roof+height*scale;
+        g.save();
+        g.translate(mid+wreck.side*t*t*w*.6,pivot+t*t*h);
+        g.rotate(wreck.side*t*1.85);
+        g.translate(-mid,-pivot);
+        for(const [i,f] of wreck.floors.entries())
+            brick(shift(f)+wreck.side*i*t,(count+i+1)*height,6,height,4,f.room,true,count+i+1);
+        g.restore();
+    } else {
         const moving=falling?floors.at(-1):null;
         const aim=moving?moving.offset:offset;
         const t=falling?1-falling:0;
@@ -298,30 +369,9 @@ export function drawTower(g,{tower,goal,room,angle,full,time,offset,flash,reduce
             star(g,mid,roof,marker,aligned?'#ffcf18':'#fff8c7');
         }
         crane(g,w,h,cx,Math.min(cy-scale*.8,start-(height+.8)*scale),scale);
-        brick(x,worldY,6,height,4,moving?.room || room,true,n+1);
-    } else {
-        const [x,y]=p(0,(goal+1)*height,0);
-        const pole=Math.min(37,h*.06);
-        box(g,x-1.5,y-pole,3,pole,'#fff8d8');
-        shape(g,'#ff4255',[x,y-pole],[x+pole*.8,y-pole*.75],[x,y-pole*.5]);
-        const font=Math.max(19,Math.min(w*.095,h*.092,56));
-        g.font=font+'px Chewy, sans-serif';
-        g.textAlign='center';
-        g.fillStyle='#fff3a1';
-        g.fillText('Space!',mid,h*.145);
-        for(const sign of [-1,1]) {
-            for(let i=0;i<15;i++) {
-                const a=i*Math.PI*2/15;
-                const burst=reduced ? .65 : (time*.7+(sign+1)*.26)%1;
-                const radius=burst*Math.min(w,h)*.18;
-                g.globalAlpha=1-burst*.8;
-                star(g,mid+sign*w*.32+Math.cos(a)*radius,h*.42+Math.sin(a)*radius,7,
-                    ['#ff5e88','#ffe865','#61ffeb'][i%3]);
-            }
-        }
-        g.globalAlpha=1;
+        brick(x,worldY,6,height,4,moving?.room || room,true,count+1);
     }
-    if (flash && !complete && !falling && !reduced) {
+    if (flash && !falling && !reduced) {
         const perfect=!floors.at(-1).offset;
         g.globalAlpha=flash;
         for(let i=0;i<10;i++) {
@@ -330,5 +380,25 @@ export function drawTower(g,{tower,goal,room,angle,full,time,offset,flash,reduce
                 perfect?11:6,perfect?'#ffe334':'white');
         }
         g.globalAlpha=1;
+    }
+    if(n && n%interval===0 && !falling && !wreck) {
+        for(const side of [-1,1]) for(let i=0;i<15;i++) {
+            const a=i*Math.PI*2/15;
+            const burst=reduced ? .65 : (time*.7+(side+1)*.26)%1;
+            const radius=burst*Math.min(w,h)*.19;
+            g.globalAlpha=1-burst*.8;
+            star(g,mid+side*w*.32+Math.cos(a)*radius,h*.66+Math.sin(a)*radius,7,
+                ['#ff5e88','#ffe865','#61ffeb'][i%3]);
+        }
+        g.globalAlpha=1;
+    }
+    drawVisitor(g,w,h,n,time,trick,reduced);
+    if(Math.abs(lean)>=3) {
+        g.save();
+        g.translate(mid-Math.sign(lean)*w*.34,h*.78);
+        g.scale(-Math.sign(lean),1);
+        shape(g,'#fff696',[-21,-7],[1,-7],[1,-16],[23,0],[1,16],[1,7],[-21,7]);
+        g.strokeStyle='#231c4b'; g.lineWidth=3; g.stroke();
+        g.restore();
     }
 }

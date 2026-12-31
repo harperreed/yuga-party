@@ -51,16 +51,14 @@ async function run() {
     check(height() === '0 / 30', 'Start on the ground');
     tap('#tower [data-room=garden]');
     tap('#tower-site');
-    if (!frame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        check(get('#tower-drop').disabled, 'Lock the drop key until the floor lands');
-        tap('#tower-site');
-    }
-    check(height() === '1 / 30', 'A second tap cannot interrupt the drop');
+    check(height() === '1 / 30', 'Add the garden');
+    tap('#tower-drop');
+    check(height() === '2 / 30', 'Fast taps count during a drop');
     const site = get('#tower-site');
     home();
     check(!site.isConnected, 'Home releases the crane');
     open('tower');
-    check(height() === '1 / 30', 'Keep the garden when leaving mid-drop');
+    check(height() === '2 / 30', 'Keep both gardens when leaving mid-drop');
     home();
     await sandLab(doc);
     open('paint');

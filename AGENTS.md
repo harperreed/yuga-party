@@ -26,9 +26,10 @@ It draws a street and railway in town.js and checks traffic, family trips and re
 It checks that drags extend a road, place a single wish and dismiss prizes without painting.
 It checks town.js for off-board drags, interrupted edits, switching tabs, malformed saves and offline Redo.
 Run `node tests/town.mjs` for routes, crossings, bridges, split railways, growth, hints and save validation in town.js.
-Run `node tests/tower.mjs` for placement, saves, stars, the camera and replay in tower.js and tower-view.js.
-Run `node tests/tower-play.mjs SITE_URL` with agent-browser for the full climb, rotation and tower.css at five sizes.
-The universe check leaves Sky Tower mid-drop. The offline check restores a floor after a reload.
+Run `node tests/tower.mjs` for balance, braces, saves, stars, worlds and the camera in tower.js and tower-view.js.
+It checks the first 30 visitors in tower-visitors.js. The offline check restores a floor and its visitor after a reload.
+Run `node tests/tower-play.mjs SITE_URL` with agent-browser for the climb to Mars, falls, rotation and tower.css at five sizes.
+The universe check taps twice during a drop and leaves Sky Tower while the crane moves.
 It checks that a mouse click pours sand and D tilts it right in sand.js.
 It checks that Letter Patrol clears consecutive shots with reduced motion in letters.js and computer.css.
 This covers pwa.js, sw.js, vogon.webmanifest and icons/. Pass a Pages output directory to test that build.

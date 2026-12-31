@@ -1,40 +1,59 @@
 // ABOUTME: Stack one studded storey at a time and keep the tower on this device.
 // ABOUTME: A tap drops a brick. A drag orbits the tower without placing anything.
 
-import {drawTower} from './tower-view.js';
+import {drawTower, interval, worldAt, brace} from './tower-view.js';
+import {visitorName, visitorSpot} from './tower-visitors.js';
 
-export const goal = 30;
+const limit = 5;
 const rooms = {home:'#ff5042', garden:'#43c962', reef:'#368aff'};
 const key = 'vogon-tower-v1';
-const duration = .55;
+const duration = .32;
 
 export class Tower {
     constructor(text = '[]') {
         this.floors = JSON.parse(text);
-        if (!Array.isArray(this.floors) || this.floors.length > goal ||
+        if (!Array.isArray(this.floors) ||
             !this.floors.every(f => f && Object.hasOwn(rooms, f.room) && typeof f.room === 'string' &&
                 Number.isFinite(f.offset) && Math.abs(f.offset) <= .5)) throw Error('Invalid tower');
         this.falling = 0;
+        this.stars = this.floors.filter(f=>!f.offset).length;
     }
-    get complete() { return this.floors.length === goal && !this.falling; }
-    get stars() { return this.floors.filter(f => f.offset === 0).length; }
+    // A brace carries the weight below it. Old towers can start off balance.
+    get lean() {
+        let tilt = 0;
+        for (let i=this.floors.length-this.floors.length%brace;i<this.floors.length;i++) {
+            tilt += Math.sign(this.floors[i].offset) || -Math.sign(tilt);
+            tilt = Math.max(1-limit, Math.min(limit-1,tilt));
+        }
+        return tilt;
+    }
     drop(room, offset) {
-        if (this.falling || this.complete) return false;
-        this.floors.push({room, offset:Math.abs(offset) <= .16 ? 0 : offset});
+        const floor = {room, offset:Math.abs(offset) <= .16 ? 0 : offset};
+        const tilt = this.lean + Math.sign(floor.offset);
+        const support = this.floors.length - this.floors.length%brace;
+        this.floors.push(floor);
+        if (!floor.offset) this.stars++;
+        this.wreck = null;
         this.falling = 1;
+        if (Math.abs(tilt) >= limit) {
+            const loose = this.floors.splice(support);
+            this.stars -= loose.filter(f=>!f.offset).length;
+            this.wreck = {floors:loose, side:Math.sign(tilt), progress:0};
+            this.falling = 0;
+        }
         return true;
     }
     advance(seconds) {
         this.falling = Math.max(0, this.falling - seconds / duration);
+        if (this.wreck) {
+            this.wreck.progress += seconds / .9;
+            if (this.wreck.progress >= 1) this.wreck = null;
+        }
     }
     undo() {
-        if (this.falling || this.complete || !this.floors.length) return false;
-        this.floors.pop();
-        return true;
-    }
-    again() {
-        if (!this.complete) return false;
-        this.floors = [];
+        if (this.falling || !this.floors.length) return false;
+        this.wreck = null;
+        if (!this.floors.pop().offset) this.stars--;
         return true;
     }
 }
@@ -67,27 +86,30 @@ export function skyTower(toy, sound) {
             <button id="tower-drop" aria-label="Drop floor">${icon('<path fill="#26234a" d="M24 7h16v24h14L32 54 10 31h14Z"/>')}</button>
             <button id="tower-undo" aria-label="Remove top floor">↶</button>
         </div>
-        <button id="tower-again" aria-label="Build again" hidden>↻</button>
+        <output id="tower-world"></output>
+        <div id="tower-balance"><meter id="tower-level" aria-label="Lean" min="-${limit}" max="${limit}" value="0"></meter></div>
         <small id="tower-warning" hidden>Not saved</small>`;
     const get = selector => toy.querySelector(selector);
     const site = get('#tower-site'), canvas = get('canvas'), ctx = canvas.getContext('2d');
-    const drop = get('#tower-drop'), undo = get('#tower-undo'), view = get('#tower-view'), again = get('#tower-again');
+    const drop = get('#tower-drop'), undo = get('#tower-undo'), view = get('#tower-view'), level = get('#tower-level');
     const options = [...toy.querySelectorAll('[data-room]')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let room = 'home', angle = .57, full = tower.complete, time = 0, offset = 0, flash = 0;
-    let drag, frame, last;
+    let room = 'home', angle = .57, full = false, time = 0, offset = 0, flash = 0;
+    let drag, frame, last, trick = 0;
 
     function controls() {
-        get('#tower-height').value = tower.floors.length+' / '+goal;
+        const n = tower.floors.length;
+        get('#tower-height').value = n+' / '+(n-n%interval+interval);
+        get('#tower-world').textContent = worldAt(n).name;
+        level.value = tower.lean;
+        level.parentElement.style.setProperty('--bubble',50+level.value*50/limit+'%');
+        level.parentElement.classList.toggle('danger',Math.abs(level.value) >= limit-1);
+        site.ariaDescription = visitorName(n) || null;
         get('#tower-stars').value = tower.stars;
         get('#tower-warning').hidden = saved !== undefined;
-        get('#tower-tools').hidden = tower.complete;
-        again.hidden = !tower.complete;
-        site.ariaLabel = tower.complete ? 'Turn your skyscraper' : 'Drop a floor or drag to turn';
         view.ariaPressed = String(full);
         view.ariaLabel = full ? 'See the roof' : 'See whole tower';
         for (const b of options) b.ariaPressed = String(b.dataset.room === room);
-        drop.disabled = !!tower.falling;
         undo.disabled = !!tower.falling || !tower.floors.length;
     }
     function save() {
@@ -104,32 +126,26 @@ export function skyTower(toy, sound) {
     }
     function land() {
         flash = 1;
-        sound(tower.complete || !tower.floors.at(-1).offset ? 'bell' : 'snap');
-        if (tower.complete) full = true;
+        sound(tower.floors.length % brace === 0 || !tower.floors.at(-1).offset ? 'bell' : 'snap');
         controls();
     }
-    function place() {
-        if (!tower.drop(room, offset)) return;
+    function place(aim = offset) {
+        full = false;
+        trick = flash = 0;
+        tower.drop(room, aim);
         save();
-        if (reduced.matches) {
+        if (tower.wreck) sound('snap');
+        else if (reduced.matches) {
             tower.advance(1);
             land();
         } else sound('pop');
     }
-    drop.onclick = place;
+    drop.onclick = () => place();
     undo.onclick = () => {
         if (!tower.undo()) return;
-        flash = 0;
+        trick = flash = 0;
         sound('pop');
         save();
-    };
-    again.onclick = () => {
-        if (!tower.again()) return;
-        full = false;
-        flash = 0;
-        sound('snap');
-        save();
-        site.focus({preventScroll:true});
     };
     view.onclick = () => {
         full = !full;
@@ -143,7 +159,11 @@ export function skyTower(toy, sound) {
     site.onpointerdown = e => {
         if (!e.isPrimary || e.button !== 0) return;
         site.setPointerCapture(e.pointerId);
-        drag = {id:e.pointerId, x:e.clientX, y:e.clientY, angle, moved:false};
+        const r = site.getBoundingClientRect();
+        const spot = visitorSpot(r.width,r.height,tower.floors.length,time,trick,reduced.matches);
+        const x = e.clientX-r.left;
+        const visitor = tower.floors.length && Math.hypot(x-spot.x,e.clientY-r.top-spot.y) <= spot.radius;
+        drag = {visitor, aim:x/r.width-.5, id:e.pointerId, x:e.clientX, y:e.clientY, angle, moved:false};
     };
     site.onpointermove = e => {
         if (drag?.id !== e.pointerId) return;
@@ -154,15 +174,24 @@ export function skyTower(toy, sound) {
     site.onpointerup = e => {
         if (drag?.id !== e.pointerId) return;
         site.onpointermove(e);
-        if (!drag.moved) place();
+        if (!drag.moved) {
+            if (drag.visitor) cheer();
+            else place(drag.aim);
+        }
         drag = null;
     };
     site.onpointercancel = site.onlostpointercapture = e => {
         if (drag?.id === e.pointerId) drag = null;
     };
+    function cheer() {
+        if (!tower.floors.length) return;
+        trick = 1;
+        sound('bell');
+    }
     site.onclick = e => { if (!e.detail) place(); };
     site.onkeydown = e => {
         if (e.repeat) return e.preventDefault();
+        if (e.key === 't') cheer();
         if (e.key === 'ArrowLeft') angle -= Math.PI / 8;
         if (e.key === 'ArrowRight') angle += Math.PI / 8;
     };
@@ -171,12 +200,12 @@ export function skyTower(toy, sound) {
         last = now;
         if (!reduced.matches) time += dt;
         flash = Math.max(0, flash - dt * 1.45);
-        if (tower.falling) {
-            tower.advance(dt);
-            if (!tower.falling) land();
-        }
+        trick = Math.max(0, trick-dt);
+        const dropping = tower.falling;
+        tower.advance(dt);
+        if (dropping && !tower.falling) land();
         offset = reduced.matches ? 0 : .46 * Math.sin(time * 1.68);
-        drawTower(ctx, {tower, goal, room, angle, full, time, offset, flash, reduced:reduced.matches});
+        drawTower(ctx, {tower, trick, room, angle, full, time, offset, flash, reduced:reduced.matches});
         frame = requestAnimationFrame(animate);
     }
     controls();

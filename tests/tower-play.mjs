@@ -1,5 +1,5 @@
 // ABOUTME: Play the whole Sky Tower climb in a fresh browser on a running site.
-// ABOUTME: Switch rooms and screens, revisit space, and start another tower.
+// ABOUTME: Switch rooms and screens, pass Earth and keep building.
 import assert from 'node:assert/strict';
 import {withTouch} from './touch.mjs';
 
@@ -33,6 +33,11 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     await tap(180,350);
     assert.equal(height(),'1 / 30');
     browser('wait','--fn','!document.querySelector("#tower-drop").disabled');
+    const guest = () => read('document.querySelector("#tower-site").ariaDescription');
+    assert.match(guest(), /Bumblebee/);
+    const [vx,vy]=read('(()=>{const r=document.querySelector("#tower-site").getBoundingClientRect();return [r.x+r.width*.14,r.y+r.height*.46]})()');
+    await tap(vx,vy);
+    assert.equal(height(),'1 / 30','A visitor trick never drops a floor');
     click('[data-room=reef]');
     await tap(185,320);
     click('#home');
@@ -40,6 +45,7 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     browser('set','media','reduced-motion');
     open();
     assert.equal(height(),'2 / 30');
+    assert.match(guest(), /Kite/);
     const floors=()=>read('JSON.parse(localStorage.getItem("vogon-tower-v1"))');
     assert.deepEqual(floors().map(f=>f.room),['garden','reef']);
     for (const [w,h] of [[320,568],[568,320],[844,390],[1280,900],[390,844]]) {
@@ -53,22 +59,40 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     assert.equal(height(),'3 / 30','Space drops one floor');
     click('#tower-undo');
     assert.equal(height(),'2 / 30');
+    assert.match(guest(), /Kite/);
     click('#tower-drop');
     click('#tower-view');
     assert.equal(read('document.querySelector("#tower-view").ariaPressed'),'true');
     click('#tower-view');
-    for (let n=4;n<=30;n++) {
+    for (let n=4;n<30;n++) {
         await tap(165,345);
         assert.equal(height(),n+' / 30');
     }
-    assert.equal(floors().length,30);
     await tap(165,345);
-    assert.equal(height(),'30 / 30','Keep the finish until replay');
+    assert.equal(height(),'30 / 60');
+    const world = () => read('document.querySelector("#tower-world").textContent');
+    assert.equal(world(),'Earth');
+    assert.match(guest(), /Solar monarch/);
+    await tap(165,345);
+    assert.equal(height(),'31 / 60');
+    browser('eval','for(let i=31;i<90;i++)document.querySelector("#tower-drop").click();true');
+    assert.equal(height(),'90 / 120');
+    assert.equal(world(),'Mars');
     click('#home');
+    browser('reload');
     open();
-    click('#tower-again');
-    assert.equal(height(),'0 / 30');
-    assert.equal(floors().length,0);
+    assert.equal(world(),'Mars');
+    assert.equal(floors().length,90);
+    click('#tower-undo');
+    assert.equal(world(),'Moon');
+    click('#tower-drop');
+    for(let i=0;i<4;i++) await tap(320,350);
+    assert.equal(read('document.querySelector("#tower-level").value'),4);
+    await tap(320,350);
+    assert.equal(height(),'90 / 120','Topple to the last support');
+    assert.equal(read('document.querySelector("#tower-level").value'),0);
+    await tap(165,345);
+    assert.equal(height(),'91 / 120','Keep playing after falling');
     assert.equal(browser('errors'),'');
-    console.log('Sky Tower touch, keyboard, resize, persistence, space and replay passed.');
+    console.log('Sky Tower touch, keyboard, resize, persistence, space and planets passed.');
 });
