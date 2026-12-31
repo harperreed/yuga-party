@@ -7,6 +7,7 @@ const fingers=['Open','Index','Middle','Ring'];
 const shortcuts='DFJK';
 const colours=['#ff8499','#ffd357','#63edc3','#86caff'];
 const clock=()=>performance.now()/1000;
+const lesson=song=>song.pluck?'Pluck':song.string?song.string+' string':'Open strings';
 // Left palm facing the player, with the thumb on the right.
 const hand=`<svg viewBox="0 0 72 80" id="band-hand" aria-hidden="true">
     <path d="M9 46V28a5 5 0 0 1 10 0v10h3V14a5 5 0 0 1 10 0v22h3V8a5 5 0 0 1 10 0v28h3V15a5 5 0 0 1 10 0v32l6-7q7-5 6 4L58 65Q51 77 34 77Q9 76 9 46Z"/>
@@ -26,6 +27,7 @@ export function bandStage(toy,volume,stopChoir) {
         <button id="band-pause" aria-label="Pause">Ⅱ</button>
     </header>
     <div id="band-track"></div><span id="band-cue" role="status"></span>
+    <div id="band-position" hidden>Set your hand position. Rest your violin on your collarbone, support the neck with your left hand, and anchor your right thumb gently on the corner of the fingerboard.</div>
     <footer><b>★ <output id="band-score"></output></b><div id="band-hint"></div><b id="band-streak"></b></footer>
     <div id="band-curtain" hidden></div>`;
     toy.append(stage);
@@ -50,7 +52,7 @@ export function bandStage(toy,volume,stopChoir) {
         curtain.hidden=true;
         track.inert=false;
         pause.disabled=false;
-        title.innerHTML=`${song.string?hand:''}<span>${song.title} ▾<small>${song.string?song.string+' string':'Open strings'}</small></span>`;
+        title.innerHTML=`${song.string?hand:''}<span>${song.title} ▾<small>${lesson(song)}</small></span>`;
         title.ariaLabel=song.title+' • Choose a song';
         track.innerHTML=keys.map(({name},i)=>{
             const label=song.string?song.string+' string, '+fingers[i]+', '+name:name+' string';
@@ -78,6 +80,7 @@ export function bandStage(toy,volume,stopChoir) {
         if(game.state==='finished') return finish();
         const beat=game.beat(now),target=game.notes[game.index];
         const waiting=game.state==='waiting';
+        get('position').hidden=!(song.pluck && waiting && game.index===0);
         if(waiting) {
             sound.stop();
             get('cue').textContent='Tap '+lanes[target.lane].button.ariaLabel+' or press '+shortcuts[target.lane];
@@ -97,7 +100,7 @@ export function bandStage(toy,volume,stopChoir) {
                     finger.classList.toggle('lit',Number(finger.dataset.finger)===target.lane));
             }
         } else {
-            const text=waiting?'Tap the star':game.hits+' / '+game.notes.length;
+            const text=target.phrase??(waiting?'Tap the star':game.hits+' / '+game.notes.length);
             if(hint.textContent!==text) hint.textContent=text;
         }
         lanes.forEach(({button,stars},lane)=>{
@@ -123,7 +126,7 @@ export function bandStage(toy,volume,stopChoir) {
         const now=clock(),result=game.tap(lane,now);
         const pad=lanes[lane].button;
         if(result) {
-            sound.play(keys[lane].hz);
+            sound.play(keys[lane].hz,song);
             if(!reduced.matches) {
                 pad.querySelector('img').animate([
                     {transform:'translateY(-16%) rotate(-8deg)'},{transform:'translateY(0)'}
@@ -175,7 +178,7 @@ export function bandStage(toy,volume,stopChoir) {
     function choose() {
         reveal('songs',`<div class="band-songs">${songs.map((item,i)=>
             `<button data-song="${i}"><img src="toys/singer${i%6}.webp" alt=""><span>${item.title}
-            <small>${item.string?item.string+' string':'Open strings'}</small></span></button>`).join('')}</div>`);
+            <small>${lesson(item)}</small></span></button>`).join('')}</div>`);
         buttons().forEach((key,i)=>key.onclick=()=>load(i));
     }
     jam.onclick=()=>{

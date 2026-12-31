@@ -10,7 +10,13 @@ export const songs=[
     {title:'Sunbeam',string:'D',period:1,pattern:'012.210.112.020.1210'},
     {title:'Saturn Swing',string:'D',period:.92,pattern:'012.323.211.012.332.1210'},
     {title:'Comet Tail',string:'A',period:1,pattern:'010.120.212.323.210.'},
-    {title:'Lift Off',string:'A',period:.8,pattern:'0123.212.321.010.112.332.210.'}
+    {title:'Lift Off',string:'A',period:.8,pattern:'0123.212.321.010.112.332.210.'},
+    {title:'Eggs',period:1,pattern:'333222111000',pluck:true,phrases:[
+        'Eggs, eggs, eggs.',
+        'Flying through the air, air, air.',
+        'Landing in the dirt, dirt, dirt.',
+        'Rolling on the ground, ground, ground.'
+    ]}
 ];
 
 export function keysFor(song) {
@@ -27,7 +33,7 @@ export function keysFor(song) {
 export function concert(song) {
     const notes=[];
     [...song.pattern].forEach((pad,beat)=>{
-        if(pad!=='.') notes.push({beat,lane:Number(pad)});
+        if(pad!=='.') notes.push({beat,lane:Number(pad),phrase:song.phrases?.[Math.floor(beat/3)]});
     });
     let start,pausedAt,misses=0;
     const game={

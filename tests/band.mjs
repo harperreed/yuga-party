@@ -16,6 +16,19 @@ for(const [string,notes,frequencies] of [
     assert(keys[3].position-keys[2].position < (keys[2].position-keys[1].position)*.55);
 }
 assert(songs.length>=6);
+const eggs=songs[8];
+assert.equal(eggs?.title,'Eggs');
+const plucks=concert(eggs).notes;
+const stringsInOrder=plucks.map(n=>keysFor(eggs)[n.lane].name);
+assert.equal(stringsInOrder.join(''),'EEEAAADDDGGG');
+assert.deepEqual(plucks.map(n=>n.beat),Array.from({length:12},(_,i)=>i));
+assert.deepEqual(plucks.filter((_,i)=>i%3===0).map(n=>n.phrase),[
+    'Eggs, eggs, eggs.',
+    'Flying through the air, air, air.',
+    'Landing in the dirt, dirt, dirt.',
+    'Rolling on the ground, ground, ground.'
+]);
+assert(plucks.every((n,i)=>n.phrase===plucks[i-i%3].phrase));
 for(const song of songs) {
     const game=concert(song);
     assert(game.notes.length>=8 && game.notes.every(n=>Number.isInteger(n.lane)&&n.lane>=0&&n.lane<4));
