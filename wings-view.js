@@ -1,0 +1,110 @@
+// ABOUTME: Scroll the islands independently of steering, from a lagoon to the night sky.
+// ABOUTME: Draw the plane, robot formation, projectiles and shield in flight coordinates.
+
+const skies=[
+    ['#14679d','#25cbc9','#4de1cb','#ffdf85','#53c472','#168855'],
+    ['#754490','#ff9780','#ffb1a2','#ffeeb2','#ff8c48','#c55459'],
+    ['#181640','#4c3a95','#6068db','#a4b9ff','#8854c8','#493299']
+];
+
+function oval(g,x,y,w,h,color) {
+    g.beginPath();
+    g.ellipse(x,y,w,h,0,0,Math.PI*2);
+    g.fillStyle=color;
+    g.fill();
+}
+
+function island(g,x,y,size,colors,angle) {
+    g.save();
+    g.translate(x,y);
+    g.rotate(angle);
+    g.scale(size,size);
+    for(const [i,pad] of [22,10,6,0].entries()) {
+        for(const [dx,dy,r] of [[0,0,45],[6,39,24],[-29,5,25],[16,-36,31]]) {
+            oval(g,dx,dy,r+pad,r+pad,colors[2+i]);
+        }
+    }
+    for(let i=0;i<13;i++) {
+        const u=Math.sin(i*7)*27, v=Math.cos(i*4)*38;
+        oval(g,u+1,v+3,9,9,'#18357450');
+        oval(g,u,v,9,9,colors[4]);
+        oval(g,u-2,v-3,5,4,'#faffbb60');
+    }
+    g.restore();
+}
+
+function sky(g,game,reduced) {
+    const {time,width,wave}=game;
+    const region=Math.min(2,Math.floor(wave/2));
+    const colors=skies[region];
+    const t=reduced?0:time;
+    const sea=g.createLinearGradient(0,0,0,560);
+    sea.addColorStop(0,colors[0]);
+    sea.addColorStop(1,colors[1]);
+    g.fillStyle=sea;
+    g.fillRect(0,0,width,560);
+    for(let i=0;i<160;i++) {
+        const x=i*137.52%width,y=(i*i*31.7+t*49)%565;
+        oval(g,x,y,region===2?1.5:3+i%6,1,'#ffffff42');
+    }
+    for(let i=0;i<6;i++) {
+        const x=width*(i%2?.97:.025)+Math.cos(i*5)*31;
+        const y=(i*189+190+t*48)%1134-120;
+        island(g,x,y,.85+.3*Math.sin(i*2),colors,i*.83);
+    }
+    for(let i=0;i<5;i++) {
+        const x=(i*.37%1)*width;
+        const y=(i*167+t*84)%835-100;
+        oval(g,x,y,58,15,'#ffffff32');
+        oval(g,x-22,y-6,17,15,'#ffffff36');
+        oval(g,x+9,y-12,24,21,'#ffffff33');
+    }
+}
+
+function aircraft(g,image,id,x,y,w,tilt=0) {
+    g.save();
+    g.translate(x,y);
+    g.rotate(tilt);
+    oval(g,5,w*.23,w*.39,w*.19,'#15134340');
+    g.drawImage(image,id%2*400,Math.floor(id/2)*400,400,400,-w/2,-w/2,w,w);
+    g.restore();
+}
+
+export function drawSky(g,game,image,reduced) {
+    sky(g,game,reduced);
+    const {x,y,shots,bolts,enemies,shield,grace,time}=game;
+    for(const e of enemies) {
+        const boss=e.kind==='boss';
+        const w=boss?139:e.kind==='spinner'?62:57;
+        aircraft(g,image,boss?3:e.kind==='spinner'?2:1,e.x,e.y,w,e.hit>0 && !reduced ? .12 : 0);
+        if(boss || e.life<e.max) {
+            g.fillStyle='#271940';
+            g.fillRect(e.x-w*.43,e.y+w*.44,.86*w,7);
+            g.fillStyle='#ffda55';
+            g.fillRect(e.x-w*.43+1,e.y+w*.44+1,(.86*w-2)*e.life/e.max,5);
+        }
+    }
+    for(const b of shots) {
+        oval(g,b.x,b.y,6,13,'#fff08677');
+        oval(g,b.x,b.y,3.6,10,'#ffd62e');
+        oval(g,b.x,b.y-2,2.3,7,'#fffde6');
+    }
+    for(const b of bolts) {
+        oval(g,b.x,b.y,10,10,'#5e144e');
+        oval(g,b.x,b.y,8,8,'#ff437e');
+        oval(g,b.x-1,b.y-2,4,4,'#ffc6ed');
+    }
+    if(!reduced) for(const p of game.sparks) {
+        g.globalAlpha=1-p.age/.55;
+        for(let i=0;i<11;i++) oval(g,p.x+Math.sin(i*3.4)*p.age*83,p.y+Math.cos(i*3.4)*p.age*83,4,4,p.color);
+        g.globalAlpha=1;
+    }
+    if(shield || grace) {
+        oval(g,x,y,41,41,'#b1ffff56');
+        g.strokeStyle=grace?'#ffeb90':'#a5ffff';
+        g.lineWidth=3;
+        g.stroke();
+    }
+    for(const side of [-1,1]) oval(g,x+side*18,y+17,3,13+(reduced?0:3*Math.sin(time*23)),'#fffbe987');
+    aircraft(g,image,0,x,y,78,reduced?0:Math.max(-.27,Math.min(.27,(game.aimX-x)*.004)));
+}

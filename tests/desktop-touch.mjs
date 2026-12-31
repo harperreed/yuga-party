@@ -28,8 +28,9 @@ await withTouch(process.argv[2], async ({send, browser, read, click}) => {
     assert.equal(second.length, 4);
     await swipe('whale', -80);
     const third = visible();
-    assert.equal(third.length, 3);
-    assert.equal(new Set([...first,...second,...third]).size, 13, 'Reach every toy by swiping');
+    assert.equal(third.length, 4);
+    assert(third.includes('wings'));
+    assert.equal(new Set([...first,...second,...third]).size, 14, 'Reach every toy by swiping');
     await swipe('letters', 70);
     assert.deepEqual(visible(), second);
     await swipe('band', 90);

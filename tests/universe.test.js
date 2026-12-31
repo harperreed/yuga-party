@@ -27,14 +27,14 @@ async function run() {
         tap(selector);
     }
     const home = () => tap('#home');
-    check(all('[data-app]').length === 13, 'Desktop offers thirteen toys');
+    check(all('[data-app]').length === 14, 'Desktop offers fourteen toys');
     const visible = () => all('[data-app]').filter(el => el.offsetWidth);
     const first = visible();
     check(first.length === 6 && first.includes(get('[data-app=town]')), 'Six toys including Tiny Town on the first page');
     tap('#next-toys');
     check(visible().length === 4 && visible().every(el => !first.includes(el)), 'Four toys on the second page');
     get('[data-app=kart]').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
-    check(visible().length === 3 && visible().includes(doc.activeElement), 'Move focus to a shorter page');
+    check(visible().length === 4 && doc.activeElement===get('[data-app=wings]'), 'Keep focus in slot four on page three');
     tap('#previous-toys');
     tap('#previous-toys');
     check(visible()[0] === first[0], 'Previous returns to the first page');
@@ -93,6 +93,13 @@ async function run() {
     open('pilot');
     tap('#star-map');
     check(all('#places button').length===18,'Find all 18 places on the flight map');
+    const pictures=all('#places canvas');
+    for(let i=0;i<100 && pictures.some(c=>c.width<400);i++) await new Promise(r=>setTimeout(r,50));
+    check(pictures.length===15 && pictures.every(c=>{
+        const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        const colors=new Set(new Uint32Array(pixels.buffer));
+        return c.width>=400 && colors.size>2000 && pixels[3]<30;
+    }),'Render detailed cutouts for all planets, probes and space stops');
     tap('#places [aria-label="Dock at Moon"]');
     check(get('#places').hidden && get('#pilot output').textContent==='Moon','Pick the Moon and return to flight');
     tap('#star-map');
@@ -104,6 +111,15 @@ async function run() {
     check(get('#pilot-go').ariaPressed==='false','Stop guided flight');
     home();
     tap('#toy-pages button[aria-label="Page 3"]');
+    open('wings');
+    const wings=get('#wings');
+    for(let i=0;i<100 && wings.dataset.mode!=='ready';i++) await new Promise(r=>setTimeout(r,50));
+    check(wings.dataset.mode==='ready','Load the plane and drone art');
+    tap('#wings canvas');
+    tap('#wings-pause');
+    check(wings.dataset.mode==='paused','Pause Star Wings');
+    home();
+    check(!wings.children.length,'Release Star Wings through Home');
     await letterPatrol(doc);
     await starSums(doc);
     open('kart');
@@ -559,7 +575,7 @@ async function starSums(doc) {
             click('#toy-pages button[aria-label="Page '+page+'"]');
             const keys=[...doc.querySelectorAll('[data-app],#toy-pages button')].filter(el=>el.offsetWidth);
             const boxes=keys.map(key=>key.getBoundingClientRect());
-            check(boxes.length===[11,9,8][page-1] && boxes.every((r,i)=>r.width>=44 && r.height>=44 &&
+            check(boxes.length===[11,9,9][page-1] && boxes.every((r,i)=>r.width>=44 && r.height>=44 &&
                 r.top>=screen.top && r.bottom<=screen.bottom && r.left>=screen.left && r.right<=screen.right &&
                 boxes.every((s,j)=>i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),
                 'Separate and fit all toy and page keys on page '+page+' at '+w);
@@ -750,6 +766,7 @@ async function sandLab(doc) {
     check(drop.some(Boolean) && get('#sand-clear').textContent==='Clear','Drawing starts a fresh board after Clear');
     const waterCount=()=>pixels().filter((value,i)=>i%4===3 && value).length;
     const poured=waterCount();
+    check(poured===13 && get('#sand-size').value==='2','Start with a five-grain wide brush');
     frame.width=844;
     frame.height=390;
     await wait(120);

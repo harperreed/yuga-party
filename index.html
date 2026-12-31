@@ -12,9 +12,10 @@
     <link rel="apple-touch-icon" href="icons/vogon-192.png">
     <link rel="stylesheet" href="computer.css?tower">
     <link rel="stylesheet" href="tower.css">
+    <link rel="stylesheet" href="wings.css">
     <link rel="stylesheet" href="town.css?navigation">
     <link rel="stylesheet" href="paint.css">
-    <link rel="stylesheet" href="pilot.css">
+    <link rel="stylesheet" href="pilot.css?orbit">
     <link rel="stylesheet" href="fleet.css?parts">
     <!-- Load matching fleet modules even when the browser still has the transcript UI cached. -->
     <script type="importmap">
@@ -29,7 +30,7 @@
                 "./sums.js": "./sums.js?aim",
                 "./letters.js": "./letters.js?beams",
                 "./sand.js": "./sand.js?oil",
-                "./pilot.js": "./pilot.js?places",
+                "./pilot.js": "./pilot.js?orbit",
                 "./circuit.js": "./circuit.js?drivers",
                 "./terminal.js": "./terminal.js?fitted",
                 "./drive.js": "./drive.js?parts",
@@ -45,7 +46,7 @@
             }
         }
     </script>
-    <script type="module" src="computer.js?tower"></script>
+    <script type="module" src="computer.js?wings"></script>
     <script type="module" src="pwa.js"></script>
 </head>
 <body>
@@ -79,6 +80,7 @@
                         <button data-app="sums"><img src="toys/star.webp" alt="">Star Sums</button>
                         <button data-app="letters"><img src="toys/owl.webp" alt="">Letter Patrol</button>
                         <button data-app="story"><img src="toys/story.webp" alt="">Story Time</button>
+                        <button data-app="wings"><img src="toys/wings.webp" alt="">Star Wings</button>
                     </div>
                     <nav id="toy-pages" aria-label="Toy pages">
                         <button id="previous-toys" aria-label="Previous toys"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -110,6 +112,7 @@
                 </section>
                 <section id="paint" hidden aria-label="Paint"></section>
                 <section id="town" hidden aria-label="Tiny Town"></section>
+                <section id="wings" hidden aria-label="Star Wings"></section>
                 <section id="tower" hidden aria-label="Sky Tower"></section>
                 <section id="pilot" hidden aria-label="Space Pilot">
                     <div id="windshield">
@@ -153,7 +156,7 @@
                         </button>
                     </div>
                     <div id="sand-actions">
-                        <label>Brush <input id="sand-size" type="range" min="1" max="10" value="3" aria-label="Brush size"></label>
+                        <label>Brush <input id="sand-size" type="range" min="1" max="10" value="2" aria-label="Brush size"></label>
                         <button id="sand-tilt" aria-pressed="false" title="Tilt the screen or hold A and D">Tilt</button>
                         <button id="sand-pause" aria-pressed="false">Pause</button>
                         <button id="sand-clear">Clear</button>

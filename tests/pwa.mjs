@@ -136,6 +136,7 @@ try {
     await browser('click','#close');
     await browser('click','[data-app=pilot]');
     await browser('click','#star-map');
+    await browser('wait','--fn','[...document.querySelectorAll("#places canvas")].filter(c=>c.width>=400).length===15');
     await browser('click','#places [aria-label="Dock at Moon"]');
     await browser('wait','--fn',`document.querySelector('#pilot output').textContent.includes('Docked')`);
     await browser('click','#pilot-go');
@@ -332,6 +333,7 @@ try {
     await browser('click','#home');
     await browser('set','viewport','1280','720');
     await browser('click','[data-app="sand"]');
+    assert.equal(await evaluate('document.querySelector("#sand-size").value'),'2');
     await browser('click','[data-material=oil]');
     assert.equal(await evaluate("document.querySelector('[data-material=oil]').ariaPressed"),'true');
     await browser('click','[data-material=sand]');
@@ -349,6 +351,11 @@ try {
     await browser('set','media','reduced-motion');
     assert(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'));
     await browser('click', '#previous-toys');
+    await browser('click','[data-app=wings]');
+    await browser('wait','--fn','document.querySelector("#wings").dataset.mode==="ready"');
+    await browser('click','#wings canvas');
+    await browser('wait','--fn','Number(document.querySelector("#wings-score").value)>0');
+    await browser('click','#home');
     await browser('click', '[data-app="letters"]');
     assert(await evaluate('document.querySelector("#letters img").naturalWidth>0'));
     for (const score of [1,2]) {

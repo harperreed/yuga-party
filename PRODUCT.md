@@ -67,6 +67,14 @@ Tap a friend to fly to their station. The ship turns, slows down and docks on it
 Press Go to fly freely. Drag the windshield or use the arrow keys to steer. Press Stop to brake.
 Tap the gold planet to open the map. Pick a picture to set a course, or close the map to resume.
 The map includes eight planets, the Moon, Voyager, Hubble, Hayabusa2, Kibo, a Vogon mailbox and Milliways.
+Show the same rendered objects in flight. Leave a clear view when docked.
+
+## Star Wings
+
+Tap or drag to fly the red plane. Use the arrows on a keyboard. The plane shoots automatically.
+Pop flying robots while dodging pink bubbles. A rescue restores hearts without losing the mission.
+After each formation, choose wider shots, faster shots or a shield. Face the crystal airship after six formations.
+Pause and resume with the round key or P. Tap Again after winning for a fresh flight.
 
 ## Paint
 
@@ -74,6 +82,8 @@ Pick a color and drag on the paper. Fill a shape with the bucket. Undo works aft
 Home keeps your picture until you reload. Tap the download arrow to keep a PNG.
 
 ## Sand Lab
+
+Start with brush size 2. Use the slider to draw thinner or thicker strokes.
 
 Pour oil over water to watch it float. Lava lights plants and oil. Fire spreads until it runs out of fuel.
 Water grows plants and cools lava into rock. Tilt the computer or hold A and D to steer.

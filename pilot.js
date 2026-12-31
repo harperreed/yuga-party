@@ -22,133 +22,48 @@ export const stations=[
     {name:'Milliways',color:'#ff89bc',x:-35,y:-247,z:-239}
 ];
 
-// Paint each badge once. The map and cockpit share its pixels.
-function badge({name,color}) {
+// Share a single decoded sheet per group. Keep a coloured locator while it loads.
+function badges(images,signal) {
+    for(const [file,start,cell,rows] of [['worlds',3,418,3],['probes',12,512,2]]) {
+        const sheet=new Image();
+        sheet.addEventListener('load',()=>{
+            for(let i=0;i<3*rows;i++) {
+                const canvas=images[start+i];
+                const row=Math.floor(i/3),col=i%3;
+                canvas.width=canvas.height=cell;
+                const ctx=canvas.getContext('2d');
+                // The rings of Saturn and Uranus share a little horizontal space.
+                if (file==='worlds' && row===2 && col<2) {
+                    const x=col ? 410 : 0;
+                    ctx.beginPath();
+                    ctx.moveTo(col?24:0,0);
+                    ctx.lineTo(418,0);
+                    ctx.lineTo(col?418:392,418);
+                    ctx.lineTo(0,418);
+                    ctx.clip();
+                    ctx.drawImage(sheet,x,836,434,418,0,0,418,418);
+                } else {
+                    // The Voyager and Hubble cutouts sit left of the regular grid.
+                    const edges=file==='probes' && !row ? [0,496,1002,1536] : [0,cell,cell*2,cell*3];
+                    const width=edges[col+1]-edges[col];
+                    const scale=Math.min(1,cell/width);
+                    ctx.drawImage(sheet,edges[col],row*cell,width,cell,
+                        (cell-width*scale)/2,(cell-cell*scale)/2,width*scale,cell*scale);
+                }
+            }
+        },{signal});
+        sheet.src='toys/'+file+'.webp';
+    }
+}
+
+function locator({color}) {
     const canvas=document.createElement('canvas');
-    canvas.width=canvas.height=320;
+    canvas.width=canvas.height=64;
     const ctx=canvas.getContext('2d');
-    ctx.scale(3.2,3.2);
-    function oval(x,y,w,h,ink) {
-        ctx.beginPath();
-        ctx.ellipse(x,y,w,h,0,0,2*Math.PI);
-        ctx.fillStyle=ink;
-        ctx.fill();
-    }
-    function path(d,ink) {
-        ctx.fillStyle=ink;
-        ctx.fill(new Path2D(d));
-    }
-    function panel(x,y,w,h,ink) {
-        ctx.fillStyle=ink;
-        ctx.beginPath();
-        ctx.roundRect(x,y,w,h,Math.min(4,w/2,h/2));
-        ctx.fill();
-    }
-    const dark='#1a2147',gold='#ffd454',white='#fffde5';
-    function panels() {
-        panel(2,46,96,8,white);
-        for(const x of [2,15,72,85]) {
-            panel(x,26,12,48,dark);
-            for(let y=28;y<72;y+=12) panel(x+1,y,10,10,'#358af5');
-        }
-    }
-    switch(name) {
-        case 'Voyager':
-            path('M46 48h10L42 98h-5zM48 49h5L99 83h-6zM32 51h6L2 74v-5Z',white);
-            panel(29,43,42,23,gold);
-            oval(49,34,36,26,white);
-            oval(49,32,31,21,'#adc3de');
-            path('M46 33 57 5l-3 29Z',dark);
-            oval(57,7,6,6,gold);
-            break;
-        case 'Hubble':
-            ctx.translate(50,50);
-            ctx.rotate(.56);
-            ctx.translate(-50,-50);
-            panels();
-            panel(33,15,34,72,'#c8d7ef');
-            panel(35,19,7,64,white);
-            panel(31,49,38,10,gold);
-            oval(50,15,17,10,dark);
-            oval(50,15,12,6,'#5dd7ff');
-            break;
-        case 'Hayabusa2':
-            panels();
-            panel(30,32,40,37,gold);
-            oval(50,31,20,11,white);
-            panel(35,47,30,12,dark);
-            for(const x of [43,57]) oval(x,53,4,4,'#79e6ff');
-            path('M46 69h8l4 20H42Z',white);
-            break;
-        case 'Kibo':
-            path('M50 39V13h32v7H58v19Z',gold);
-            panel(18,27,64,48,'#d8e6f0');
-            panel(20,31,60,11,white);
-            for(const x of [9,79]) panel(x,35,12,32,'#788ec4');
-            oval(50,50,11,11,'#ed4353');
-            panel(30,66,40,4,'#8196b8');
-            break;
-        case 'Vogons':
-            panel(40,68,20,26,'#7c8c9e');
-            panel(12,25,76,50,color);
-            panel(21,34,58,10,dark);
-            panel(30,40,40,25,white);
-            path('M30 40 50 56 70 40v5L50 61 30 45Z','#f76d46');
-            path('M74 47V5h23v14H81v28Z','#f55157');
-            break;
-        case 'Milliways':
-            oval(50,76,46,9,white);
-            panel(13,61,74,15,gold);
-            panel(10,48,80,16,'#8f432a');
-            path('M10 48 83 44 67 64 49 51 29 58Z','#ffdd4c');
-            panel(9,38,82,12,'#7ada48');
-            path('M12 40C14 1 87 1 88 40Z',gold);
-            for(const x of [33,50,67]) oval(x,25,3,2,white);
-            break;
-        default: {
-            const ring=name==='Saturn'||name==='Uranus';
-            if (ring) {
-                ctx.translate(50,50);
-                ctx.rotate(name==='Saturn'?-.38:1.27);
-                ctx.scale(.72,.72);
-                ctx.translate(-50,-50);
-            }
-            oval(50,50,44,44,color);
-            ctx.save();
-            ctx.clip();
-            if (name==='Mercury'||name==='Moon') {
-                for(const [x,y,r] of [[26,31,10],[57,65,16],[75,27,6],[23,77,5],[80,80,8]]) {
-                    oval(x,y+2,r,r,'#ffffff88');
-                    oval(x,y,r,r,'#43384c55');
-                }
-            } else if (name==='Earth') {
-                path('M0 21 29 9 49 20 36 37 20 40 46 54 27 89 20 60 0 48ZM60 0 95 11 90 70 69 88 58 50 77 40 53 21Z','#7cdd6c');
-                oval(28,44,16,3,white);
-                oval(77,25,21,3,white);
-            } else {
-                for(const y of [22,33,46,53,70,76]) oval(50,y,57,y%5+1,y%2?'#85354755':'#ffffff66');
-                if (name==='Jupiter') oval(66,63,13,7,'#c45a33');
-                if (name==='Mars') {
-                    oval(50,9,21,6,white);
-                    path('M12 38 33 55 57 47 70 55 52 53 29 64Z','#803c32');
-                }
-                if (name==='Neptune') oval(30,50,12,6,'#224bbd');
-            }
-            const shade=ctx.createRadialGradient(30,24,2,50,50,44);
-            shade.addColorStop(0,'#ffffff5c');
-            shade.addColorStop(.65,'#ffffff00');
-            shade.addColorStop(1,'#1c164680');
-            oval(50,50,44,44,shade);
-            ctx.restore();
-            if (ring) {
-                ctx.beginPath();
-                ctx.ellipse(50,50,63,15,0,-.45,Math.PI+.45);
-                ctx.strokeStyle=white;
-                ctx.lineWidth=7;
-                ctx.stroke();
-            }
-        }
-    }
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.arc(32,32,26,0,Math.PI*2);
+    ctx.fill();
     return canvas;
 }
 
@@ -256,7 +171,9 @@ function cockpit(canvas,images) {
             }
             const v=project(dx,dy,dz);
             if (!v) continue;
-            const [x,y,k]=v,r=7*k;
+            const [x,y,k]=v;
+            const friend=stations.indexOf(p)<3;
+            const r=friend ? 7*k : Math.min(10*k,Math.min(w,h)*.46);
             if (p===s.target) {
                 for(let z=40;z<distance(s,p)-15;z+=40) {
                     const gate=project(dx*(1-z/distance(s,p)),dy*(1-z/distance(s,p)),dz*(1-z/distance(s,p)));
@@ -265,22 +182,41 @@ function cockpit(canvas,images) {
             }
             const image=images[stations.indexOf(p)];
             if (image instanceof HTMLCanvasElement) {
+                const glow=ctx.createRadialGradient(x,y,r*.54,x,y,r*1.13);
+                glow.addColorStop(0,p.color+'70');
+                glow.addColorStop(1,p.color+'00');
+                circle(x,y,r*1.13,glow);
                 ctx.drawImage(image,x-r,y-r,2*r,2*r);
                 continue;
             }
-            ctx.fillStyle='#b7b1eb';
-            ctx.fillRect(x-2*r,y-.12*r,4*r,.24*r);
+            // A sunlit docking collar, segmented solar arrays and inset running lights.
+            ctx.save();
+            ctx.translate(x,y);
+            ctx.scale(r,r);
+            const alloy=ctx.createLinearGradient(0,-1,0,1);
+            for (const [i,c] of ['#ffffff','#9eb4ed','#445585','#223466','#8fa0cc'].entries())
+                alloy.addColorStop(i/4,c);
+            ctx.fillStyle=alloy;
+            ctx.fillRect(-2,-.09,4,.18);
             for(const side of [-1,1]) {
-                for(let j=0;j<4;j++) {
-                    ctx.fillStyle=j%2?'#6997ed':'#446fd4';
-                    ctx.fillRect(x+side*(1.2+j*.28)*r,y-r*.44,side*.25*r,.88*r);
+                ctx.save();
+                ctx.scale(side,1);
+                ctx.fillStyle=alloy;
+                ctx.fillRect(1.16,-.52,1.24,1.04);
+                for(let j=0;j<5;j++) for(let k=0;k<4;k++) {
+                    ctx.fillStyle=['#4357ba','#283877','#567ce5','#202863'][(j+k)%4];
+                    ctx.fillRect(1.2+j*.235,-.48+k*.245,.215,.225);
                 }
+                ctx.restore();
             }
-            circle(x,y,r,'#121736');
-            circle(x,y,r,p.color,r*.18);
-            for(let j=0;j<12;j++) circle(x+r*cos(j*PI/6),y+r*sin(j*PI/6),r*.054,'white');
-            if (image.naturalWidth) ctx.drawImage(image,x-r*.77,y-r*.77,r*1.54,r*1.54);
+            circle(0,0,1.12,alloy);
+            circle(0,0,.94,'#141a48');
+            circle(0,0,.85,p.color,.045);
+            for(let j=0;j<20;j++) circle(cos(j*PI/10),sin(j*PI/10),.04,j%2?p.color:'white');
+            if (image.naturalWidth) ctx.drawImage(image,-.76,-.76,1.52,1.52);
+            ctx.restore();
         }
+        if (s.docked) return;
         circle(0,0,10,'#fff9',2);
         circle(0,0,2,'#fff');
     };
@@ -301,7 +237,7 @@ export function spacePilot(toy,sound) {
     places.hidden=true;
     const images=stations.map((p,i)=>{
         const button=document.createElement('button');
-        const image=buttons[i]?.querySelector('img').cloneNode() || badge(p);
+        const image=buttons[i]?.querySelector('img').cloneNode() || locator(p);
         button.append(image,p.name);
         button.ariaLabel='Dock at '+p.name;
         button.onclick=()=>visit(p);
@@ -319,6 +255,7 @@ export function spacePilot(toy,sound) {
     toggle.onclick=()=>map(places.hidden);
     const draw=cockpit(canvas,images);
     const events=new AbortController();
+    badges(images,events.signal);
     const on=(el,type,fn)=>el.addEventListener(type,fn,{signal:events.signal});
     const keys=new Set();
     const ship=craft();

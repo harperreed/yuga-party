@@ -83,7 +83,7 @@ Keep the desktop title in its illustrated lettering.
 
 ## Layout
 
-Put six toys on the first page, four on the second and three on the third.
+Put six toys on the first page and four on each of the next two pages.
 Use up to three columns on wide screens and two on tall screens.
 Put the title above the toys and the page keys below. On short landscape screens, put both on the left.
 Mark the current page with a yellow dot. Keep both dots and arrows tappable.
@@ -102,6 +102,8 @@ Round the key corners to 22% of their height. Keep power and volume circular.
 
 Center each toy's name in its window bar. Put the blue Home symbol at the left.
 Keep the picture controls within reach. Give each station a matching friend on the flight deck.
+Use the same rendered destinations on the dark map and in the windshield.
+Keep Star Wings shots gold and incoming bubbles pink. Separate the pause key from the flight area.
 Keep the paper's shape when the screen turns. Mark the selected color and tool with a white ring.
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
 Give the car a chase camera. Keep Go green and Stop red. Put the brick picture on a roadside sign.
