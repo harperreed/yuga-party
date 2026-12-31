@@ -20,6 +20,14 @@ Check for toy updates on launch, on return, on reconnect and every five minutes 
 Tap the OS name at the top left to check now. Keep the installed toys if a download fails.
 Refresh an untouched desktop automatically. After play, offer Reload at Home and warn before clearing Paint.
 
+## Cosmic Roll
+
+Start one micrometre across. Gather small objects until larger ones fit, from crumbs to planets.
+Tap a prize or hold and drag to steer. Arrow keys and WASD also roll the ball.
+Tap the yellow arrow to head for the nearest prize that fits. Larger objects bounce aside.
+Keep the trip untimed. Save progress on this device after every catch.
+Collect all eight planets to finish. Confirm before restarting from Pause or the final screen.
+
 ## Alien Band
 
 Tap a lane when the star reaches its outline. The first star waits. Two missed notes let the player catch up.

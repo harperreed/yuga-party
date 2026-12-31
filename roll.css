@@ -1,0 +1,45 @@
+/* ABOUTME: Float the size meter and compass over the rolling world. */
+/* ABOUTME: Keep Restart behind Pause and preserve space for steering on phones. */
+#roll { color:#fff7df; background:#1c1946; --key-size:clamp(46px,13cqmin,72px); }
+#roll canvas { width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; }
+#roll header,#roll footer {
+    position:absolute; left:3cqmin; right:3cqmin; display:flex; gap:1.6cqmin;
+    align-items:flex-start; pointer-events:none; font:clamp(18px,5.2cqmin,33px)/1 Chewy,sans-serif;
+}
+#roll header { top:3cqmin; }
+#roll footer { bottom:3cqmin; align-items:center; justify-content:space-between; }
+#roll-count,#roll-tip,#roll-meter,#roll-toast {
+    background:#191539df; border-radius:18px; padding:2cqmin 3cqmin; box-shadow:inset 0 1px 0 #fff5,0 3px 0 #13113139;
+}
+#roll-count { margin-left:auto; color:#ffdd67; white-space:nowrap; }
+#roll-meter { min-width:35%; display:grid; gap:1cqmin; }
+#roll-meter span { font:800 clamp(12px,3.4cqmin,18px)/1 Nunito,sans-serif; color:#a6feea; }
+#roll-meter div { height:clamp(6px,1.6cqmin,11px); border-radius:10px; background:#080b29; overflow:hidden; }
+#roll-meter i { display:block; height:100%; background:#ffcf47; border-radius:inherit; }
+#roll button {
+    pointer-events:auto; background:#ffd55d; color:#352143; font:clamp(21px,5.3cqmin,35px)/1 Chewy,sans-serif;
+    border-radius:30%; min-width:var(--key-size); height:var(--key-size);
+    box-shadow:inset 0 3px #fff4ab,inset 0 -5px #de7927,0 4px #25113555;
+}
+#roll button:active { translate:0 3px; }
+#roll #roll-go { border-radius:50%; width:calc(var(--key-size)*1.24); height:calc(var(--key-size)*1.24); }
+#roll-go svg { width:74%; stroke-width:4; }
+#roll-toast {
+    position:absolute; top:26%; left:50%; translate:-50% -50%; color:#fff3b2; white-space:nowrap;
+    pointer-events:none; font:clamp(19px,5cqmin,38px)/1 Chewy,sans-serif;
+}
+#roll-card {
+    position:absolute; inset:0; background:#130d36bd; display:flex; flex-direction:column; gap:2cqmin;
+    justify-content:center; align-items:center; text-align:center; padding:3cqmin;
+}
+#roll-card img { height:min(34cqh,48cqw); }
+#roll-card strong { color:#ffd66a; font:clamp(28px,8cqmin,64px)/1 Chewy,sans-serif; }
+#roll-card p { font-size:clamp(15px,4cqmin,28px); margin:0; max-width:22em; }
+#roll-card div { display:flex; gap:3cqmin; margin-top:1cqmin; }
+#roll-card button { border-radius:16px; padding:0 4cqmin; }
+#roll #roll-reset,#roll #roll-cancel { background:#90ebf6; box-shadow:inset 0 3px #d0ffff,inset 0 -5px #418dab; }
+@container (height < 370px) and (width > 420px) {
+    #roll-meter { min-width:26%; }
+    #roll-card img { height:22cqh; }
+    #roll-toast { top:19%; }
+}

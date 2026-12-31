@@ -10,6 +10,10 @@ Use the yuga-party team collection on https://artifacts.porpoise-alkaline.ts.net
 ## Checks
 
 Run `node tests/desktop.mjs` for taps, drags and swipes in toy-pages.js.
+Run `node tests/roll.mjs` for growth, rolling, checkpoints and collecting eight planets in roll.js.
+The universe and touch checks cover roll-game.js, pointer cancellation, pausing and Home.
+The offline check starts Cosmic Roll, restores a trip and resets it on a disposable origin.
+Inspect roll-view.js and roll.css in portrait and landscape. Tap a prize, drag to steer and follow the yellow arrow.
 Run `node tests/band.mjs` for concert timing, violin pitches and finger spacing in band.js.
 The universe check renders band-audio.js and checks the hand, pads, pause and free play in band-stage.js.
 The desktop touch check covers band.css at four screen sizes. The offline check starts a finger song.

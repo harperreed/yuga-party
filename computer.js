@@ -3,6 +3,7 @@
 
 import { play } from './music.js';
 import { bandStage } from './band-stage.js';
+import { cosmicRoll } from './roll-game.js';
 import { toyPages } from './toy-pages.js';
 import { cometKarts } from './kart.js';
 import { paint } from './paint.js';
@@ -166,6 +167,7 @@ function openToy(button) {
     get('close').focus({preventScroll: true});
     if (app === 'kart') cleanup = cometKarts(toy,sound);
     if (app === 'band') cleanup = bandStage(toy,volume,stopChoir);
+    if (app === 'roll') cleanup = cosmicRoll(toy,sound);
     if (app === 'paint') cleanup = paint(toy);
     if (app === 'town') cleanup = tinyTown(toy,sound);
     if (app === 'wings') cleanup = starWings(toy,sound);

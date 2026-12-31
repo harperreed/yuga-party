@@ -417,6 +417,18 @@ try {
     assert.equal(await evaluate('document.querySelector("#choir button").ariaPressed'),'false');
     await browser('click','[aria-label="Page 1"]');
     await browser('click', '#previous-toys');
+    await browser('click','[data-app=roll]');
+    assert.equal(await evaluate('document.querySelector("#roll-size").value'),'1 µm');
+    await browser('click','#roll-go');
+    await browser('wait','--fn','Number(document.querySelector("#roll-score").value)>0');
+    await browser('click','#home');
+    await browser('click','[data-app=roll]');
+    assert(Number(await evaluate('document.querySelector("#roll-score").value'))>0);
+    await browser('click','#roll-pause');
+    await browser('click','#roll-reset');
+    await browser('click','#roll-confirm');
+    assert.equal(await evaluate('document.querySelector("#roll-score").value'),'0');
+    await browser('click','#home');
     await browser('click','[data-app=guide]');
     await browser('wait','--fn','document.querySelector("#guide-listen").ariaPressed==="true"');
     await browser('click','#guide p [data-topic=sun]');

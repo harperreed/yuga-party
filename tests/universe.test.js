@@ -27,14 +27,14 @@ async function run() {
         tap(selector);
     }
     const home = () => tap('#home');
-    check(all('[data-app]').length === 15, 'Desktop offers fifteen toys');
+    check(all('[data-app]').length === 16, 'Desktop offers sixteen toys');
     const visible = () => all('[data-app]').filter(el => el.offsetWidth);
     const first = visible();
     check(first.length === 6 && first.includes(get('[data-app=town]')), 'Six toys including Tiny Town on the first page');
     tap('#next-toys');
     check(visible().length === 4 && visible().every(el => !first.includes(el)), 'Four toys on the second page');
     get('[data-app=kart]').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
-    check(visible().length === 5 && doc.activeElement===get('[data-app=wings]'), 'Keep focus in slot four on page three');
+    check(visible().length === 6 && doc.activeElement===get('[data-app=wings]'), 'Keep focus in slot four on page three');
     tap('#previous-toys');
     tap('#previous-toys');
     check(visible()[0] === first[0], 'Previous returns to the first page');
@@ -169,6 +169,16 @@ async function run() {
     check(get('#guide p [data-topic=wind]'),'Wind still links from sand dunes');
     home();
     check(!get('#guide').children.length,'Release the Guide through Home');
+    open('roll');
+    check(get('#roll-size').value==='1 µm','Begin smaller than a dust speck');
+    tap('#roll-pause');
+    check(get('#roll').dataset.mode==='paused','Stop the rolling world');
+    tap('#roll-reset');
+    tap('#roll-cancel');
+    tap('#roll-resume');
+    check(get('#roll').dataset.mode==='rolling','Return without starting over');
+    home();
+    check(!get('#roll canvas'),'Release Cosmic Roll on Home');
     await letterPatrol(doc);
     await starSums(doc);
     open('kart');
@@ -649,7 +659,7 @@ async function starSums(doc) {
             click('#toy-pages button[aria-label="Page '+page+'"]');
             const keys=[...doc.querySelectorAll('[data-app],#toy-pages button')].filter(el=>el.offsetWidth);
             const boxes=keys.map(key=>key.getBoundingClientRect());
-            check(boxes.length===[11,9,10][page-1] && boxes.every((r,i)=>r.width>=44 && r.height>=44 &&
+            check(boxes.length===[11,9,11][page-1] && boxes.every((r,i)=>r.width>=44 && r.height>=44 &&
                 r.top>=screen.top && r.bottom<=screen.bottom && r.left>=screen.left && r.right<=screen.right &&
                 boxes.every((s,j)=>i===j || r.bottom<=s.top || r.top>=s.bottom || r.right<=s.left || r.left>=s.right)),
                 'Separate and fit all toy and page keys on page '+page+' at '+w);
