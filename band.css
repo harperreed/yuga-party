@@ -23,6 +23,12 @@
 #band-stage small { display:block; font:800 clamp(12px,3.2cqmin,18px)/1 Nunito,sans-serif; }
 #band-stage button:disabled { opacity:.4; }
 #band-cue { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+#band-position {
+    position:absolute; z-index:1; top:40%; left:50%; translate:-50% -50%; width:min(91%,42em);
+    text-align:center; font:800 clamp(13px,3.5cqmin,21px)/1.2 Nunito,sans-serif;
+    padding:2cqmin; background:#211348f2; border-radius:14px; pointer-events:none;
+}
+#band:not([data-mode=waiting]) #band-position { display:none; }
 #band-track { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.6cqmin; touch-action:none; }
 #band-track button {
     position:relative; min-width:0; min-height:0; color:var(--ink); border-radius:20px;
@@ -69,6 +75,7 @@
 .band-string .lit { background:var(--ink); color:#160630; outline:2px solid white; }
 #band-curtain {
     position:absolute; inset:calc(var(--bar) + 5cqmin) 0 0; display:grid; place-items:center;
+    grid-template-rows:minmax(0,1fr);
     z-index:2; background:#100c34e8; text-align:center; font:clamp(20px,6cqmin,42px)/1.1 Chewy,sans-serif;
 }
 #band-curtain strong { display:block; color:#ffda5f; margin-bottom:3cqmin; }
@@ -76,7 +83,7 @@
 #band-curtain button { display:inline-grid; margin:0 .3em; }
 .band-songs {
     width:96%; height:94%; display:grid; gap:2cqmin;
-    grid-template:repeat(4,minmax(0,1fr))/repeat(2,minmax(0,1fr));
+    grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));
 }
 #band-curtain .band-songs button {
     display:flex; text-align:left; gap:1cqmin; padding:2cqmin; height:100%; margin:0;
@@ -87,12 +94,16 @@
 #band[data-mode=jam] #choir button { width:min(29cqw,32cqh); }
 @container (aspect-ratio < 1) {
     #band[data-mode=jam] #choir button { width:min(42cqw,24cqh); }
+    .band-songs { grid-template:repeat(5,minmax(0,1fr))/repeat(2,minmax(0,1fr)); }
+    .band-songs button:last-child { grid-column:1/-1; justify-content:center; }
 }
 @container (height < 365px) and (width > 420px) {
     #band-stage { padding:1.5cqh 2cqw 2.5cqh; gap:1.5cqh; grid-template-rows:44px minmax(0,1fr); }
     #band-stage header { justify-content:flex-start; gap:1cqw; }
     #band-stage #band-title { min-width:29%; }
     #band-stage footer { position:absolute; top:1.5cqh; right:2cqw; width:44%; }
-    .band-songs { grid-template:repeat(2,minmax(0,1fr))/repeat(4,minmax(0,1fr)); }
+    .band-songs { height:98%; row-gap:1.5cqmin; }
+    #band-curtain .band-songs button { padding:2px; }
+    #band-position { top:calc(47px + 1.5cqh); translate:-50% 0; padding:3px; }
     #band[data-mode=jam] #choir { height:calc(100% - 48px); top:46px; }
 }

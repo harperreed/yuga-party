@@ -1,13 +1,14 @@
 // ABOUTME: Give the player's violin a bowed attack over a soft drum and bass pulse.
 // ABOUTME: Schedule each pulse from the same beat used for the falling stars.
 
-function tone(bus,hz,start,length,level,end=hz) {
+function tone(bus,hz,start,length,level,end=hz,plucked=false) {
     const audio=bus.context,osc=audio.createOscillator(),gain=audio.createGain();
     osc.frequency.setValueAtTime(hz,start);
     if(end!==hz) osc.frequency.exponentialRampToValueAtTime(end,start+length);
     gain.gain.setValueAtTime(0,start);
-    gain.gain.linearRampToValueAtTime(level,start+Math.min(.035,length/8));
-    gain.gain.exponentialRampToValueAtTime(level*.6,start+length*.6);
+    const attack=plucked ? .003 : Math.min(.035,length/8);
+    gain.gain.linearRampToValueAtTime(level,start+attack);
+    if(!plucked) gain.gain.exponentialRampToValueAtTime(level*.6,start+length*.6);
     gain.gain.exponentialRampToValueAtTime(.0001,start+length);
     osc.connect(gain).connect(bus);
     osc.start(start);
@@ -17,6 +18,15 @@ function tone(bus,hz,start,length,level,end=hz) {
 export function bow(bus,hz) {
     const now=bus.context.currentTime;
     [.19,.11,.065,.038,.031,.014,.008].forEach((level,i)=>tone(bus,hz*(i+1),now,.56-i*.018,level));
+}
+
+export function pluck(bus,hz) {
+    const now=bus.context.currentTime;
+    // Higher harmonics fade first as the string rings out.
+    [.42,.19,.1,.06,.035].forEach((level,i)=>{
+        const pitch=hz*(i+1);
+        tone(bus,pitch,now,.39-i*.056,level,pitch,true);
+    });
 }
 
 export function backing(volume) {
@@ -50,12 +60,12 @@ export function backing(volume) {
             stop();
         }
     }
-    function play(hz) {
+    function play(hz,song) {
         start();
-        if(bus) bow(bus,hz);
+        if(bus) (song.pluck?pluck:bow)(bus,hz);
     }
     function pulse(beat,song) {
-        if(!bus) return;
+        if(!bus || song.pluck) return;
         // Skip beats lost to a slow frame. Schedule the next subdivision just ahead.
         next=Math.max(next,Math.ceil(2*(beat-.08)));
         while((next/2-beat)*song.period<.10) {
