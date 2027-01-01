@@ -119,6 +119,8 @@ Roll the face, antennae and markings with the prizes. Keep the light and ground 
 Let players tap the scene to steer. Keep the arrows available and light the active direction.
 In Bubble Bay, keep the whale centered above the sandy floor and show eight critter silhouettes in a translucent top tray.
 Require a two-step picture confirmation before resetting discovered bay friends.
+In Rocket Lab, show the four destination planet badges across the top of the workshop and picture perk pills below the ship.
+Keep the turbo boost key at bottom-left and the land key at bottom-right during flight.
 Show Sky Tower from above at an angle. Let the child turn it without dropping a floor.
 Shift the camera with altitude. Leave the roof in reach and the drop key in place.
 When exploring, keep rooms large and outline the visited floor. Show the whole stack beside the lift.

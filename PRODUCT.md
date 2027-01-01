@@ -30,6 +30,13 @@ The yellow arrow helps with the first two catches. Then it points out a prize an
 Keep the trip untimed. Save progress on this device after every catch.
 Collect all eight planets to finish. Confirm before restarting from Pause or the final screen.
 
+## Rocket Lab
+
+Mix three wooden noses, pilots and engines on the launch pad. Each piece changes the flight: the red nose flies faster, the yellow antenna pulls nearby stars in, the striped teal nose wraps the ship in a bouncy bubble shield, and single, twin or triple engines shoot matching flames.
+Pick a destination from the planet passport bar: Moon, Mars, Saturn or Donut Station.
+Press Blast off for a 3-2-1 smoke liftoff through clouds, sunset and deep space. Steer by dragging or using the arrow keys, fly through rainbow rings, tap the lightning key or Space for turbo boost, and bounce harmlessly off goofy space rocks.
+Touch down on the planet surface for confetti, a planted flag and a saved passport stamp on this device.
+
 ## Bubble Bay
 
 Tap the whale to blow a fan of rising bubbles, or press and hold to inflate a giant bubble that splits into mini bubbles when popped.

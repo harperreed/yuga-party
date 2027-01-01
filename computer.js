@@ -5,6 +5,7 @@ import { play } from './music.js';
 import { bandStage } from './band-stage.js';
 import { cosmicRoll } from './roll-game.js';
 import { bubbleBay } from './bay-game.js';
+import { rocketLab } from './rocket-game.js';
 import { toyPages } from './toy-pages.js';
 import { cometKarts } from './kart.js';
 import { paint } from './paint.js';
@@ -18,7 +19,7 @@ import { sandLab } from './sand.js';
 import { letterPatrol } from './letters.js';
 import { starSums } from './sums.js';
 import { terminal } from './terminal.js';
-import { rocketLab, brickCity, alienBand } from './toys.js';
+import { brickCity, alienBand } from './toys.js';
 
 const get = id => document.getElementById(id);
 const desktop = get('desktop');

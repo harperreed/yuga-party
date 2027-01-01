@@ -260,14 +260,12 @@ async function run() {
     }
     tap('#cabin');
     const pilot = get('#cabin img').src;
+    check(all('#rocket-worlds button').length === 4, 'Rocket Lab offers four destination worlds');
     tap('#launch');
     check(get('#flight').offsetWidth && get('#flight img.cabin').src === pilot, 'Fly the assembled rocket');
-    const star = get('#flight .star');
-    check(star?.offsetWidth, 'Fly toward a star');
-    star.click();
-    check(!star.isConnected, 'Collect a star');
+    check(get('#rocket-canvas')?.width > 0, 'Render the Rocket Lab sky canvas');
     home();
-    check(!get('#flight .star'), 'Landing clears the stars');
+    check(!get('#flight').offsetWidth, 'Landing returns from flight');
     open('rocket');
     check(!get('#flight').offsetWidth && get('#cabin img').src === pilot, 'Home lands the rocket and keeps the pilot');
     tap('#close');
