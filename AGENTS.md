@@ -15,6 +15,10 @@ The universe check watches the face roll over the top and old prizes shrink in r
 The universe and touch checks cover roll-game.js, pointer cancellation, pausing and Home.
 The touch check rolls into the first wall. The offline check uses the compass, restores a trip and resets it.
 Inspect roll-view.js and roll.css in portrait and landscape. Tap a prize, drag to steer and follow the yellow arrow.
+Run `node tests/kit.mjs` for staging, weight, landmarks, side parts and damaged saves in kit.js.
+Run `node tests/kit-touch.mjs SITE_URL` for dragging, cancelling, Boom, save conflicts, kit-view.js and kit.css.
+The universe check builds from the keyboard in kit-game.js, catches the booster and restores it after Home.
+The offline check catches the booster and restores the rocket.
 Run `node tests/band.mjs` for concert timing, violin pitches and finger spacing in band.js.
 The universe check renders band-audio.js and checks the hand, pads, pause and free play in band-stage.js.
 The desktop touch check covers band.css at four screen sizes. The offline check starts a finger song.

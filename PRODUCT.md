@@ -30,6 +30,18 @@ The yellow arrow helps with the first two catches. Then it points out a prize an
 Keep the trip untimed. Save progress on this device after every catch.
 Collect all eight planets to finish. Confirm before restarting from Pause or the final screen.
 
+## Rocket Lab
+
+Build a rocket from engines, fuel tanks and pilots. Drag a part into any place or tap it to add it.
+Tap a fitted part to change its style. Drag it off to throw it away.
+Press Go. Drag or use the arrow keys to steer. Catch stars for speed.
+When an engine runs dry, tap Boom to drop it and light the next one. It drops by itself after two seconds.
+Leave anything below the lowest engine on the pad. Without an engine, shake the rocket and stay put.
+Catch a bubble to keep the silly part inside. Strap parts on in pairs. Each one changes the flight.
+Show the landmarks beside the sky, from the clouds to lunch at Milliways. Each new one makes room for another part.
+Keep crashes, timers and lost parts out of the game. Every flight ends under a parachute.
+Save the rocket, the parts and the best height on this device.
+
 ## Alien Band
 
 Tap a lane when the star reaches its outline. The first star waits. Two missed notes let the player catch up.

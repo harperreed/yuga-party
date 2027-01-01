@@ -10,12 +10,13 @@
     <link rel="icon" href="star.svg">
     <link rel="manifest" href="vogon.webmanifest">
     <link rel="apple-touch-icon" href="icons/vogon-192.png">
-    <link rel="stylesheet" href="computer.css?updates">
+    <link rel="stylesheet" href="computer.css?kit">
     <link rel="stylesheet" href="tower.css?lift">
     <link rel="stylesheet" href="wings.css?routes">
     <link rel="stylesheet" href="guide.css?library">
     <link rel="stylesheet" href="band.css?eggs">
     <link rel="stylesheet" href="roll.css">
+    <link rel="stylesheet" href="kit.css">
     <link rel="stylesheet" href="town.css?navigation">
     <link rel="stylesheet" href="paint.css">
     <link rel="stylesheet" href="pilot.css?orbit">
@@ -25,6 +26,7 @@
         {
             "imports": {
                 "./toy-pages.js": "./toy-pages.js?tower",
+                "./toys.js": "./toys.js?kit",
                 "./roll.js": "./roll.js?grow",
                 "./roll-view.js": "./roll-view.js?grow",
                 "./roll-game.js": "./roll-game.js?grow",
@@ -62,7 +64,7 @@
             }
         }
     </script>
-    <script type="module" src="computer.js?roll"></script>
+    <script type="module" src="computer.js?kit"></script>
     <script type="module" src="pwa.js?updates"></script>
 </head>
 <body>
@@ -89,7 +91,7 @@
                         <button data-app="tower"><img src="toys/tower.webp" alt="">Sky Tower</button>
                     </div>
                     <div class="toy-page" role="group" aria-label="Toys 2 of 3" hidden>
-                        <button data-app="rocket"><span class="ship"></span>Rocket Lab</button>
+                        <button data-app="rocket"><span class="ship"><img class="nose" src="toys/nose0.webp" alt=""><img class="cabin" src="toys/cabin0.webp" alt=""><img class="engine" src="toys/engine0.webp" alt=""></span>Rocket Lab</button>
                         <button data-app="band"><img src="toys/band.webp" alt="">Alien Band</button>
                         <button data-app="whale"><img src="toys/whale.webp" alt="">Bubble Bay</button>
                         <button data-app="kart"><img src="toys/karts/kart.webp" alt="">Comet Karts</button>
@@ -116,20 +118,7 @@
                     <button id="close" aria-label="Back to toys"><svg viewBox="0 0 24 24"><use href="#house"/></svg></button>
                     <h2></h2>
                 </div>
-                <section id="rocket" hidden aria-label="Rocket workshop">
-                    <div id="workshop">
-                        <div class="ship">
-                            <button id="nose" aria-label="Change nose"></button>
-                            <button id="cabin" aria-label="Change pilot"></button>
-                            <button id="engine" aria-label="Change engines"></button>
-                        </div>
-                        <button id="launch"><svg viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></svg>Blast off!</button>
-                    </div>
-                    <div id="flight" tabindex="0" role="application" aria-label="Touch or use arrows to fly" hidden>
-                        <div class="ship"></div>
-                        <button id="land" aria-label="Land rocket"><svg viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 21h16"/></svg></button>
-                    </div>
-                </section>
+                <section id="rocket" hidden aria-label="Rocket Lab"></section>
                 <section id="paint" hidden aria-label="Paint"></section>
                 <section id="town" hidden aria-label="Tiny Town"></section>
                 <section id="wings" hidden aria-label="Star Wings"></section>

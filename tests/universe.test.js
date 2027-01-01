@@ -248,28 +248,31 @@ async function run() {
     check(get('#lap').textContent==='1/2' && get('#count').textContent==='3','Reopen at the starting lights');
     tap('#close');
     open('rocket');
-    for (const part of ['nose', 'cabin', 'engine']) {
-        const button = get('#' + part);
-        const first = button.querySelector('img').src;
-        const images = new Set();
-        for (let i = 0; i < 3; i++) {
-            tap('#' + part);
-            images.add(button.querySelector('img').src);
-        }
-        check(images.size === 3 && button.querySelector('img').src === first, part + ' has three interchangeable pieces');
-    }
-    tap('#cabin');
-    const pilot = get('#cabin img').src;
-    tap('#launch');
-    check(get('#flight').offsetWidth && get('#flight img.cabin').src === pilot, 'Fly the assembled rocket');
-    const star = get('#flight .star');
-    check(star?.offsetWidth, 'Fly toward a star');
-    star.click();
-    check(!star.isConnected, 'Collect a star');
+    const pad=()=>get('#rocket canvas').ariaLabel;
+    const kitKey=key=>get('#rocket canvas').dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+    check(pad().includes('engine, pilot. Room for 1 more') && all('#kit-tray button').length===3,'Start with a small rocket and three parts');
+    tap('#kit-tray [data-part=tank]');
+    check(pad().includes('engine, fuel tank, pilot. Room for 0 more'),'Fit a tank above the engine');
+    tap('#kit-tray [data-part=engine]');
+    check(pad().includes('bottom: engine, fuel tank, pilot.'),'Keep the rocket inside the crane');
+    kitKey('ArrowUp'); kitKey('ArrowUp'); kitKey('Enter');
+    const fitted=()=>JSON.parse(frame.contentWindow.localStorage.getItem('vogon-rocket-kit-v1'));
+    check(fitted().stack[1].art===1,'Change the picked part from the keyboard');
+    tap('#kit-go');
+    check(!get('#kit-tray').offsetWidth && get('#rocket canvas').offsetWidth,'Clear the pad for flight');
+    for(let i=0;i<300 && !fitted().owned.length;i++) await new Promise(r=>setTimeout(r,50));
+    check(fitted().owned[0]==='rocket','Catch the first bubble on the way up');
     home();
-    check(!get('#flight .star'), 'Landing clears the stars');
+    check(!get('#rocket canvas') && fitted().best>=45,'Home ends the flight and keeps the height');
     open('rocket');
-    check(!get('#flight').offsetWidth && get('#cabin img').src === pilot, 'Home lands the rocket and keeps the pilot');
+    check(pad().includes('engine, fuel tank, pilot') && get('#kit-tray [data-part=rocket]')?.offsetWidth,'Keep the rocket and the caught booster');
+    tap('#kit-tray [data-part=rocket]');
+    check(pad().includes('engine with booster'),'Strap on a pair of boosters');
+    kitKey('ArrowUp'); kitKey('Delete');
+    check(pad().includes('bottom: engine, fuel tank'),'Take the boosters off before the engine');
+    kitKey('ArrowUp'); kitKey('Delete');
+    tap('#kit-go');
+    check(get('#kit-tray').offsetWidth,'Stay on the pad without an engine');
     tap('#close');
     open('blocks');
     check(get('#city-view')?.offsetWidth,'Open the 3D brick world');

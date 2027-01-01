@@ -436,6 +436,15 @@ try {
     await browser('click','#choir button');
     await browser('click','#home');
     assert.equal(await evaluate('document.querySelector("#choir button").ariaPressed'),'false');
+    await browser('click','[data-app=rocket]');
+    await browser('click','#kit-tray [data-part=tank]');
+    await browser('click','#kit-go');
+    await browser('wait','--fn','JSON.parse(localStorage.getItem("vogon-rocket-kit-v1")).owned.includes("rocket")');
+    await browser('click','#home');
+    await browser('click','[data-app=rocket]');
+    assert.match(await evaluate('document.querySelector("#rocket canvas").ariaLabel'),/engine, fuel tank, pilot/,'Keep the rocket offline');
+    assert(await evaluate('!!document.querySelector("#kit-tray [data-part=rocket]")'),'Keep the caught booster offline');
+    await browser('click','#home');
     await browser('click','[aria-label="Page 1"]');
     await browser('click', '#previous-toys');
     await browser('click','[data-app=roll]');

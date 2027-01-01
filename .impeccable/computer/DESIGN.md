@@ -109,6 +109,9 @@ Show the three sky keys before takeoff. Mark locked skies with a padlock and hid
 Keep the paper's shape when the screen turns. Mark the selected color and tool with a white ring.
 Pair a full-colour illustration with a bright diagram on the Guide’s dark grid. Use amber titles.
 Underline linked words. Show three related pictures so a child can explore before reading.
+In Rocket Lab, keep the parts below the pad, or beside it on short screens. Put the green Go key at the right.
+Light one crane lamp for each free place. Show a white line where a dragged part will fit.
+Match the flames to the engine's nozzles. Turn the sky from blue to violet on the way up.
 Show active singers on yellow platforms. Lift the selected brick and outline it in white.
 Give each string a fixed star outline above a raised key. Make the whole lane tappable.
 Show which finger to use on a left palm. Match its colour to the fingerboard and the key.
