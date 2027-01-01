@@ -10,6 +10,7 @@ Use the yuga-party team collection on https://artifacts.porpoise-alkaline.ts.net
 ## Checks
 
 Run `node tests/desktop.mjs` for taps, drags and swipes in toy-pages.js.
+Run `node tests/bay.mjs` for bubble physics, giant splits, swipe chains, critter rescues and saves in bay.js.
 Run `node tests/roll.mjs` for continuous growth, blocked paths, rebounds, checkpoints and collecting eight planets in roll.js.
 The universe check watches the face roll over the top and old prizes shrink in roll-view.js.
 The universe and touch checks cover roll-game.js, pointer cancellation, pausing and Home.

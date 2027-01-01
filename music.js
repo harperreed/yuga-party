@@ -34,6 +34,11 @@ export function play(audio, sound, gain = 1) {
     if (sound === 'stamp') {
         note('square', 145, 38, 0, .14, .08);
         note('triangle', 980, 980, .12, .36, .14);
+    } else if (/^pop[0-7]$/.test(sound)) {
+        const pitches = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+        const hz = pitches[Number(sound.at(-1))];
+        note('sine', hz * .76, hz * 1.18, 0, .15, .14);
+        note('triangle', hz * 2, hz * 2.15, .02, .11, .035);
     } else if (/^radio[0-5]$/.test(sound)) {
         const station=Number(sound.at(-1));
         const motif=[[0,4,7,11,7,4],[0,7,12,9,7,4],[12,11,7,4,2,0],

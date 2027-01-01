@@ -4,6 +4,7 @@
 import { play } from './music.js';
 import { bandStage } from './band-stage.js';
 import { cosmicRoll } from './roll-game.js';
+import { bubbleBay } from './bay-game.js';
 import { toyPages } from './toy-pages.js';
 import { cometKarts } from './kart.js';
 import { paint } from './paint.js';
@@ -17,7 +18,7 @@ import { sandLab } from './sand.js';
 import { letterPatrol } from './letters.js';
 import { starSums } from './sums.js';
 import { terminal } from './terminal.js';
-import { rocketLab, brickCity, alienBand, bubbleBay } from './toys.js';
+import { rocketLab, brickCity, alienBand } from './toys.js';
 
 const get = id => document.getElementById(id);
 const desktop = get('desktop');
@@ -32,7 +33,7 @@ let stream;
 let lastApp;
 let cleanup;
 const stopChoir = alienBand(sound);
-const leave = {rocket: rocketLab(sound), whale: bubbleBay(sound)};
+const leave = {rocket: rocketLab(sound)};
 brickCity(sound);
 let drive;
 
@@ -168,6 +169,7 @@ function openToy(button) {
     if (app === 'kart') cleanup = cometKarts(toy,sound);
     if (app === 'band') cleanup = bandStage(toy,volume,stopChoir);
     if (app === 'roll') cleanup = cosmicRoll(toy,sound);
+    if (app === 'whale') cleanup = bubbleBay(toy,sound);
     if (app === 'paint') cleanup = paint(toy);
     if (app === 'town') cleanup = tinyTown(toy,sound);
     if (app === 'wings') cleanup = starWings(toy,sound);

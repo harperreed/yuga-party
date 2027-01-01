@@ -1,0 +1,171 @@
+/* ABOUTME: Frame the sunlit Bubble Bay canvas, discovery tray and whale spout trigger. */
+/* ABOUTME: Keep touch targets spacious across phone portrait, landscape and desktop screens. */
+#whale-room {
+    position: relative;
+    overflow: hidden;
+    background: #0a356d;
+}
+#bay-stage {
+    position: absolute;
+    inset: 0;
+}
+#bay-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: pointer;
+}
+#bay-hud {
+    position: absolute;
+    top: 2.2cqmin;
+    left: 2.2cqmin;
+    right: 2.2cqmin;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 1.8cqmin, 14px);
+    pointer-events: none;
+}
+#bay-tray {
+    display: grid;
+    grid-template-columns: repeat(8, auto);
+    gap: clamp(4px, 1.1cqmin, 9px);
+    padding: clamp(5px, 1.1cqmin, 8px) clamp(8px, 1.6cqmin, 12px);
+    background: #08244ec8;
+    border: 2px solid #7fe8ff59;
+    border-radius: 999px;
+    box-shadow: inset 0 2px 0 #ffffff24, 0 4px 10px #04132e66;
+    pointer-events: auto;
+}
+#bay-tray button {
+    width: clamp(32px, 7.6cqmin, 50px);
+    height: clamp(32px, 7.6cqmin, 50px);
+    padding: 3px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #07224a;
+    border: 2px solid #3c86c477;
+    display: grid;
+    place-items: center;
+    transition: transform .18s ease, background .18s ease;
+}
+#bay-tray button[aria-pressed="true"] {
+    background: radial-gradient(circle at 30% 25%, #84f5ff55, #1463a8cc);
+    border-color: #ffe370;
+    box-shadow: 0 0 10px #ffe37055;
+    cursor: pointer;
+}
+#bay-tray button[aria-pressed="true"]:active {
+    transform: scale(.9);
+}
+#bay-tray button:disabled {
+    opacity: .92;
+    cursor: default;
+}
+#bay-tray canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+#bay-reset {
+    pointer-events: auto;
+    width: clamp(44px, 8.2cqmin, 52px);
+    height: clamp(44px, 8.2cqmin, 52px);
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: linear-gradient(#94edf8, #4db4d4);
+    color: #162647;
+    box-shadow: inset 0 3px #d9ffff, inset 0 -4px #2d7fa0, 0 3px 6px #04132e66;
+    display: grid;
+    place-items: center;
+}
+#bay-reset svg {
+    width: 58%;
+    height: 58%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#bay-reset:disabled {
+    opacity: .38;
+    cursor: default;
+}
+#bay-reset:not(:disabled):active {
+    translate: 0 2px;
+}
+#bay-confirm[hidden] {
+    display: none;
+}
+#bay-confirm {
+    position: absolute;
+    top: calc(2.2cqmin + clamp(50px, 11cqmin, 66px));
+    right: 2.2cqmin;
+    display: flex;
+    gap: 10px;
+    padding: 8px;
+    background: #0a2048e8;
+    border: 2px solid #8aeaff80;
+    border-radius: 18px;
+    box-shadow: 0 6px 14px #04132e88;
+}
+#bay-confirm button {
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 14px;
+    font: 800 22px/1 Nunito, sans-serif;
+    color: #1a1f36;
+}
+#bay-yes {
+    background: linear-gradient(#ff947a, #ff5d47);
+    box-shadow: inset 0 2px #ffd0c4, inset 0 -4px #be3121;
+}
+#bay-no {
+    background: linear-gradient(#94edf8, #4db4d4);
+    box-shadow: inset 0 2px #d9ffff, inset 0 -4px #2d7fa0;
+}
+#whale {
+    width: min(44cqw, 33cqh);
+    min-width: 112px;
+    position: absolute;
+    bottom: 2%;
+    left: 50%;
+    translate: -50%;
+    z-index: 2;
+    touch-action: none;
+    transition: transform .18s ease;
+    animation: whale-bob 3.2s ease-in-out infinite alternate;
+}
+#whale img {
+    width: 100%;
+    display: block;
+    pointer-events: none;
+}
+#whale.charging {
+    animation: none;
+    transform: scale(1.1, .9);
+}
+#whale:active {
+    rotate: -6deg;
+}
+@keyframes whale-bob {
+    from { transform: translateY(0) rotate(-1.5deg); }
+    to { transform: translateY(-6px) rotate(1.5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #whale { animation: none; }
+}
+@container (width < 430px) {
+    #bay-tray {
+        grid-template-columns: repeat(4, auto);
+        border-radius: 22px;
+    }
+    #bay-confirm {
+        top: calc(2.2cqmin + 92px);
+    }
+}
+@container (height < 370px) and (width > 420px) {
+    #whale { width: min(26cqw, 32cqh); bottom: 1%; }
+}

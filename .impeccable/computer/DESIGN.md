@@ -117,6 +117,8 @@ Keep the ball near the middle of Cosmic Roll. Point the yellow compass towards a
 Pull back gradually as the ball grows. Blend the sky and ground while keeping nearby prizes in place.
 Roll the face, antennae and markings with the prizes. Keep the light and ground shadow steady.
 Let players tap the scene to steer. Keep the arrows available and light the active direction.
+In Bubble Bay, keep the whale centered above the sandy floor and show eight critter silhouettes in a translucent top tray.
+Require a two-step picture confirmation before resetting discovered bay friends.
 Show Sky Tower from above at an angle. Let the child turn it without dropping a floor.
 Shift the camera with altitude. Leave the roof in reach and the drop key in place.
 When exploring, keep rooms large and outline the visited floor. Show the whole stack beside the lift.

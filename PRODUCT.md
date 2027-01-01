@@ -30,6 +30,13 @@ The yellow arrow helps with the first two catches. Then it points out a prize an
 Keep the trip untimed. Save progress on this device after every catch.
 Collect all eight planets to finish. Confirm before restarting from Pause or the final screen.
 
+## Bubble Bay
+
+Tap the whale to blow a fan of rising bubbles, or press and hold to inflate a giant bubble that splits into mini bubbles when popped.
+Tap or swipe across the bay to pop musical pentatonic chains. Rainbow bubbles chain-pop nearby bubbles.
+Pop golden surprise bubbles to free eight quirky sea-space critters that swim around the bay and react when tapped.
+Keep discovered friends in the picture tray on this device, with a two-step reset button for a fresh bay.
+
 ## Alien Band
 
 Tap a lane when the star reaches its outline. The first star waits. Two missed notes let the player catch up.

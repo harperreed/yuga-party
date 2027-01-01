@@ -596,7 +596,7 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
     width: min(94cqw,135cqh); margin: auto; justify-items: center; align-items: center;
 }
 #choir button { width: min(28cqw, 39cqh); border-radius: 50%; position: relative; }
-#choir img, #whale img { width: 100%; }
+#choir img { width: 100%; }
 #choir [aria-pressed=true]::before {
     content: ''; width: 95%; height: 20%; border-radius: 50%; background: #ffdc63;
     box-shadow: 0 4px 0 #e66b2a; position: absolute; bottom: -3%; z-index: -1;
@@ -606,14 +606,6 @@ h2 { margin: 0; font-size: clamp(19px,3.7cqmin,32px); }
 @container (aspect-ratio < 1) {
     #choir { grid-template-columns: repeat(2,1fr); grid-template-rows: repeat(3,1fr); }
     #choir button { width: min(44cqw, 28cqh); }
-}
-#whale-room { background: linear-gradient(transparent, #0678a6bc); }
-#whale { width: min(56cqw, 40cqh); position: absolute; bottom: 3%; left: 50%; translate: -50%; }
-#whale:active { rotate: -7deg; }
-.bubble {
-    position: absolute; width: clamp(46px, 14cqmin, 100px); aspect-ratio: 1; border-radius: 50%;
-    background: radial-gradient(circle at 30% 21%,white 2%,transparent 10%),radial-gradient(circle at 50% 42%, transparent 32%,#82dfff50 60%,#f4abff80 66%,#fffe 71%);
-    border: 2px solid #c7fff6; box-shadow: inset 4px 5px 12px #84fcf4a6, inset -3px -4px 9px #f6afffb0;
 }
 @media (max-height: 520px) {
     #computer { --rim: 12px; --key: 44px; }

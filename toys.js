@@ -241,36 +241,3 @@ export function alienBand(sound) {
     });
     return stop;
 }
-
-export function bubbleBay(sound) {
-    const bay = get('whale-room');
-    const whale = get('whale');
-    function blow() {
-        bounce(whale);
-        sound('moo');
-        for (let i = 0; i < 4; i++) {
-            const bubbles = bay.querySelectorAll('.bubble');
-            if (bubbles.length >= 16) bubbles[0].remove();
-            const bubble = document.createElement('button');
-            bubble.className = 'bubble';
-            bubble.ariaLabel = 'Pop bubble';
-            const left = 3 + (i + Math.random() * .5) * 21;
-            const top = 3 + Math.random() * 43;
-            bubble.style.left = left + '%';
-            bubble.style.top = top + '%';
-            bubble.style.filter = 'hue-rotate(' + Math.random() * 360 + 'deg)';
-            bay.append(bubble);
-            if (!reduced.matches) {
-                bubble.animate([{left:'50%', top:'62%', scale:.3}, {left:left+'%', top:top+'%', scale:1}],
-                    {duration:550 + 120 * i, easing:'ease-out'});
-                bubble.animate([{translate:'0 0'}, {translate:'0 10px'}], {duration:900 + 110 * i, iterations:Infinity, direction:'alternate'});
-            }
-            bubble.onclick = () => {
-                sound('pop');
-                bubble.remove();
-            };
-        }
-    }
-    whale.onclick = blow;
-    return () => bay.querySelectorAll('.bubble').forEach(bubble => bubble.remove());
-}
