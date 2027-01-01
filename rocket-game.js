@@ -384,6 +384,12 @@ export function rocketLab(sound) {
         } else {
             countdownEl.hidden = true;
             boostBtn.hidden = flight.mode !== 'flying';
+            if (!boostBtn.hidden) {
+                const chargePct = Math.round((flight.boostCharge / flight.boostCost) * 100);
+                boostBtn.style.setProperty('--charge', chargePct + '%');
+                boostBtn.classList.toggle('ready', flight.boostReady);
+                boostBtn.disabled = !flight.boostReady;
+            }
         }
 
         if (summary.landed) {
@@ -393,8 +399,9 @@ export function rocketLab(sound) {
                 persist();
             }
             const crown = passport.visited.length === worlds.length ? '👑 ' : '';
-            arrivalOut.textContent = crown + '★ ' + flight.world.name + '!';
-            summaryOut.textContent = perks.cabin[flight.cabin].icon + ' ★ ' + flight.collected + ' · 🎆';
+            const medal = '★'.repeat(flight.rating) + '☆'.repeat(3 - flight.rating);
+            arrivalOut.textContent = crown + flight.world.name + '!';
+            summaryOut.textContent = medal + ' · ' + perks.cabin[flight.cabin].icon + ' ' + flight.collected + ' · 🎆';
             party.hidden = false;
             nextWorldBtn.focus({preventScroll: true});
         }

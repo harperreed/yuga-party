@@ -215,21 +215,35 @@
     bottom: 4.5%;
     left: 4.5%;
     z-index: 4;
-    width: clamp(56px, 13cqmin, 78px);
-    height: clamp(56px, 13cqmin, 78px);
+    width: clamp(58px, 13.5cqmin, 80px);
+    height: clamp(58px, 13.5cqmin, 80px);
     border-radius: 50%;
-    background: linear-gradient(#ffea73, #ff8d24);
-    color: #2f1520;
-    box-shadow: inset 0 3px #fff6b8, inset 0 -5px #c94919, 0 5px 10px #07051c88;
+    background:
+        radial-gradient(circle, #38396b 58%, transparent 60%),
+        conic-gradient(#ffe35c var(--charge, 0%), #1d1e4a var(--charge, 0%));
+    color: #9ba5d6;
+    box-shadow: 0 5px 10px #07051c88;
     display: grid;
     place-items: center;
+    transition: transform .16s ease, filter .16s ease;
+}
+#rocket-boost.ready {
+    background:
+        radial-gradient(circle at 38% 30%, #ffef85 0%, #ff9324 64%, transparent 66%),
+        conic-gradient(#fff8b8 100%, #fff8b8 100%);
+    color: #2f1520;
+    box-shadow: inset 0 3px #fff6b8, inset 0 -5px #c94919, 0 0 18px #ffe05a99, 0 5px 10px #07051c88;
+}
+#rocket-boost:disabled {
+    cursor: default;
+    opacity: .82;
 }
 #rocket-boost svg {
-    width: 56%;
-    height: 56%;
+    width: 52%;
+    height: 52%;
     fill: currentColor;
 }
-#rocket-boost:active {
+#rocket-boost.ready:active {
     translate: 0 3px;
 }
 #land {

@@ -33,20 +33,54 @@ magnet.rings = []; magnet.rocks = [];
 for (let i = 0; i < 45; i++) magnet.advance(1 / 30);
 assert(magnet.collected >= 1, 'Yellow antenna nose pulls nearby stars in');
 
-// Striped teal shield nose (2) turns space rocks into bonus stars; other noses bounce harmlessly.
+// Striped teal shield nose (2) blasts one hazard into bonus stars, then enters a recharge cooldown.
 const shielded = new RocketFlight({nose: 2, skipCountdown: true});
-shielded.rocks = [{id: 1, x: shielded.x, y: shielded.y, r: 26, vx: 0, spin: 0, bounced: false}];
+shielded.rocks = [{id: 1, kind: 'rock', x: shielded.x, y: shielded.y, r: 26, vx: 0, spin: 0, bounced: false}];
 const shieldRes = shielded.advance(1 / 30);
 assert.equal(shielded.rocks.length, 0, 'Bubble shield blasts space rocks away');
 assert.equal(shielded.collected, 2, 'Blasting a rock awards bonus stars');
+assert(!shielded.shieldReady && shielded.shieldCooldown > 3, 'Bubble shield recharges after absorbing a hit');
 assert(shieldRes.sounds.includes('bell'));
 
+// Non-shielded hazard hit knocks back altitude, cancels boost/streak and counts as a hit.
 const bouncy = new RocketFlight({nose: 0, skipCountdown: true});
-bouncy.rocks = [{id: 1, x: bouncy.x + 5, y: bouncy.y, r: 26, vx: 0, spin: 0, bounced: false}];
+bouncy.altitude = 40;
+bouncy.boost = 1;
+bouncy.streak = 3;
+bouncy.rocks = [{id: 1, kind: 'storm', x: bouncy.x + 5, y: bouncy.y, r: 30, vx: 0, spin: 0, bounced: false}];
 const bounceRes = bouncy.advance(1 / 30);
-assert(bouncy.boing > 0, 'Non-shielded rocket bounces playfully off space rocks');
-assert.equal(bouncy.mode, 'flying', 'Bouncing never ends the flight');
+assert(bouncy.boing > 0 && bouncy.hits === 1, 'Hazard hit bounces and records a bump');
+assert(bouncy.altitude < 36, 'Hazard hit knocks altitude back');
+assert.equal(bouncy.boost, 0, 'Hazard hit cancels active boost');
+assert.equal(bouncy.streak, 0, 'Hazard hit breaks star streak');
+assert.equal(bouncy.mode, 'flying', 'Bouncing never hard-ends the flight');
 assert(bounceRes.sounds.includes('drum'));
+
+// Boost consumes charge and recharges by catching stars (2 for Red Turbo Nose, 3 for others).
+const fuel = new RocketFlight({nose: 1, skipCountdown: true});
+assert.equal(fuel.boostCost, 3);
+assert.equal(fuel.triggerBoost(), true, 'Boost starts charged at liftoff');
+assert.equal(fuel.triggerBoost(), false, 'Cannot spam boost before recharging');
+fuel.stars = Array.from({length: 3}, (_, i) => ({id: 200 + i, x: fuel.x, y: fuel.y, r: 18, phase: 0}));
+fuel.advance(1 / 30);
+assert.equal(fuel.boostReady, true, 'Catching three stars recharges Turbo Boost');
+
+// Three sky-layer hazards spawn appropriately across sunny sky, sunset and deep space.
+const layers = new RocketFlight({world: 3, skipCountdown: true});
+layers.altitude = 20; layers.spawnHazard();
+assert.equal(layers.rocks.at(-1).kind, 'storm', 'Sunny sky spawns storm clouds');
+layers.altitude = 50; layers.spawnHazard();
+assert.equal(layers.rocks.at(-1).kind, 'meteor', 'Sunset stratosphere spawns diagonal meteors');
+layers.altitude = 80; layers.spawnHazard();
+assert.equal(layers.rocks.at(-1).kind, 'rock', 'Deep space spawns slalom rocks');
+assert(worlds[3].difficulty > worlds[0].difficulty, 'Later worlds scale up flight difficulty');
+
+// Flight rating rewards clean star-rich flights over bumpy ones.
+const ace = new RocketFlight({skipCountdown: true});
+ace.collected = 14; ace.hits = 0;
+assert.equal(ace.rating, 3);
+ace.hits = 5;
+assert.equal(ace.rating, 1);
 
 // Flying through a boost ring triggers boost and advances altitude.
 const ringRun = new RocketFlight({nose: 0, cabin: 2, engine: 2, skipCountdown: true});

@@ -765,41 +765,103 @@ export function drawFlight(ctx, flight, {reduced = false} = {}) {
         drawStar(ctx, s.x, s.y, s.r * pulse);
     }
 
-    // Goofy friendly space rocks (wide-eyed O_O when boinged!)
+    // Hazards across all three layers: grumpy storm clouds, diagonal fire meteors, and goofy rocks!
     for (const rock of flight.rocks) {
         ctx.save();
         ctx.translate(rock.x, rock.y);
-        ctx.rotate(reduced ? 0 : rock.spin * .25);
-        ctx.fillStyle = '#9787ba';
-        ctx.beginPath();
-        for (let i = 0; i < 8; i++) {
-            const a = (tau * i) / 8;
-            const rad = rock.r * (i % 2 ? .86 : 1.04);
-            ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        if (rock.kind === 'storm') {
+            // Grumpy thundercloud + crackling yellow lightning bolt!
+            if (rock.bounced && !reduced) ctx.rotate(rock.spin * .2);
+            const flash = !reduced && Math.sin(t * 20 + rock.id) > .1;
+            ctx.fillStyle = flash ? '#ffe85c' : '#ffcf38';
+            ctx.beginPath();
+            ctx.moveTo(-2, 12); ctx.lineTo(-10, 28); ctx.lineTo(-1, 28);
+            ctx.lineTo(-8, 46); ctx.lineTo(10, 24); ctx.lineTo(1, 24); ctx.lineTo(8, 12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#4c4678';
+            ctx.beginPath();
+            for (const [ox, oy, r] of [[0, -2, 22], [-18, 4, 16], [18, 4, 16], [-9, -10, 14], [10, -8, 14]]) {
+                ctx.moveTo(ox + r, oy);
+                ctx.arc(ox, oy, r, 0, tau);
+            }
+            ctx.fill();
+            // Cute grumpy eyes & furrowed brows
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(-8, 2, 4.5, 0, tau); ctx.arc(8, 2, 4.5, 0, tau);
+            ctx.fill();
+            ctx.fillStyle = '#1a153a';
+            ctx.beginPath();
+            ctx.arc(-7.5, 2.5, 2.2, 0, tau); ctx.arc(7.5, 2.5, 2.2, 0, tau);
+            ctx.fill();
+            ctx.strokeStyle = '#251e4d';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(-14, -5); ctx.lineTo(-4, -2);
+            ctx.moveTo(14, -5); ctx.lineTo(4, -2);
+            ctx.stroke();
+        } else if (rock.kind === 'meteor') {
+            // Blazing diagonal fire meteor with trailing flame cone
+            const angle = Math.atan2(190, rock.vx);
+            ctx.rotate(angle);
+            const flame = ctx.createLinearGradient(0, 0, -64, 0);
+            flame.addColorStop(0, 'rgba(255, 232, 102, .95)');
+            flame.addColorStop(.45, 'rgba(255, 102, 42, .75)');
+            flame.addColorStop(1, 'rgba(255, 70, 42, 0)');
+            ctx.fillStyle = flame;
+            ctx.beginPath();
+            ctx.moveTo(4, -rock.r * .85);
+            ctx.lineTo(-64, 0);
+            ctx.lineTo(4, rock.r * .85);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#c4523b';
+            ctx.beginPath();
+            for (let i = 0; i < 7; i++) {
+                const a = (tau * i) / 7;
+                const rad = rock.r * (i % 2 ? .84 : 1.05);
+                ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#ff984f';
+            ctx.beginPath();
+            ctx.arc(4, -4, rock.r * .38, 0, tau);
+            ctx.fill();
+        } else {
+            ctx.rotate(reduced ? 0 : rock.spin * .25);
+            ctx.fillStyle = '#9787ba';
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const a = (tau * i) / 8;
+                const rad = rock.r * (i % 2 ? .86 : 1.04);
+                ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#736596';
+            ctx.beginPath();
+            ctx.arc(-rock.r * .3, rock.r * .25, rock.r * .2, 0, tau);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            const eyeR = rock.bounced ? 6.5 : 5;
+            ctx.beginPath();
+            ctx.arc(-7, -3, eyeR, 0, tau);
+            ctx.arc(7, -3, eyeR, 0, tau);
+            ctx.fill();
+            ctx.fillStyle = '#1b1742';
+            ctx.beginPath();
+            ctx.arc(-6, -3, 2.5, 0, tau);
+            ctx.arc(8, -3, 2.5, 0, tau);
+            ctx.fill();
+            ctx.strokeStyle = '#332557';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (rock.bounced) ctx.arc(0, 8, 4.2, 0, tau);
+            else ctx.arc(0, 6, 4.5, 0, Math.PI);
+            ctx.stroke();
         }
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#736596';
-        ctx.beginPath();
-        ctx.arc(-rock.r * .3, rock.r * .25, rock.r * .2, 0, tau);
-        ctx.fill();
-        ctx.fillStyle = '#fff';
-        const eyeR = rock.bounced ? 6.5 : 5;
-        ctx.beginPath();
-        ctx.arc(-7, -3, eyeR, 0, tau);
-        ctx.arc(7, -3, eyeR, 0, tau);
-        ctx.fill();
-        ctx.fillStyle = '#1b1742';
-        ctx.beginPath();
-        ctx.arc(-6, -3, 2.5, 0, tau);
-        ctx.arc(8, -3, 2.5, 0, tau);
-        ctx.fill();
-        ctx.strokeStyle = '#332557';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        if (rock.bounced) ctx.arc(0, 8, 4.2, 0, tau);
-        else ctx.arc(0, 6, 4.5, 0, Math.PI);
-        ctx.stroke();
         ctx.restore();
     }
 
@@ -860,14 +922,24 @@ export function drawFlight(ctx, flight, {reduced = false} = {}) {
             ctx.arc(0, 0, 74 * pulse, 0, tau);
             ctx.stroke();
         } else if (flight.nose === 2) {
-            const shield = ctx.createRadialGradient(0, 0, 32, 0, 0, 66);
-            shield.addColorStop(0, 'rgba(92, 245, 228, .04)');
-            shield.addColorStop(.82, 'rgba(92, 245, 228, .22)');
-            shield.addColorStop(1, 'rgba(196, 255, 250, .65)');
-            ctx.fillStyle = shield;
-            ctx.beginPath();
-            ctx.arc(0, 0, 66, 0, tau);
-            ctx.fill();
+            if (flight.shieldReady) {
+                const shield = ctx.createRadialGradient(0, 0, 32, 0, 0, 66);
+                shield.addColorStop(0, 'rgba(92, 245, 228, .04)');
+                shield.addColorStop(.82, 'rgba(92, 245, 228, .22)');
+                shield.addColorStop(1, 'rgba(196, 255, 250, .65)');
+                ctx.fillStyle = shield;
+                ctx.beginPath();
+                ctx.arc(0, 0, 66, 0, tau);
+                ctx.fill();
+            } else {
+                // Recharging shield progress arc!
+                const pct = clamp01(1 - flight.shieldCooldown / 4);
+                ctx.strokeStyle = 'rgba(116, 245, 234, .65)';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, 62, -Math.PI / 2, -Math.PI / 2 + tau * pct);
+                ctx.stroke();
+            }
         }
         ctx.restore();
     }

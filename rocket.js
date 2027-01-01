@@ -1,15 +1,15 @@
-// ABOUTME: Simulate Rocket Lab's gantry liftoff, sky-to-space sights, part powers and planet parties.
-// ABOUTME: Keep flight physics, ribbon trails, combos, fireworks and passport saves DOM-free.
+// ABOUTME: Simulate Rocket Lab's gantry liftoff, sky-to-space hazards, part powers and landings.
+// ABOUTME: Keep earned boosts, slalom obstacles, combos, fireworks and passport saves DOM-free.
 
 export const height = 560;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const tau = Math.PI * 2;
 
 export const worlds = [
-    {id: 'moon', name: 'Moon', sky: '#0c1640', surface: '#ddd9ce', accent: '#b0aba0', color: '#f1eee4'},
-    {id: 'mars', name: 'Mars', sky: '#24112e', surface: '#e66942', accent: '#b53f24', color: '#ff7d52'},
-    {id: 'saturn', name: 'Saturn', sky: '#141242', surface: '#f2c872', accent: '#d69745', color: '#ffdf85'},
-    {id: 'donut', name: 'Donut Station', sky: '#1a0f45', surface: '#ff8cc6', accent: '#ffe169', color: '#ff9ad0'}
+    {id: 'moon', name: 'Moon', sky: '#0c1640', surface: '#ddd9ce', accent: '#b0aba0', color: '#f1eee4', difficulty: 1.0},
+    {id: 'mars', name: 'Mars', sky: '#24112e', surface: '#e66942', accent: '#b53f24', color: '#ff7d52', difficulty: 1.15},
+    {id: 'saturn', name: 'Saturn', sky: '#141242', surface: '#f2c872', accent: '#d69745', color: '#ffdf85', difficulty: 1.3},
+    {id: 'donut', name: 'Donut Station', sky: '#1a0f45', surface: '#ff8cc6', accent: '#ffe169', color: '#ff9ad0', difficulty: 1.45}
 ];
 
 export const perks = {
@@ -51,6 +51,7 @@ export class RocketFlight {
         this.engine = engine % 3;
         this.worldIndex = ((world % worlds.length) + worlds.length) % worlds.length;
         this.world = worlds[this.worldIndex];
+        this.difficulty = this.world.difficulty;
         this.mode = skipCountdown ? 'flying' : 'countdown';
         this.countdown = skipCountdown ? 0 : 1.75;
         this.time = 0;
@@ -60,11 +61,16 @@ export class RocketFlight {
         this.vx = 0;
         this.tilt = 0;
         this.boost = 0;
+        this.boostCost = this.nose === 0 ? 2 : 3;
+        this.boostCharge = this.boostCost;
+        this.shieldCooldown = 0;
         this.fever = 0;
         this.boing = 0;
+        this.stall = 0;
         this.shake = 0;
         this.hop = 0;
         this.cheer = 0;
+        this.hits = 0;
         this.landingProgress = 0;
         this.collected = 0;
         this.chain = 0;
@@ -84,11 +90,25 @@ export class RocketFlight {
         this.confetti = [];
         this.fireworks = [];
         this.seenSights = new Set();
-        this.spawnTimer = .4;
-        this.ringTimer = 1.5;
-        this.rockTimer = 3.0;
+        this.spawnTimer = .45;
+        this.ringTimer = 1.8;
+        this.rockTimer = 1.45 / this.difficulty;
         this.cometTimer = 2.2;
         this.seedSky();
+    }
+
+    get shieldReady() {
+        return this.nose === 2 && this.shieldCooldown <= 0;
+    }
+
+    get boostReady() {
+        return this.boostCharge >= this.boostCost;
+    }
+
+    get rating() {
+        if (this.hits <= 1 && this.collected >= 12) return 3;
+        if (this.hits <= 3 && this.collected >= 6) return 2;
+        return 1;
     }
 
     seedSky() {
@@ -107,7 +127,7 @@ export class RocketFlight {
                 id: this.nextId++,
                 x: this.width * (.26 + i * .24),
                 y: height * (.16 + (i % 2) * .11),
-                r: 20,
+                r: 18,
                 phase: i * 1.3
             });
         }
@@ -147,25 +167,34 @@ export class RocketFlight {
         }
     }
 
-    triggerBoost() {
+    applyBoost(free = false) {
         if (this.mode !== 'flying') return false;
-        const duration = this.nose === 0 ? 1.6 : this.engine === 1 ? 1.45 : 1.2;
+        if (!free) {
+            if (!this.boostReady) return false;
+            this.boostCharge = 0;
+        }
+        const duration = this.nose === 0 ? 1.55 : this.engine === 1 ? 1.4 : 1.15;
         this.boost = Math.max(this.boost, duration);
-        this.shake = Math.max(this.shake, .32);
+        this.stall = 0;
+        this.shake = Math.max(this.shake, .34);
         this.cheer = 1;
         this.shockwaves.push({x: this.x, y: this.y, age: 0, maxAge: .48, color: perks.cabin[this.cabin].color});
         this.burst(this.x, this.y + 44, 12, this.engine === 2 ? 'rainbow' : 'flame');
-        // Pilot boost wave grabs nearby stars with a burst of personality!
+        // Pilot boost wave grabs nearby stars!
         for (let i = this.stars.length - 1; i >= 0; i--) {
             const s = this.stars[i];
-            if (Math.hypot(s.x - this.x, s.y - this.y) < 125) {
+            if (Math.hypot(s.x - this.x, s.y - this.y) < 115) {
                 this.stars.splice(i, 1);
                 this.collected++;
-                this.altitude = Math.min(100, this.altitude + 1.2);
+                this.altitude = Math.min(100, this.altitude + 1.4);
                 this.burst(s.x, s.y, 7, 'pilot');
             }
         }
         return true;
+    }
+
+    triggerBoost() {
+        return this.applyBoost(false);
     }
 
     launchFirework(x = this.width * (.2 + Math.random() * .6), y = height * (.16 + Math.random() * .34)) {
@@ -198,7 +227,9 @@ export class RocketFlight {
                 ? ['#fff6a8', '#ffcf3d', '#ff6b2b']
                 : style === 'shield'
                     ? ['#9bfaff', '#54e8d2', '#fff7b0']
-                    : ['#fff49c', '#ffd447', '#ff94c2', '#82f5ff'];
+                    : style === 'zap'
+                        ? ['#ffe966', '#b894ff', '#fff']
+                        : ['#fff49c', '#ffd447', '#ff94c2', '#82f5ff'];
         for (let i = 0; i < count; i++) {
             const a = (tau * i) / count + (Math.random() - .5) * .4;
             const speed = 55 + Math.random() * 95;
@@ -223,7 +254,7 @@ export class RocketFlight {
                 id: this.nextId++,
                 x: clamp(x + spread * 95, 38, this.width - 38),
                 y: y + Math.abs(spread) * 26,
-                r: 19,
+                r: 18,
                 phase: this.time + i * .9
             });
         }
@@ -245,21 +276,86 @@ export class RocketFlight {
     }
 
     spawnStarArc() {
-        const cx = this.width * (.18 + Math.random() * .64);
-        const curve = (Math.random() - .5) * 70;
+        const cx = this.width * (.16 + Math.random() * .68);
+        const curve = (Math.random() < .5 ? -1 : 1) * (42 + Math.random() * 44);
         for (let i = 0; i < 3; i++) {
             this.stars.push({
                 id: this.nextId++,
                 x: clamp(cx + (i - 1) * curve, 38, this.width - 38),
-                y: -26 - i * 46,
-                r: 19,
+                y: -24 - i * 48,
+                r: 18,
                 phase: this.time + i * .7
             });
         }
     }
 
+    spawnHazard() {
+        if (this.altitude >= 94) return;
+        // Layer 1 (Sunny Sky): Grumpy drifting thunderclouds!
+        if (this.altitude < 36) {
+            const fromLeft = Math.random() < .5;
+            this.rocks.push({
+                id: this.nextId++,
+                kind: 'storm',
+                x: this.width * (.16 + Math.random() * .68),
+                y: -44,
+                r: 32,
+                vx: (fromLeft ? 1 : -1) * (24 + Math.random() * 26) * this.difficulty,
+                vyMult: .74,
+                spin: 0,
+                bounced: false
+            });
+            return;
+        }
+        // Layer 2 (Sunset Stratosphere): Faster diagonal fire meteors!
+        if (this.altitude < 68) {
+            const fromLeft = Math.random() < .5;
+            this.rocks.push({
+                id: this.nextId++,
+                kind: 'meteor',
+                x: fromLeft ? this.width * (.1 + Math.random() * .35) : this.width * (.55 + Math.random() * .35),
+                y: -42,
+                r: 23,
+                vx: (fromLeft ? 1 : -1) * (72 + Math.random() * 42) * this.difficulty,
+                vyMult: 1.22,
+                spin: 0,
+                bounced: false
+            });
+            return;
+        }
+        // Layer 3 (Deep Space): Slalom space-rock pairs on higher worlds or tougher stretches!
+        const gap = Math.max(128, this.width * .34);
+        const firstX = this.width * (.15 + Math.random() * .7);
+        this.rocks.push({
+            id: this.nextId++,
+            kind: 'rock',
+            x: firstX,
+            y: -40,
+            r: 25 + Math.random() * 7,
+            vx: (Math.random() - .5) * 44 * this.difficulty,
+            vyMult: .95,
+            spin: Math.random() * tau,
+            bounced: false
+        });
+        if (this.width >= 380 && (this.difficulty >= 1.15 || Math.random() < .55)) {
+            const secondX = firstX < this.width * .5
+                ? Math.min(this.width - 42, firstX + gap + Math.random() * 70)
+                : Math.max(42, firstX - gap - Math.random() * 70);
+            this.rocks.push({
+                id: this.nextId++,
+                kind: 'rock',
+                x: secondX,
+                y: -96,
+                r: 24 + Math.random() * 7,
+                vx: (Math.random() - .5) * 38 * this.difficulty,
+                vyMult: .95,
+                spin: Math.random() * tau,
+                bounced: false
+            });
+        }
+    }
+
     maybeSpawnSights() {
-        // Second balloon in upper sunny sky
         if (this.altitude > 16 && !this.seenSights.has('balloon2')) {
             this.seenSights.add('balloon2');
             this.sights.push({
@@ -268,7 +364,6 @@ export class RocketFlight {
                 color: '#5cc8ff', accent: '#fff49c', cheered: false, spin: 0
             });
         }
-        // Flying Greeley Cow cameo in the sunset stratosphere!
         if (this.altitude > 38 && !this.seenSights.has('cow')) {
             this.seenSights.add('cow');
             this.sights.push({
@@ -277,7 +372,6 @@ export class RocketFlight {
                 cheered: false, spin: 0
             });
         }
-        // Friendly UFO Buddy cruising through deep space!
         if (this.altitude > 68 && !this.seenSights.has('ufo')) {
             this.seenSights.add('ufo');
             this.sights.push({
@@ -294,12 +388,13 @@ export class RocketFlight {
         this.time += step;
         this.boost = Math.max(0, this.boost - step);
         this.fever = Math.max(0, this.fever - step);
+        this.shieldCooldown = Math.max(0, this.shieldCooldown - step);
         this.boing = Math.max(0, this.boing - step * 2.4);
+        this.stall = Math.max(0, this.stall - step);
         this.shake = Math.max(0, this.shake - step * 1.8);
         this.hop = Math.max(0, this.hop - step * 2.2);
         this.cheer = Math.max(0, this.cheer - step * 1.4);
 
-        // Update particles, shockwaves, ripples
         for (let i = this.particles.length - 1; i >= 0; i--) {
             const p = this.particles[i];
             p.age += step;
@@ -340,7 +435,7 @@ export class RocketFlight {
             }
             if (this.countdown <= 0) {
                 this.mode = 'flying';
-                this.boost = .9;
+                this.boost = .8;
                 this.shake = .45;
                 this.targetY = height * .64;
                 summary.countdownStep = 0;
@@ -396,25 +491,27 @@ export class RocketFlight {
             return summary;
         }
 
-        // Phase 2: Sky-to-Space Journey!
-        const noseSpeed = this.nose === 0 ? 1.22 : 1;
-        const engineSpeed = 1 + this.engine * .09;
-        const boostMult = this.boost > 0 ? 1.88 : this.fever > 0 ? 1.32 : 1;
-        const climbRate = 4.4 * noseSpeed * engineSpeed * boostMult;
+        // Phase 2: Active Sky-to-Space Challenge!
+        const noseSpeed = this.nose === 0 ? 1.2 : 1;
+        const engineSpeed = 1 + this.engine * .08;
+        const boostMult = this.boost > 0 ? 2.0 : this.fever > 0 ? 1.38 : 1;
+        const stallMult = this.stall > 0 ? .25 : 1;
+        // Modest passive climb rewards active star/ring catching & dodging hazards.
+        const climbRate = 2.9 * noseSpeed * engineSpeed * boostMult * stallMult;
         this.altitude = Math.min(100, this.altitude + climbRate * step);
 
-        const scrollSpeed = 152 * noseSpeed * engineSpeed * boostMult;
+        const scrollSpeed = (165 + (this.difficulty - 1) * 45) * noseSpeed * engineSpeed * boostMult * (this.stall > 0 ? .65 : 1);
 
-        // Smooth responsive steering
-        const follow = 1 - Math.exp(-step * 10.5);
+        // Snappy steering
+        const follow = 1 - Math.exp(-step * 11.5);
         const prevX = this.x;
         this.x += (this.targetX - this.x) * follow;
         this.y += (this.targetY - this.y) * follow;
         this.vx = (this.x - prevX) / Math.max(step, .001);
-        const targetTilt = clamp(this.vx * .0012, -.42, .42);
+        const targetTilt = clamp(this.vx * .0012, -.44, .44);
         this.tilt += (targetTilt - this.tilt) * Math.min(1, step * 12);
 
-        // Update curved ribbon exhaust trail
+        // Ribbon exhaust trail
         for (let i = this.trail.length - 1; i >= 0; i--) {
             const pt = this.trail[i];
             pt.y += scrollSpeed * .72 * step;
@@ -429,7 +526,6 @@ export class RocketFlight {
         });
         if (this.trail.length > 28) this.trail.shift();
 
-        // Emit continuous thruster sparks from each active nozzle
         const nozzles = perks.engine[this.engine].nozzles;
         if (Math.random() < step * (this.boost > 0 ? 48 : 26)) {
             const offset = nozzles[Math.floor(Math.random() * nozzles.length)];
@@ -449,7 +545,6 @@ export class RocketFlight {
             });
         }
 
-        // Scroll parallax clouds in lower sky
         for (const c of this.clouds) {
             const factor = c.layer ? .52 : .30;
             c.y += (scrollSpeed * factor + c.speed) * step;
@@ -459,36 +554,29 @@ export class RocketFlight {
             }
         }
 
-        // Spawn stars, speed rings, goofy rocks, comets, and absurd space sights!
+        // Spawn stars, narrower boost rings, sky/space hazards, comets and cameos!
         this.maybeSpawnSights();
         this.spawnTimer -= step * boostMult;
         if (this.spawnTimer <= 0 && this.altitude < 94) {
             this.spawnStarArc();
-            this.spawnTimer = 1.1;
+            this.spawnTimer = 1.18;
         }
         this.ringTimer -= step * boostMult;
         if (this.ringTimer <= 0 && this.altitude < 90) {
             this.rings.push({
                 id: this.nextId++,
-                x: this.width * (.22 + Math.random() * .56),
+                x: this.width * (.18 + Math.random() * .64),
                 y: -36,
-                rx: 46,
+                rx: 38,
                 hit: false
             });
-            this.ringTimer = 3.0;
+            this.ringTimer = 3.1;
         }
         this.rockTimer -= step;
-        if (this.rockTimer <= 0 && this.altitude > 50 && this.altitude < 92) {
-            this.rocks.push({
-                id: this.nextId++,
-                x: this.width * (.16 + Math.random() * .68),
-                y: -38,
-                r: 25 + Math.random() * 8,
-                vx: (Math.random() - .5) * 28,
-                spin: Math.random() * tau,
-                bounced: false
-            });
-            this.rockTimer = 2.5;
+        if (this.rockTimer <= 0 && this.altitude > 6 && this.altitude < 94) {
+            this.spawnHazard();
+            const baseGap = this.altitude < 36 ? 2.0 : this.altitude < 68 ? 1.65 : 1.55;
+            this.rockTimer = baseGap / this.difficulty;
         }
         this.cometTimer -= step;
         if (this.cometTimer <= 0 && this.altitude > 32 && this.altitude < 92) {
@@ -504,13 +592,12 @@ export class RocketFlight {
             this.cometTimer = 2.8 + Math.random() * 1.6;
         }
 
-        // Update absurd space sights (balloons, flying cow, UFO, comets)
         for (let i = this.sights.length - 1; i >= 0; i--) {
             const s = this.sights[i];
             s.x += s.vx * step;
             s.y += (s.kind === 'balloon' ? scrollSpeed * .46 : s.vy) * step;
             if (s.cheered && s.kind !== 'comet') s.spin += step * 7;
-            if (!s.cheered && Math.hypot(s.x - this.x, s.y - this.y) < s.r + 56) {
+            if (!s.cheered && Math.hypot(s.x - this.x, s.y - this.y) < s.r + 52) {
                 s.cheered = true;
                 this.cheer = 1;
                 if (s.kind === 'balloon') {
@@ -532,22 +619,23 @@ export class RocketFlight {
             }
         }
 
-        // Update stars (Yellow Antenna Nose = magnetic pull!)
-        const magnetRange = this.nose === 1 ? 165 : this.fever > 0 ? 110 : 0;
+        // Update stars (catching stars climbs altitude + charges Boost!)
+        const magnetRange = this.nose === 1 ? 138 : this.fever > 0 ? 105 : 0;
         for (let i = this.stars.length - 1; i >= 0; i--) {
             const s = this.stars[i];
             s.y += scrollSpeed * step;
             const dx = this.x - s.x, dy = this.y - s.y;
             const dist = Math.hypot(dx, dy);
             if (magnetRange && dist < magnetRange && dist > 1) {
-                const pull = (1 - dist / magnetRange) * 440 * step;
+                const pull = (1 - dist / magnetRange) * 410 * step;
                 s.x += (dx / dist) * pull;
                 s.y += (dy / dist) * pull;
             }
-            if (dist < 46) {
+            if (dist < 42) {
                 this.stars.splice(i, 1);
                 this.collected++;
-                this.altitude = Math.min(100, this.altitude + 1.15);
+                this.boostCharge = Math.min(this.boostCost, this.boostCharge + 1);
+                this.altitude = Math.min(100, this.altitude + 1.65);
                 if (this.time - this.lastStar <= 1.05) {
                     this.chain = Math.min(7, this.chain + 1);
                     this.streak++;
@@ -570,44 +658,59 @@ export class RocketFlight {
             if (s.y > height + 36) this.stars.splice(i, 1);
         }
 
-        // Update glowing rainbow boost rings
+        // Update narrower rainbow boost rings (big altitude reward + free boost!)
         for (let i = this.rings.length - 1; i >= 0; i--) {
             const r = this.rings[i];
-            r.y += scrollSpeed * .9 * step;
-            if (!r.hit && Math.abs(r.x - this.x) < r.rx + 18 && Math.abs(r.y - this.y) < 34) {
+            r.y += scrollSpeed * .92 * step;
+            if (!r.hit && Math.abs(r.x - this.x) < r.rx + 14 && Math.abs(r.y - this.y) < 30) {
                 r.hit = true;
-                this.altitude = Math.min(100, this.altitude + 4.2);
-                this.triggerBoost();
+                this.altitude = Math.min(100, this.altitude + 5.5);
+                this.boostCharge = this.boostCost;
+                this.applyBoost(true);
                 summary.sounds.push(perks.cabin[this.cabin].sound);
             }
             if (r.y > height + 50) this.rings.splice(i, 1);
         }
 
-        // Update goofy bouncy space rocks (zero punishment!)
+        // Update sky/space hazards (storm clouds, diagonal meteors, slalom rocks)
         for (let i = this.rocks.length - 1; i >= 0; i--) {
             const rock = this.rocks[i];
-            rock.y += scrollSpeed * .82 * step;
+            rock.y += scrollSpeed * (rock.vyMult ?? .9) * step;
             rock.x += rock.vx * step;
-            rock.spin += step * (rock.bounced ? 6 : 1.4);
+            rock.spin += step * (rock.bounced ? 7 : 1.5);
+            if (rock.kind === 'storm' && ((rock.x < 36 && rock.vx < 0) || (rock.x > this.width - 36 && rock.vx > 0))) {
+                rock.vx = -rock.vx;
+            }
             const dist = Math.hypot(rock.x - this.x, rock.y - this.y);
-            if (!rock.bounced && dist < rock.r + 34) {
+            if (!rock.bounced && dist < rock.r + 31) {
                 rock.bounced = true;
-                if (this.nose === 2) {
+                if (this.shieldReady) {
+                    // Striped Teal Shield blasts one hazard into 2 bonus stars, then recharges!
                     this.rocks.splice(i, 1);
+                    this.shieldCooldown = 4.0;
                     this.collected += 2;
+                    this.boostCharge = Math.min(this.boostCost, this.boostCharge + 1);
                     this.burst(rock.x, rock.y, 12, 'shield');
                     summary.sounds.push('bell');
                     continue;
                 } else {
+                    // Real setback: altitude knockback, broken boost/streak, brief stall & spinout!
+                    this.hits++;
                     this.boing = 1;
+                    this.stall = .75;
+                    this.boost = 0;
+                    this.fever = 0;
+                    this.streak = 0;
+                    this.shake = .48;
+                    this.altitude = Math.max(0, this.altitude - 5);
                     const pushDir = rock.x >= this.x ? 1 : -1;
-                    rock.vx = pushDir * 240;
-                    this.targetX = clamp(this.x - pushDir * 44, 42, this.width - 42);
-                    this.burst(rock.x, rock.y, 8, 'star');
+                    rock.vx = pushDir * 250;
+                    this.targetX = clamp(this.x - pushDir * 54, 42, this.width - 42);
+                    this.burst(rock.x, rock.y, 10, rock.kind === 'storm' ? 'zap' : 'star');
                     summary.sounds.push('drum');
                 }
             }
-            if (rock.y > height + 55 || rock.x < -70 || rock.x > this.width + 70) {
+            if (rock.y > height + 65 || rock.x < -90 || rock.x > this.width + 90) {
                 this.rocks.splice(i, 1);
             }
         }
