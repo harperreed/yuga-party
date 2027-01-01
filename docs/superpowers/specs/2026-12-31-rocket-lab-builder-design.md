@@ -1,6 +1,7 @@
 # Rocket Lab builds taller
 
-Status: waiting for Doctor Biz's approval.
+Status: dropped on 2026-12-31. Doctor Biz found it too close to the current toy.
+Replaced by the construction kit: https://artifacts.porpoise-alkaline.ts.net/p/yuga-party-rocket-kit/
 Mockup: https://artifacts.porpoise-alkaline.ts.net/p/yuga-party-rocket-builder/
 
 ## Why
