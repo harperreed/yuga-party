@@ -66,6 +66,44 @@ for (let i = 0; i < 120 && !landed; i++) {
 }
 assert(landed && trip.mode === 'landed', 'Rocket touches down cleanly on Donut Station');
 assert(trip.confetti.length >= 30, 'Landing launches celebration confetti');
+assert(trip.fireworks.length >= 2, 'Landing starts automatic celebration fireworks');
+
+// Tapping after landing fires interactive fireworks and hops the rocket.
+const fwSound = trip.launchFirework(240, 140);
+assert(/^pop[0-7]$/.test(fwSound), 'Firework plays a pentatonic pop chime');
+assert.equal(trip.hop, 1, 'Firework tap makes the rocket hop');
+
+// Absurd sights: Flying Greeley Cow moos and drops stars; UFO buddy drops a 4-star shower.
+const sights = new RocketFlight({nose: 0, engine: 2, skipCountdown: true});
+sights.stars = [];
+sights.sights = [
+    {id: 10, kind: 'cow', x: sights.x, y: sights.y, vx: 0, vy: 0, r: 36, cheered: false, spin: 0}
+];
+const cowRes = sights.advance(1 / 30);
+assert(cowRes.sounds.includes('moo'), 'Passing the flying cow plays moo');
+assert(sights.stars.length >= 3, 'Flying cow drops a golden star shower');
+
+sights.stars = [];
+sights.sights = [
+    {id: 11, kind: 'ufo', x: sights.x, y: sights.y, vx: 0, vy: 0, r: 38, cheered: false, spin: 0}
+];
+const ufoRes = sights.advance(1 / 30);
+assert(ufoRes.sounds.includes('harp'), 'Passing the friendly UFO chimes');
+assert(sights.stars.length >= 4, 'UFO drops a four-star rainbow shower');
+
+// Five consecutive stars trigger Supernova Fever and build a ribbon trail.
+const feverRun = new RocketFlight({nose: 0, engine: 0, skipCountdown: true});
+feverRun.stars = Array.from({length: 5}, (_, i) => ({id: 50 + i, x: feverRun.x, y: feverRun.y, r: 19, phase: 0}));
+const feverRes = feverRun.advance(1 / 30);
+assert(feverRes.fever && feverRun.fever > 3, 'Five stars in a row trigger Supernova Fever');
+assert(feverRun.trail.length >= 1, 'Flight records exhaust ribbon trail points');
+
+// Boost emits a sonic boom shockwave and grabs nearby stars.
+const boom = new RocketFlight({nose: 0, cabin: 0, engine: 1, skipCountdown: true});
+boom.stars = [{id: 88, x: boom.x + 80, y: boom.y, r: 19, phase: 0}];
+boom.triggerBoost();
+assert.equal(boom.shockwaves.length, 1, 'Boost launches a sonic boom shockwave');
+assert.equal(boom.collected, 1, 'Pilot boost wave scoops nearby stars');
 
 // Passport save validation.
 assert.equal(validPassport({visited: ['moon', 'donut'], world: 2}), true);

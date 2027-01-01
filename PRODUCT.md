@@ -32,10 +32,10 @@ Collect all eight planets to finish. Confirm before restarting from Pause or the
 
 ## Rocket Lab
 
-Mix three wooden noses, pilots and engines on the launch pad. Each piece changes the flight: the red nose flies faster, the yellow antenna pulls nearby stars in, the striped teal nose wraps the ship in a bouncy bubble shield, and single, twin or triple engines shoot matching flames.
+Mix three wooden noses, pilots and engines on an animated launch pad with a Surprise Rocket dice button and live engine test puffs. Each piece changes the flight: the red nose flies faster, the yellow antenna pulls nearby stars in, the striped teal nose wraps the ship in a bouncy bubble shield, and single, twin or triple engines shoot matching flames and curved ribbon trails.
 Pick a destination from the planet passport bar: Moon, Mars, Saturn or Donut Station.
-Press Blast off for a 3-2-1 smoke liftoff through clouds, sunset and deep space. Steer by dragging or using the arrow keys, fly through rainbow rings, tap the lightning key or Space for turbo boost, and bounce harmlessly off goofy space rocks.
-Touch down on the planet surface for confetti, a planted flag and a saved passport stamp on this device.
+Press Blast off for a 3-2-1 gantry liftoff through sunny clouds and hot-air balloons, sunset auroras with the flying cow, and deep space with comets, a friendly UFO star shower and goofy bouncy rocks. Catch five stars in a row for Supernova Fever, or press Boost for a sonic boom wave.
+Touch down on each world's own scene (Earthrise on the Moon, a rolling Mars rover, sweeping Saturn rings or a disco Donut Station) and tap the sky for musical fireworks, rocket hops and saved passport stamps on this device.
 
 ## Bubble Bay
 

@@ -1,16 +1,27 @@
-/* ABOUTME: Frame the Rocket Lab workshop pad, destination passport and sky-to-space flight. */
-/* ABOUTME: Keep wooden parts, turbo boost and landing party buttons easy to tap on phones. */
+/* ABOUTME: Frame Rocket Lab's animated launch-pad workshop, sky-to-space flight and landing party. */
+/* ABOUTME: Keep wooden parts, Surprise Rocket, turbo boost and planet buttons spacious on phones. */
 #rocket {
-    background: radial-gradient(circle at 50% 35%, #232b6b, #100f45 72%);
+    background: #12154a;
 }
 #workshop {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-direction: column;
     height: 100%;
     padding: clamp(8px, 2cqmin, 16px);
-    gap: clamp(6px, 1.4cqmin, 12px);
+    gap: clamp(6px, 1.3cqmin, 11px);
+    isolation: isolate;
+}
+#workshop-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: -1;
+    pointer-events: none;
 }
 #rocket-worlds {
     display: flex;
@@ -18,8 +29,8 @@
     justify-content: center;
     gap: clamp(6px, 1.8cqmin, 14px);
     padding: clamp(5px, 1.1cqmin, 8px) clamp(10px, 2cqmin, 16px);
-    background: #0d1240c8;
-    border: 2px solid #80c9ff55;
+    background: #0d1240d4;
+    border: 2px solid #80c9ff66;
     border-radius: 999px;
     box-shadow: inset 0 2px 0 #ffffff22, 0 4px 10px #06082466;
 }
@@ -46,8 +57,9 @@
     display: block;
 }
 #workshop .ship {
-    height: min(56cqh, 88cqw);
+    height: min(55cqh, 86cqw);
     flex: 0 1 auto;
+    filter: drop-shadow(0 8px 12px #070a2477);
 }
 #workshop .ship button {
     width: 100%;
@@ -84,6 +96,34 @@
     font-size: clamp(16px, 3.6cqmin, 24px);
     line-height: 1;
 }
+#rocket-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2.2cqmin, 16px);
+}
+#rocket-random {
+    width: clamp(50px, 11cqmin, 66px);
+    height: clamp(50px, 11cqmin, 66px);
+    border-radius: 18px;
+    background: linear-gradient(#94edf8, #4db4d4);
+    color: #1c243a;
+    box-shadow: inset 0 3px #d9ffff, inset 0 -5px #2d7fa0, 0 4px 6px #0006;
+    display: grid;
+    place-items: center;
+}
+#rocket-random svg {
+    width: 58%;
+    height: 58%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#rocket-random:active {
+    transform: translateY(3px);
+}
 #flight {
     position: absolute;
     inset: 0;
@@ -105,7 +145,6 @@
     pointer-events: none;
     z-index: 2;
 }
-/* Canvas renders dynamic 1/2/3 engine flames right under the ship nozzles. */
 #flight .ship::after {
     display: none;
 }
@@ -205,24 +244,29 @@
 }
 #rocket-party {
     position: absolute;
-    top: 18%;
+    top: 15%;
     left: 50%;
     translate: -50% 0;
     z-index: 5;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: clamp(10px, 2.2cqmin, 18px);
-    padding: clamp(12px, 2.8cqmin, 22px) clamp(18px, 4cqmin, 32px);
+    gap: clamp(8px, 1.8cqmin, 14px);
+    padding: clamp(12px, 2.6cqmin, 20px) clamp(18px, 4cqmin, 30px);
     background: #141242dd;
     border: 3px solid #ffe066;
     border-radius: 24px;
     box-shadow: 0 10px 26px #06051eaa;
 }
 #rocket-arrival {
-    font: clamp(26px, 7cqmin, 52px)/1 Chewy, sans-serif;
+    font: clamp(24px, 6.6cqmin, 48px)/1 Chewy, sans-serif;
     color: #ffe36b;
     white-space: nowrap;
+}
+#rocket-summary {
+    margin: 0;
+    color: #fff5d9;
+    font: 800 clamp(16px, 4cqmin, 26px)/1 Nunito, sans-serif;
 }
 #rocket-party div {
     display: flex;
@@ -259,6 +303,9 @@
         height: min(82cqh, 46cqw);
     }
     #rocket-perks {
+        flex-direction: column;
+    }
+    #rocket-actions {
         flex-direction: column;
     }
 }

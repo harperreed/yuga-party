@@ -1,8 +1,8 @@
-// ABOUTME: Wire the Rocket Lab wooden workshop, destination passport and live flight controls.
-// ABOUTME: Keep the chosen rocket parts intact between visits and stop flight cleanly on Home.
+// ABOUTME: Wire Rocket Lab's animated launch-pad workshop, live flight and planet fireworks.
+// ABOUTME: Keep the chosen rocket parts intact between visits and stop loops cleanly on Home.
 
 import {height, perks, RocketFlight, validPassport, worlds} from './rocket.js';
-import {drawFlight, renderWorldBadge} from './rocket-view.js';
+import {drawFlight, drawWorkshopPad, renderWorldBadge} from './rocket-view.js';
 
 const checkpoint = 'vogon-rocket-v1';
 
@@ -46,7 +46,58 @@ export function rocketLab(sound) {
         }
     }
 
-    // Build workshop destination passport bar and live part-perk badges.
+    // Animated launch-pad backdrop behind the workshop rocket
+    const padCanvas = document.createElement('canvas');
+    padCanvas.id = 'workshop-canvas';
+    padCanvas.setAttribute('aria-hidden', 'true');
+    workshop.prepend(padCanvas);
+    const padCtx = padCanvas.getContext('2d');
+    let padFrame = null, padLast = null, padTime = 0, testFlame = 0, testAura = null;
+
+    function renderPad(now) {
+        if (rocket.hidden || workshop.hidden) {
+            padFrame = null;
+            padLast = null;
+            return;
+        }
+        const dt = Math.min(.05, Math.max(0, (now - (padLast ?? now)) / 1000));
+        padLast = now;
+        padTime += dt;
+        testFlame = Math.max(0, testFlame - dt);
+        if (testAura) {
+            testAura.age += dt;
+            if (testAura.age >= .55) testAura = null;
+        }
+        const w = padCanvas.clientWidth, h = padCanvas.clientHeight;
+        if (w && h) {
+            const dpr = Math.min(2, devicePixelRatio || 1);
+            if (padCanvas.width !== Math.round(w * dpr) || padCanvas.height !== Math.round(h * dpr)) {
+                padCanvas.width = Math.round(w * dpr);
+                padCanvas.height = Math.round(h * dpr);
+            }
+            padCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawWorkshopPad(padCtx, w, h, {
+                time: padTime,
+                engine: choice.engine,
+                testFlame,
+                testAura,
+                reduced: reduced.matches
+            });
+        }
+        padFrame = requestAnimationFrame(renderPad);
+    }
+
+    function wakePad() {
+        if (!padFrame && !rocket.hidden && !workshop.hidden) {
+            padLast = performance.now();
+            padFrame = requestAnimationFrame(renderPad);
+        }
+    }
+
+    // Watch #rocket hidden attribute so the workshop pad animates only while Rocket Lab is open.
+    new MutationObserver(wakePad).observe(rocket, {attributes: true, attributeFilter: ['hidden']});
+
+    // Build workshop destination passport bar, live perk pills, and Surprise Rocket button.
     const worldsBar = document.createElement('div');
     worldsBar.id = 'rocket-worlds';
     worldsBar.setAttribute('role', 'group');
@@ -69,7 +120,7 @@ export function rocketLab(sound) {
         worldsBar.append(btn);
         return {btn, icon};
     });
-    workshop.prepend(worldsBar);
+    padCanvas.after(worldsBar);
 
     const perksBar = document.createElement('div');
     perksBar.id = 'rocket-perks';
@@ -81,7 +132,16 @@ export function rocketLab(sound) {
         perksBar.append(pill);
         perkPills[part] = pill;
     }
-    launchBtn.before(perksBar);
+
+    const actions = document.createElement('div');
+    actions.id = 'rocket-actions';
+    const randomBtn = document.createElement('button');
+    randomBtn.id = 'rocket-random';
+    randomBtn.ariaLabel = 'Random rocket';
+    randomBtn.title = 'Surprise rocket';
+    randomBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.2" d="M8 8h0m8 0h0m-4 4h0m-4 4h0m8 0h0"/></svg>';
+    launchBtn.before(perksBar, actions);
+    actions.append(randomBtn, launchBtn);
 
     function syncWorlds() {
         worldButtons.forEach(({btn, icon}, i) => {
@@ -101,7 +161,7 @@ export function rocketLab(sound) {
         }
     }
 
-    // Wire the three wooden rocket part selectors and sync desktop thumbnail + flight ship.
+    const assemblers = {};
     for (const part of parts) {
         const control = document.getElementById(part);
         const parents = [document.querySelector('[data-app="rocket"] .ship'), control, ship].filter(Boolean);
@@ -116,16 +176,39 @@ export function rocketLab(sound) {
             for (const img of images) img.src = 'toys/' + part + choice[part] + '.webp';
             syncPerks();
         }
+        assemblers[part] = assemble;
         control.onclick = event => {
             const bounds = control.getBoundingClientRect();
             const backwards = event.detail && event.clientX < bounds.left + bounds.width / 2;
             choice[part] = (choice[part] + (backwards ? 2 : 1)) % 3;
             assemble();
             bounce(control.querySelector('img'));
-            sound('crunch');
+            if (part === 'engine') {
+                testFlame = .68;
+                sound('drive');
+            } else if (part === 'cabin') {
+                testAura = {age: 0, color: perks.cabin[choice.cabin].color};
+                sound(perks.cabin[choice.cabin].sound);
+            } else {
+                testAura = {age: 0, color: perks.nose[choice.nose].color};
+                sound('snap');
+            }
+            wakePad();
         };
         assemble();
     }
+
+    randomBtn.onclick = () => {
+        for (const part of parts) {
+            choice[part] = (choice[part] + 1 + Math.floor(Math.random() * 2)) % 3;
+            assemblers[part]();
+        }
+        testFlame = .72;
+        testAura = {age: 0, color: '#ffe05a'};
+        bounce(workshop.querySelector('.ship'));
+        sound('bell');
+        wakePad();
+    };
 
     // Build flight canvas, altitude meter, boost button, countdown banner & landing overlay.
     const canvas = document.createElement('canvas');
@@ -160,6 +243,7 @@ export function rocketLab(sound) {
     party.hidden = true;
     party.innerHTML = `
         <strong id="rocket-arrival"></strong>
+        <p id="rocket-summary"></p>
         <div>
             <button id="rocket-next" aria-label="Fly to next planet">▶▶</button>
             <button id="rocket-build" aria-label="Back to workshop">🔧</button>
@@ -170,6 +254,7 @@ export function rocketLab(sound) {
     const meterFill = hud.querySelector('#rocket-bar i');
     const goalCanvas = hud.querySelector('#rocket-goal');
     const arrivalOut = party.querySelector('#rocket-arrival');
+    const summaryOut = party.querySelector('#rocket-summary');
     const nextWorldBtn = party.querySelector('#rocket-next');
     const buildBtn = party.querySelector('#rocket-build');
 
@@ -212,18 +297,23 @@ export function rocketLab(sound) {
     };
 
     flightEl.onpointerdown = event => {
-        if (!flight || flight.mode !== 'flying') return;
-        if (event.target.closest('button')) return;
+        if (!flight || event.target.closest('button')) return;
+        const p = toWorld(event);
+        if (flight.mode === 'landed') {
+            const note = flight.launchFirework(p.x, p.y);
+            if (note) sound(note);
+            return;
+        }
+        if (flight.mode !== 'flying') return;
         flightEl.setPointerCapture(event.pointerId);
         pointerId = event.pointerId;
-        const p = toWorld(event);
-        flight.steer(p.x, p.y);
+        flight.steer(p.x, p.y, true);
     };
 
     flightEl.onpointermove = event => {
         if (event.pointerId !== pointerId || !flight) return;
         const p = toWorld(event);
-        flight.steer(p.x, p.y);
+        flight.steer(p.x, p.y, false);
     };
 
     flightEl.onpointerup = flightEl.onpointercancel = flightEl.onlostpointercapture = event => {
@@ -234,7 +324,12 @@ export function rocketLab(sound) {
         if (!flight || event.altKey || event.ctrlKey || event.metaKey) return;
         if (event.key === ' ' && !event.repeat) {
             event.preventDefault();
-            triggerBoost();
+            if (flight.mode === 'landed') {
+                const note = flight.launchFirework();
+                if (note) sound(note);
+            } else {
+                triggerBoost();
+            }
             return;
         }
         const map = {ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right'};
@@ -253,13 +348,15 @@ export function rocketLab(sound) {
     function syncShipElement() {
         if (!flight) return;
         const px = (flight.x / flight.width) * 100;
+        const hopPx = flight.mode === 'landed' && flight.hop > 0 && !reduced.matches
+            ? -Math.sin(flight.hop * Math.PI) * 28 : 0;
         const py = (flight.y / height) * 100;
         const wobble = !reduced.matches && flight.mode === 'countdown'
-            ? (Math.sin(flight.time * 48) * 2) + 'px' : '0px';
+            ? (Math.sin(flight.time * 48) * 2.2) + 'px' : '0px';
         const boing = flight.boing > 0 && !reduced.matches
             ? 1 + Math.sin(flight.boing * Math.PI * 3) * .12 : 1;
         ship.style.left = `calc(${px}% + ${wobble})`;
-        ship.style.top = py + '%';
+        ship.style.top = `calc(${py}% + ${hopPx}px)`;
         ship.style.rotate = (flight.tilt * 57.3) + 'deg';
         ship.style.scale = String(boing);
     }
@@ -295,7 +392,9 @@ export function rocketLab(sound) {
                 syncWorlds();
                 persist();
             }
-            arrivalOut.textContent = '★ ' + flight.world.name + '!';
+            const crown = passport.visited.length === worlds.length ? '👑 ' : '';
+            arrivalOut.textContent = crown + '★ ' + flight.world.name + '!';
+            summaryOut.textContent = perks.cabin[flight.cabin].icon + ' ★ ' + flight.collected + ' · 🎆';
             party.hidden = false;
             nextWorldBtn.focus({preventScroll: true});
         }
@@ -315,6 +414,8 @@ export function rocketLab(sound) {
 
     function startFlight(worldIndex = passport.world) {
         cancelAnimationFrame(frame);
+        cancelAnimationFrame(padFrame);
+        padFrame = null;
         keys.clear();
         pointerId = null;
         passport.world = ((worldIndex % worlds.length) + worlds.length) % worlds.length;
@@ -340,7 +441,8 @@ export function rocketLab(sound) {
 
     function land() {
         cancelAnimationFrame(frame);
-        frame = null;
+        cancelAnimationFrame(padFrame);
+        frame = padFrame = null;
         flight = null;
         pointerId = null;
         keys.clear();
@@ -350,6 +452,7 @@ export function rocketLab(sound) {
         workshop.hidden = false;
         delete rocket.dataset.mode;
         delete rocket.dataset.stars;
+        wakePad();
     }
 
     launchBtn.onclick = () => startFlight(passport.world);
@@ -363,5 +466,6 @@ export function rocketLab(sound) {
 
     syncWorlds();
     syncPerks();
+    wakePad();
     return land;
 }
