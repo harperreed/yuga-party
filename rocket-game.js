@@ -97,7 +97,9 @@ export function rocketLab(sound) {
     // Watch #rocket hidden attribute so the workshop pad animates only while Rocket Lab is open.
     new MutationObserver(wakePad).observe(rocket, {attributes: true, attributeFilter: ['hidden']});
 
-    // Build workshop destination passport bar, live perk pills, and Surprise Rocket button.
+    // Build workshop destination picker with world name pill, live perk pills, and Surprise Rocket button.
+    const picker = document.createElement('div');
+    picker.id = 'rocket-picker';
     const worldsBar = document.createElement('div');
     worldsBar.id = 'rocket-worlds';
     worldsBar.setAttribute('role', 'group');
@@ -105,7 +107,8 @@ export function rocketLab(sound) {
     const worldButtons = worlds.map((w, i) => {
         const btn = document.createElement('button');
         btn.dataset.world = w.id;
-        btn.ariaLabel = w.name;
+        btn.ariaLabel = 'Fly to ' + w.name;
+        btn.title = w.name;
         const icon = document.createElement('canvas');
         icon.width = icon.height = 56;
         icon.setAttribute('aria-hidden', 'true');
@@ -120,7 +123,10 @@ export function rocketLab(sound) {
         worldsBar.append(btn);
         return {btn, icon};
     });
-    padCanvas.after(worldsBar);
+    const destLabel = document.createElement('output');
+    destLabel.id = 'rocket-dest';
+    picker.append(worldsBar, destLabel);
+    padCanvas.after(picker);
 
     const perksBar = document.createElement('div');
     perksBar.id = 'rocket-perks';
@@ -150,6 +156,7 @@ export function rocketLab(sound) {
             btn.dataset.visited = String(visited);
             renderWorldBadge(icon, i, visited);
         });
+        destLabel.textContent = '→ ' + worlds[passport.world].name;
     }
 
     function syncPerks() {
@@ -245,7 +252,10 @@ export function rocketLab(sound) {
         <strong id="rocket-arrival"></strong>
         <p id="rocket-summary"></p>
         <div>
-            <button id="rocket-next" aria-label="Fly to next planet">▶▶</button>
+            <button id="rocket-next" aria-label="Fly to next planet">
+                <canvas id="rocket-next-icon" width="44" height="44" aria-hidden="true"></canvas>
+                <span>▶</span>
+            </button>
             <button id="rocket-build" aria-label="Back to workshop">🔧</button>
         </div>`;
     flightEl.append(party);
@@ -256,6 +266,7 @@ export function rocketLab(sound) {
     const arrivalOut = party.querySelector('#rocket-arrival');
     const summaryOut = party.querySelector('#rocket-summary');
     const nextWorldBtn = party.querySelector('#rocket-next');
+    const nextIcon = party.querySelector('#rocket-next-icon');
     const buildBtn = party.querySelector('#rocket-build');
 
     let flight = null;
@@ -395,9 +406,15 @@ export function rocketLab(sound) {
         if (summary.landed) {
             if (!passport.visited.includes(flight.world.id)) {
                 passport.visited.push(flight.world.id);
-                syncWorlds();
-                persist();
             }
+            // Queue the next planet automatically so returning to the workshop advances the tour.
+            const nextIdx = (flight.worldIndex + 1) % worlds.length;
+            passport.world = nextIdx;
+            syncWorlds();
+            persist();
+            renderWorldBadge(nextIcon, nextIdx, passport.visited.includes(worlds[nextIdx].id));
+            nextWorldBtn.ariaLabel = 'Fly to ' + worlds[nextIdx].name;
+            nextWorldBtn.title = 'Next: ' + worlds[nextIdx].name;
             const crown = passport.visited.length === worlds.length ? '👑 ' : '';
             const medal = '★'.repeat(flight.rating) + '☆'.repeat(3 - flight.rating);
             arrivalOut.textContent = crown + flight.world.name + '!';
@@ -463,7 +480,7 @@ export function rocketLab(sound) {
     }
 
     launchBtn.onclick = () => startFlight(passport.world);
-    nextWorldBtn.onclick = () => startFlight((passport.world + 1) % worlds.length);
+    nextWorldBtn.onclick = () => startFlight(passport.world);
     buildBtn.onclick = () => { land(); launchBtn.focus({preventScroll: true}); };
     landBtn.onclick = () => { land(); launchBtn.focus({preventScroll: true}); };
     window.addEventListener('blur', () => { keys.clear(); pointerId = null; });

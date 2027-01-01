@@ -261,6 +261,8 @@ async function run() {
     tap('#cabin');
     const pilot = get('#cabin img').src;
     check(all('#rocket-worlds button').length === 4, 'Rocket Lab offers four destination worlds');
+    tap('#rocket-worlds [data-world=mars]');
+    check(get('#rocket-dest').textContent === '→ Mars', 'Selecting Mars updates the destination label');
     tap('#launch');
     check(get('#flight').offsetWidth && get('#flight img.cabin').src === pilot, 'Fly the assembled rocket');
     check(get('#rocket-canvas')?.width > 0, 'Render the Rocket Lab sky canvas');
